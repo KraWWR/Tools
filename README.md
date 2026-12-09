@@ -3,10 +3,10 @@
 Pomiar ładowania i rozładowania akumulatora z dwóch multimetrów (SCPI przez port szeregowy): napięcie, prąd, pojemność (mAh), energia (Wh), wykresy na żywo, eksport CSV/PNG.
 
 ## Wersja A – aplikacja lokalna (działa w każdej przeglądarce)
-1. Pobierz repozytorium (**Code → Download ZIP**) i rozpakuj.
+1. Pobierz ZIP: https://github.com/KraWWR/battery-tool/archive/refs/heads/main.zip (albo **Code → Download ZIP**) i rozpakuj.
 2. **Windows:** dwuklik `START.bat`. **Linux/macOS:** `./start.sh`.
    Potrzebny jest Python 3.8+ (pyserial doinstaluje się sam z folderu `wheels`).
-3. Otworzy się przeglądarka z aplikacją. Kliknij „Podłącz”, wybierz port miernika.
+3. Otworzy się **osobne okno aplikacji** (Edge/Chrome w trybie aplikacji; w razie braku – zwykła przeglądarka). Zamknięcie okna kończy program. Kliknij „Podłącz”, wybierz port miernika.
    Jeden miernik ustaw na **V DC**, drugi na **A DC** – rola jest wykrywana automatycznie.
 
 ## Wersja B – bez instalacji (tylko Chrome/Edge)

@@ -48,6 +48,7 @@ h2{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:v
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.sm{padding:3px 10px;font-size:12px}
+a.btn{text-decoration:none;color:inherit;display:inline-block}
 .btn.wide{width:100%}
 .btn.primary{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}
 .btn.primary:hover{background:#ffa95f;color:#1b1208}
@@ -121,7 +122,7 @@ dialog::backdrop{background:#000a}
     <svg viewBox="0 0 256 256" class="logo" aria-hidden="true"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><rect x="82" y="94" width="84" height="68" rx="10" fill="none" stroke="#fbfbfc" stroke-width="12"/><path d="M180 114v28" stroke="#fbfbfc" stroke-width="12" stroke-linecap="round"/><path d="M100 112v32M120 112v32" stroke="#fa9549" stroke-width="10" stroke-linecap="round"/></svg>
     <div><b>Battery Tool</b><span>Pomiar ładowania i rozładowania akumulatora</span></div>
   </div>
-  <div class="pill" id="pill"><i></i><span id="pill-t">gotowy</span></div>
+  <div style="display:flex;gap:10px;align-items:center"><a class="btn sm" id="dl" hidden href="https://github.com/KraWWR/battery-tool/archive/refs/heads/main.zip" title="ZIP z aplikacją: dwuklik START.bat (Windows) lub ./start.sh (Linux). Działa w każdej przeglądarce i jako osobne okno.">⭳ Pobierz aplikację</a><div class="pill" id="pill"><i></i><span id="pill-t">gotowy</span></div></div>
 </header>
 
 <main>
@@ -636,6 +637,11 @@ if(BACKEND){
   $('#support').innerHTML='⚠ Ta przeglądarka nie obsługuje portu szeregowego. Do łączenia z miernikami użyj <b>Chrome</b> lub <b>Edge</b> (komputer). Tryb demo i podgląd plików CSV działają wszędzie.';
   $('#support').style.color='var(--yellow)';
 } else $('#support').textContent='Ustaw jeden miernik na V DC, drugi na A DC. Rolę wykrywam sam.';
+if(!BACKEND) $('#dl').hidden=false;
+if(BACKEND){ // sygnał „okno żyje” – z workera, żeby nie był dławiony w tle
+  const hb=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),5000)'],{type:'text/javascript'})));
+  hb.onmessage=()=>{ api('/api/ping').catch(()=>{}); }; api('/api/ping').catch(()=>{});
+}
 renderSlots(); setPill(); ui();
 if(load()){ $('#banner').hidden=false; $('#banner').textContent=`Przywrócono zapisany pomiar (${S.t.length} próbek, ${fmtHMS(S.t[S.t.length-1])}). „Wznów” dopisze dalszy ciąg, „Wyczyść” zacznie od zera.`; }
 update();
