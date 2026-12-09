@@ -1,4 +1,4 @@
-# Glamox Tools
+# KraWWR Tools
 
 Narzędzia testowe i produkcyjne w jednej paczce. Wersja: **Linux** (Windows – osobna paczka, w przygotowaniu).
 

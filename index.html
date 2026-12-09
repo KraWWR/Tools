@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark"><title>Glamox Tools – pobieranie</title>
+<meta name="color-scheme" content="dark"><title>KraWWR Tools – pobieranie</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpolygon points='128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71' fill='%231e212c' stroke='%23fa9549' stroke-width='14'/%3E%3Cg fill='none' stroke='%23fbfbfc' stroke-width='10'%3E%3Crect x='84' y='84' width='38' height='38' rx='7'/%3E%3Crect x='134' y='84' width='38' height='38' rx='7'/%3E%3Crect x='84' y='134' width='38' height='38' rx='7'/%3E%3C/g%3E%3Crect x='134' y='134' width='38' height='38' rx='7' fill='%23fa9549'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#14161e;--panel:#1b1e28;--panel2:#232735;--line:#303546;--line2:#3a4054;--text:#f3f4f8;--muted:#8c92a6;--orange:#fa9549;--sans:Inter,"Segoe UI","Noto Sans",system-ui,sans-serif;--mono:"JetBrains Mono","DejaVu Sans Mono",monospace;color-scheme:dark}
@@ -17,34 +17,28 @@ h2{margin:30px 0 14px;font-size:12px;letter-spacing:.09em;text-transform:upperca
 .btn:hover{border-color:var(--orange)}.btn.p{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}.btn.p:hover{background:#ffa95f}
 .tag{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid var(--line2);font-size:11px;color:var(--muted)}
 ol{padding-left:20px;color:#cfd3e0}li{margin:6px 0}code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 22px 14px}
+details{margin-top:12px;color:#cfd3e0;font-size:13.5px}summary{cursor:pointer;color:var(--muted)}summary:hover{color:var(--text)}details ol{margin:8px 0 0}.card.tool>div{min-width:0}.tool .tag{margin-left:4px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 22px 14px}
 </style></head><body>
 <header class="top"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><g fill="none" stroke="#fbfbfc" stroke-width="10"><rect x="84" y="84" width="38" height="38" rx="7"/><rect x="134" y="84" width="38" height="38" rx="7"/><rect x="84" y="134" width="38" height="38" rx="7"/></g><rect x="134" y="134" width="38" height="38" rx="7" fill="#fa9549"/></svg>
-<div><b>Glamox Tools</b><span>Narzędzia testowe i produkcyjne</span></div></header>
+<div><b>KraWWR Tools</b><span>Narzędzia testowe i produkcyjne</span></div></header>
 <main>
 <h1>Pobierz aplikacje</h1>
-<p class="lead">Dwie aplikacje w jednej paczce: <b>DALI Tool</b> i <b>Pomiar baterii</b>. Po uruchomieniu otwiera się okno z listą narzędzi.</p>
-
-<h2>Narzędzia w paczce</h2>
+<p class="lead">Każde narzędzie pobierasz osobno. Po uruchomieniu otwiera się jako samodzielne okno.</p>
 <div class="grid">
- <div class="card"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/><path d="M104 138C98 128 92 120 92 106A36 36 0 1 1 164 106C164 120 158 128 152 138C149 143 148 148 148 152H108C108 148 107 143 104 138Z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/><path d="M110 165H146M118 178H138" stroke="#fbfbfc" stroke-width="10" stroke-linecap="round"/><path d="M104 116H114V98H128V116H142V98H152" fill="none" stroke="#fa9549" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <div><b>DALI Tool</b><p>Monitor magistrali DALI i sterowanie, w tym oprawy awaryjne. Wymaga interfejsu Lunatone DALI USB.</p><span class="tag">Linux</span></div></div>
- <div class="card"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/><rect x="76" y="96" width="92" height="68" rx="10" fill="none" stroke="#fbfbfc" stroke-width="11"/><path d="M182 116v28" stroke="#fbfbfc" stroke-width="11" stroke-linecap="round"/><path d="M96 114v32M118 114v32M140 114v32" stroke="#fa9549" stroke-width="10" stroke-linecap="round"/></svg>
-  <div><b>Pomiar baterii</b><p>Ładowanie i rozładowanie akumulatora z dwóch multimetrów: napięcie, prąd, pojemność, wykresy, eksport CSV.</p><a class="btn" href="battery/">Otwórz w przeglądarce (Chrome/Edge)</a></div></div>
+ <div class="card tool"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/><path d="M104 138C98 128 92 120 92 106A36 36 0 1 1 164 106C164 120 158 128 152 138C149 143 148 148 148 152H108C108 148 107 143 104 138Z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/><path d="M110 165H146M118 178H138" stroke="#fbfbfc" stroke-width="10" stroke-linecap="round"/><path d="M104 116H114V98H128V116H142V98H152" fill="none" stroke="#fa9549" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><b>DALI Tool</b><p>Monitor magistrali DALI i sterowanie, w tym oprawy awaryjne. Wymaga interfejsu Lunatone DALI USB.</p>
+   <a class="btn p" href="downloads/dali-tool-linux.zip" download>⭳ Pobierz dla Linuxa</a><span class="tag">Windows – wkrótce</span>
+   <details><summary>Jak uruchomić</summary><ol>
+    <li>Rozpakuj ZIP, w terminalu w tym folderze: <code>./start.sh</code></li>
+    <li>Jednorazowo reguła udev (dostęp do interfejsu bez roota): <code>sudo cp tools/dali/99-lunatone-dali.rules /etc/udev/rules.d/ &amp;&amp; sudo udevadm control --reload &amp;&amp; sudo udevadm trigger</code>, potem podłącz interfejs ponownie.</li>
+    <li>Wymagane: Python 3 oraz Chrome, Edge lub Brave. Zamknięcie okna kończy program.</li></ol></details></div></div>
+ <div class="card tool"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/><rect x="76" y="96" width="92" height="68" rx="10" fill="none" stroke="#fbfbfc" stroke-width="11"/><path d="M182 116v28" stroke="#fbfbfc" stroke-width="11" stroke-linecap="round"/><path d="M96 114v32M118 114v32M140 114v32" stroke="#fa9549" stroke-width="10" stroke-linecap="round"/></svg>
+  <div><b>Pomiar baterii</b><p>Ładowanie i rozładowanie akumulatora z dwóch multimetrów (SCPI): napięcie, prąd, pojemność, wykresy, eksport CSV.</p>
+   <a class="btn p" href="downloads/pomiar-baterii-linux.zip" download>⭳ Pobierz dla Linuxa</a><span class="tag">Windows – wkrótce</span>
+   <details><summary>Jak uruchomić</summary><ol>
+    <li>Rozpakuj ZIP, w terminalu w tym folderze: <code>./start.sh</code> (pierwszy raz doinstaluje się pyserial z dołączonego folderu).</li>
+    <li>Jeden miernik ustaw na V DC, drugi na A DC; w oknie kliknij „Podłącz” przy każdym.</li>
+    <li>Wymagane: Python 3 oraz Chrome, Edge lub Brave. Zamknięcie okna kończy program.</li></ol></details></div></div>
 </div>
-
-<h2>Pobieranie</h2>
-<div class="grid">
- <div class="card" style="flex-direction:column;gap:6px"><b>Linux</b><p>Python 3 i Chrome, Edge lub Brave (do okna aplikacji).</p><div><a class="btn p" href="https://github.com/KraWWR/tools/archive/refs/heads/main.zip">⭳ Pobierz (ZIP)</a></div></div>
- <div class="card" style="flex-direction:column;gap:6px"><b>Windows</b><p>Osobna wersja – w przygotowaniu.</p><div><span class="tag">wkrótce</span></div></div>
-</div>
-
-<h2>Uruchomienie (Linux)</h2>
-<div class="panel"><ol>
- <li>Rozpakuj ZIP, otwórz terminal w rozpakowanym folderze.</li>
- <li>Uruchom <code>./start.sh</code> – przy pierwszym razie doinstaluje się jedyna zależność (pyserial, z dołączonego folderu).</li>
- <li>W oknie wybierz narzędzie. Zamknięcie okna kończy program.</li>
- <li><b>DALI Tool:</b> jednorazowo skopiuj regułę udev: <code>sudo cp tools/dali/99-lunatone-dali.rules /etc/udev/rules.d/ &amp;&amp; sudo udevadm control --reload &amp;&amp; sudo udevadm trigger</code> i podłącz interfejs ponownie.</li>
- <li><b>Pomiar baterii:</b> jeden miernik ustaw na V DC, drugi na A DC, w oknie kliknij „Podłącz”.</li>
-</ol></div>
+<p class="lead" style="margin-top:26px;font-size:13px">Chcesz wszystko naraz, z menu „Tools” (w przyszłości także flashowanie i procedura produkcyjna)? <a href="downloads/krawwr-tools-linux.zip" style="color:var(--orange)">Pełna paczka dla Linuxa</a>.</p>
 </main></body></html>

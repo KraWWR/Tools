@@ -1,4 +1,4 @@
-"""Wspolne: otwieranie okna aplikacji (Chromium --app) dla narzedzi Glamox Tools."""
+"""Wspolne: otwieranie okna aplikacji (Chromium --app) dla narzedzi KraWWR Tools."""
 import os, shutil, subprocess, sys, webbrowser
 
 HOME = os.path.expanduser("~")

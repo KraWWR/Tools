@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Buduje osobne paczki do pobrania (downloads/*.zip): kazde narzedzie samodzielnie + pelna paczka z menu Tools."""
+import os, zipfile
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "downloads")
+
+START_DALI = """#!/bin/sh
+# DALI Tool (Linux). Wymaga python3 i Chrome/Edge/Brave (okno aplikacji).
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+exec python3 tools/dali/launch.py "$@"
+"""
+START_BATTERY = """#!/bin/sh
+# Pomiar baterii (Linux). Wymaga python3 i Chrome/Edge/Brave; pyserial instaluje sie sam (offline, z wheels/).
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+V="$HOME/.glamox-tools/venv"
+if ! "$V/bin/python" -c "import serial" 2>/dev/null; then
+  python3 -m venv "$V" && "$V/bin/pip" install -q --no-index --find-links wheels pyserial || "$V/bin/pip" install -q pyserial || exit 1
+fi
+exec "$V/bin/python" tools/battery/launch.py "$@"
+"""
+README_DALI = """# DALI Tool (Linux)
+
+Monitor magistrali DALI i sterowanie, w tym oprawy awaryjne. Interfejs: Lunatone DALI USB.
+
+1. Rozpakuj, w terminalu w tym folderze: ./start.sh
+2. Jednorazowo regula udev (dostep do interfejsu bez roota):
+   sudo cp tools/dali/99-lunatone-dali.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+   i podlacz interfejs ponownie.
+3. Zamkniecie okna konczy program. Test bez sprzetu: ./start.sh --sim
+"""
+README_BATTERY = """# Pomiar baterii (Linux)
+
+Ladowanie/rozladowanie akumulatora z dwoch multimetrow (SCPI): napiecie, prad, pojemnosc, energia, wykresy, CSV.
+
+1. Rozpakuj, w terminalu w tym folderze: ./start.sh  (pierwszy raz doinstaluje pyserial z wheels/)
+2. Jeden miernik ustaw na V DC, drugi na A DC; w oknie kliknij "Podlacz" przy kazdym.
+3. Zamkniecie okna konczy program.
+"""
+
+
+def files(base, rel):
+    p = os.path.join(ROOT, rel)
+    if os.path.isfile(p):
+        yield p, rel; return
+    for d, ds, fs in os.walk(p):
+        ds[:] = [x for x in ds if x not in ("__pycache__", "logs")]
+        for f in fs:
+            if not f.endswith((".pyc", ".log")):
+                fp = os.path.join(d, f); yield fp, os.path.relpath(fp, ROOT)
+
+
+def build(name, top, rels, extra):
+    path = os.path.join(OUT, name)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel in rels:
+            for fp, arc in files(ROOT, rel):
+                zi = zipfile.ZipInfo(f"{top}/{arc}"); zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = (0o755 if arc.endswith((".sh", ".py")) else 0o644) << 16
+                z.writestr(zi, open(fp, "rb").read())
+        for arc, txt, mode in extra:
+            zi = zipfile.ZipInfo(f"{top}/{arc}"); zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = mode << 16; z.writestr(zi, txt)
+    print(name, os.path.getsize(path), "B")
+
+
+os.makedirs(OUT, exist_ok=True)
+build("dali-tool-linux.zip", "dali-tool", ["appwin.py", "tools/dali"],
+      [("start.sh", START_DALI, 0o755), ("README.txt", README_DALI, 0o644)])
+build("pomiar-baterii-linux.zip", "pomiar-baterii", ["appwin.py", "tools/battery", "wheels"],
+      [("start.sh", START_BATTERY, 0o755), ("README.txt", README_BATTERY, 0o644)])
+build("krawwr-tools-linux.zip", "krawwr-tools", ["appwin.py", "hub.py", "hub", "start.sh", "tools", "wheels", "README.md"], [])

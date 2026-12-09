@@ -1,5 +1,5 @@
 #!/bin/sh
-# Glamox Tools (Linux): start.sh [hub|dali|battery]   – domyślnie okno z listą narzędzi
+# KraWWR Tools (Linux): start.sh [hub|dali|battery]   – domyślnie okno z listą narzędzi
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 V="$HOME/.glamox-tools/venv"
 if ! "$V/bin/python" -c "import serial" 2>/dev/null; then

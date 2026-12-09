@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Glamox Tools - okno z lista narzedzi (DALI Tool, Pomiar baterii, ...). Klik uruchamia narzedzie w osobnym oknie.
+"""KraWWR Tools - okno z lista narzedzi (DALI Tool, Pomiar baterii, ...). Klik uruchamia narzedzie w osobnym oknie.
 
 Slucha tylko na 127.0.0.1, wymaga losowego tokenu. Zamyka sie po zamknieciu okna.
 """
@@ -86,7 +86,7 @@ def main():
         except OSError: continue
     if not srv: sys.exit("Brak wolnego portu.")
     url = f"http://127.0.0.1:{srv.server_address[1]}/"
-    print("Glamox Tools:", url)
+    print("KraWWR Tools:", url)
     if not a.no_browser:
         LAST_PING[0] = time.time() + 20
         threading.Timer(0.4, lambda: appwin.open_window(url, "hub", "1100,760", wm_class="glamox-tools")).start()
