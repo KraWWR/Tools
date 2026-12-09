@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2f4f"/>
+      <stop offset="1" stop-color="#0b1424"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd54a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffd54a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#14223d"/>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+  <circle cx="128" cy="104" r="86" fill="url(#glow)"/>
+  <!-- zarowka -->
+  <path d="M128 40c-30 0-54 23-54 52 0 18 9 31 20 42 6 6 9 12 9 20v6h50v-6c0-8 3-14 9-20 11-11 20-24 20-42 0-29-24-52-54-52z" fill="#ffd54a"/>
+  <rect x="106" y="160" width="44" height="9" rx="4" fill="#c9a227"/>
+  <rect x="110" y="173" width="36" height="9" rx="4" fill="#c9a227"/>
+  <!-- przebieg magistrali DALI -->
+  <path d="M26 214h28v-18h24v18h22v-18h26v18h24v-18h22v18h24v-18h24v18h12" fill="none" stroke="#4fd1ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

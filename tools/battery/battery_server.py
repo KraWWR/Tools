@@ -148,6 +148,12 @@ def find_app_browser():
 
 
 def open_window(url):
+    try:                                     # wspolny modul (gdy uruchomione w paczce Glamox Tools)
+        sys.path.insert(0, os.path.join(HERE, "..", ".."))
+        import appwin
+        appwin.open_window(url, "battery", "1440,920"); return
+    except ImportError:
+        pass
     exe = find_app_browser()
     if exe:
         prof = os.path.join(HOME, ".battery-tool", "profile")

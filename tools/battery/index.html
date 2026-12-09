@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Battery Tool – pomiar ładowania i rozładowania</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpolygon points='128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71' fill='%231e212c' stroke='%23fa9549' stroke-width='14'/%3E%3Crect x='82' y='94' width='84' height='68' rx='10' fill='none' stroke='%23fbfbfc' stroke-width='12'/%3E%3Cpath d='M180 114v28' stroke='%23fbfbfc' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M100 112v32M120 112v32' stroke='%23fa9549' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#14161e; --panel:#1b1e28; --panel2:#232735; --line:#303546; --line2:#3a4054;
+  --text:#f3f4f8; --muted:#8c92a6; --orange:#fa9549; --orange-d:#c9712b;
+  --green:#3ddc84; --red:#ff5d5d; --blue:#5aa9ff; --yellow:#ffd25a;
+  --mono:"JetBrains Mono","DejaVu Sans Mono","Liberation Mono",Consolas,monospace;
+  --sans:Inter,"Segoe UI","Noto Sans",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 var(--sans);display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+.muted{color:var(--muted)} .small{font-size:12px}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px}
+.brand b{display:block;font-size:16px;letter-spacing:.2px}
+.brand span{color:var(--muted);font-size:12px}
+.pill{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill.ok{color:var(--text)} .pill.ok i{background:var(--green);box-shadow:0 0 8px var(--green)}
+.pill.run{color:var(--text)} .pill.run i{background:var(--orange);box-shadow:0 0 8px var(--orange);animation:pulse 1.2s infinite}
+.pill.bad{color:var(--text)} .pill.bad i{background:var(--red);box-shadow:0 0 8px var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;padding:14px}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
+.col.left{overflow:auto}
+.col.left .card{flex-shrink:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:0;display:flex;flex-direction:column}
+.card.grow{flex:1}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+h2{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+.btn{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:6px 13px;cursor:pointer;transition:.12s;white-space:nowrap}
+.btn:hover{border-color:var(--orange);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:3px 10px;font-size:12px}
+a.btn{text-decoration:none;color:inherit;display:inline-block}
+.btn.wide{width:100%}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}
+.btn.primary:hover{background:#ffa95f;color:#1b1208}
+.btn.danger{background:#7a2b2b;border-color:#a33}
+.btn.warn{border-color:#6b5a2a;color:var(--yellow)} .btn.warn:hover{border-color:var(--yellow)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+
+/* mierniki */
+.slot{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-bottom:8px}
+.slot .r{grid-row:span 2;font:600 20px var(--mono);align-self:center;width:26px;text-align:center}
+.slot.v .r{color:var(--orange)} .slot.i .r{color:var(--blue)}
+.slot .t{font-weight:600}
+.slot .s{grid-column:2/3;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.on{border-color:var(--green)}
+.slot .act{grid-row:span 2}
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
+.field label{color:var(--muted);font-size:13px}
+select,input[type=number]{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 8px}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--muted);font-size:13px;cursor:pointer}
+.chk input{accent-color:var(--orange)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btns .wide{grid-column:1/-1}
+
+.log{font:11.5px/1.5 var(--mono);color:var(--muted);overflow:auto;max-height:150px;background:#12141b;border:1px solid var(--line);border-radius:9px;padding:8px 10px;white-space:pre-wrap}
+.log .e{color:var(--red)} .log .o{color:var(--green)}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:14px;padding:16px 18px;min-width:380px;max-width:90vw}
+dialog::backdrop{background:#000a}
+.pl{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:50vh;overflow:auto}
+.pl button{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.pl button:hover{border-color:var(--orange)}
+.pl b{font-family:var(--mono);color:var(--orange)} .pl span{display:block;color:var(--muted);font-size:12px}
+
+/* kafelki */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.tile h2{font-size:11px}
+.tile .val{font:600 25px/1.15 var(--mono);margin-top:3px;white-space:nowrap}
+.tile .val small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+.tile.v .val{color:var(--orange)} .tile.i .val{color:var(--blue)} .tile.c .val{color:var(--green)}
+.mode{display:inline-block;padding:1px 10px;border-radius:999px;font:600 13px var(--sans);border:1px solid var(--line2);color:var(--muted)}
+.mode.chg{color:var(--green);border-color:var(--green)} .mode.dis{color:var(--orange);border-color:var(--orange)}
+
+/* wykresy */
+.charts{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.chart{position:relative;flex:1;min-height:120px}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.readout{font:12.5px var(--mono);color:var(--muted);min-height:18px;display:flex;gap:16px;flex-wrap:wrap}
+.readout b{font-weight:600}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px;pointer-events:none}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 16px;box-shadow:0 8px 30px #0008;z-index:9}
+.toast.err{border-color:var(--red)}
+.banner{background:#2a2414;border:1px solid #6b5a2a;color:var(--yellow);border-radius:12px;padding:10px 14px;font-size:13px}
+.drop{outline:2px dashed var(--orange);outline-offset:-8px}
+
+@media (max-width:1000px){
+  body{overflow:auto}
+  main{grid-template-columns:1fr}
+  .col.left{overflow:visible}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart{min-height:240px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 256 256" class="logo" aria-hidden="true"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><rect x="82" y="94" width="84" height="68" rx="10" fill="none" stroke="#fbfbfc" stroke-width="12"/><path d="M180 114v28" stroke="#fbfbfc" stroke-width="12" stroke-linecap="round"/><path d="M100 112v32M120 112v32" stroke="#fa9549" stroke-width="10" stroke-linecap="round"/></svg>
+    <div><b>Battery Tool</b><span>Pomiar ładowania i rozładowania akumulatora</span></div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center"><a class="btn sm" id="dl" hidden href="../" title="Strona pobierania: aplikacja (DALI Tool + Pomiar baterii) działa w każdej przeglądarce i jako osobne okno.">⭳ Pobierz aplikację</a><div class="pill" id="pill"><i></i><span id="pill-t">gotowy</span></div></div>
+</header>
+
+<main>
+  <aside class="col left">
+    <section class="card">
+      <div class="card-h"><h2>Mierniki</h2><span class="muted small">SCPI · port szeregowy</span></div>
+      <div class="slot v" id="slot-V"><div class="r">V</div><div class="t">Napięcie</div><button class="btn sm act" data-conn="V">Podłącz</button><div class="s">— brak miernika —</div></div>
+      <div class="slot i" id="slot-I"><div class="r">A</div><div class="t">Prąd</div><button class="btn sm act" data-conn="I">Podłącz</button><div class="s">— brak miernika —</div></div>
+      <div class="btns">
+        <button class="btn sm" id="swap">⇄ Zamień role</button>
+        <button class="btn sm" id="demo">Tryb demo</button>
+      </div>
+      <p class="muted small" id="support" style="margin:10px 0 0"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Pomiar</h2></div>
+      <div class="field"><label for="interval">Co ile próbkować</label>
+        <select id="interval"><option value="1">1 s</option><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option></select></div>
+      <div class="field"><label for="baud">Prędkość portu</label>
+        <select id="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div>
+      <label class="chk"><input type="checkbox" id="flip"> Odwróć znak prądu</label>
+      <div class="btns">
+        <button class="btn primary wide" id="start">▶ Start</button>
+        <button class="btn" id="stop" disabled>■ Stop</button>
+        <button class="btn danger" id="clear">Wyczyść</button>
+      </div>
+      <p class="muted small" style="margin:10px 0 0">Zostaw tę kartę widoczną i nie usypiaj komputera na czas pomiaru. Dane zapisują się na bieżąco w przeglądarce.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Dane</h2></div>
+      <div class="btns" style="margin-top:0">
+        <button class="btn" id="exp-csv">⭳ CSV</button>
+        <button class="btn" id="exp-png">⭳ Wykres PNG</button>
+        <button class="btn wide" id="imp">Otwórz zapisany plik CSV…</button>
+      </div>
+      <input type="file" id="file" accept=".csv,.txt" hidden>
+      <p class="muted small" style="margin:10px 0 0">Format CSV jest taki sam jak w starym measure.py (średniki, <span style="font-family:var(--mono)">Time (s);Voltage (V);Current (A)</span>). Można też przeciągnąć plik na okno.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Dziennik</h2></div>
+      <div class="log" id="log"></div>
+    </section>
+  </aside>
+
+  <section class="col">
+    <div class="banner" id="banner" hidden></div>
+    <div class="tiles">
+      <div class="tile v"><h2>Napięcie</h2><div class="val" id="t-v">–<small>V</small></div></div>
+      <div class="tile i"><h2>Prąd</h2><div class="val" id="t-i">–<small>A</small></div></div>
+      <div class="tile"><h2>Moc</h2><div class="val" id="t-p">–<small>W</small></div></div>
+      <div class="tile"><h2>Tryb</h2><div class="val" style="font-size:15px;padding-top:6px"><span class="mode" id="t-mode">brak danych</span></div></div>
+      <div class="tile c"><h2>Pojemność</h2><div class="val" id="t-c">–<small>mAh</small></div></div>
+      <div class="tile"><h2>Energia</h2><div class="val" id="t-e">–<small>Wh</small></div></div>
+      <div class="tile"><h2>Czas</h2><div class="val" id="t-t">0:00:00</div></div>
+      <div class="tile"><h2>Próbki</h2><div class="val" id="t-n">0</div></div>
+    </div>
+
+    <section class="card grow">
+      <div class="card-h">
+        <h2>Przebiegi</h2>
+        <div style="display:flex;gap:14px;align-items:center">
+          <div class="legend"><span><i style="background:var(--orange)"></i>Napięcie</span><span><i style="background:var(--blue)"></i>Prąd</span><span><i style="background:var(--green)"></i>Pojemność</span></div>
+          <select id="win" title="Zakres osi czasu"><option value="0">cały pomiar</option><option value="600">ostatnie 10 min</option><option value="3600">ostatnia 1 h</option></select>
+        </div>
+      </div>
+      <div class="readout" id="readout"><span>Najedź na wykres, żeby odczytać wartości.</span></div>
+      <div class="charts">
+        <div class="chart" id="ch1"><canvas></canvas><div class="empty" id="empty">Podłącz mierniki (albo uruchom tryb demo) i naciśnij Start.</div></div>
+        <div class="chart" id="ch2"><canvas></canvas></div>
+      </div>
+    </section>
+  </section>
+</main>
+<dialog id="portdlg"><h2>Wybierz port miernika</h2><div class="pl" id="pl"></div><div style="display:flex;justify-content:space-between"><button class="btn sm" id="pl-ref">Odśwież</button><button class="btn sm" id="pl-x">Anuluj</button></div></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+/* ============================ stan ============================ */
+const $ = s => document.querySelector(s);
+const S = { t:[], v:[], i:[], cap:[], wh:[], startedAt:null, running:false, demo:false, meters:{V:null,I:null}, busy:false, errs:0 };
+const THRESH = 0.005; // A – poniżej tego uznajemy, że nie płynie prąd
+let hoverIdx = -1;
+
+/* ============================ pomocnicze ============================ */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad = n => String(n).padStart(2,'0');
+function fmtHMS(s){ s=Math.round(s); return `${Math.floor(s/3600)}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`; }
+function fmtAx(s){ if(s>=3600){const h=Math.floor(s/3600),m=Math.round(s%3600/60);return m?`${h}h ${m}m`:`${h}h`} if(s>=60) return `${Math.round(s/60)}m`; return `${Math.round(s)}s`; }
+function fmtNum(x,d){ return (x<0?'−':'')+Math.abs(x).toFixed(d); }
+function log(msg, cls){ const el=$('#log'); const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=`${new Date().toLocaleTimeString()}  ${msg}`; el.appendChild(d); el.scrollTop=el.scrollHeight; }
+let toastTimer; function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast'+(err?' err':''); t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true, err?6000:3000); }
+function setPill(){
+  const p=$('#pill'), t=$('#pill-t');
+  const n=(S.meters.V?1:0)+(S.meters.I?1:0);
+  if(S.running){ p.className='pill run'; t.textContent=S.demo?'demo – pomiar trwa':'pomiar trwa'; }
+  else if(S.demo){ p.className='pill ok'; t.textContent='tryb demo'; }
+  else if(n===2){ p.className='pill ok'; t.textContent='oba mierniki połączone'; }
+  else if(n===1){ p.className='pill ok'; t.textContent='1 miernik połączony'; }
+  else { p.className='pill'; t.textContent='brak mierników'; }
+}
+
+/* ============================ tryb z lokalnym serwerem (Python) ============================ */
+const TK='__BACKEND_TOKEN__';
+const BACKEND=!TK.startsWith('__BACKEND');
+async function api(path,body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'X-Token':TK,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const j=await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j;
+}
+function pickPort(){
+  return new Promise(async res=>{
+    const dlg=$('#portdlg'), pl=$('#pl'); let done=false;
+    const fin=v=>{ if(done) return; done=true; dlg.close(); res(v); };
+    async function fill(){
+      pl.innerHTML='<span class="muted small">szukam portów…</span>';
+      try{ const {ports}=await api('/api/ports'); pl.innerHTML='';
+        if(!ports.length) pl.innerHTML='<span class="muted small">Brak portów szeregowych – sprawdź kabel USB i naciśnij Odśwież.</span>';
+        for(const p of ports){ const b=document.createElement('button'); b.innerHTML=`<b></b><span></span>`; b.firstChild.textContent=p.device; b.lastChild.textContent=p.desc; b.onclick=()=>fin(p.device); pl.appendChild(b); }
+      }catch(e){ pl.textContent='Błąd: '+e.message; }
+    }
+    $('#pl-x').onclick=()=>fin(null); $('#pl-ref').onclick=fill; dlg.oncancel=()=>fin(null);
+    dlg.showModal(); fill();
+  });
+}
+
+/* ============================ port szeregowy (SCPI) ============================ */
+class Meter {
+  constructor(port){ this.port=port; this.buf=''; this.idn=''; this.func=null; this.name='port'; this.open_=false; }
+  async open(baud){
+    await this.port.open({ baudRate:baud, dataBits:8, stopBits:1, parity:'none' });
+    this.writer=this.port.writable.getWriter();
+    this.open_=true; this.pump();
+  }
+  async pump(){
+    const reader=this.reader=this.port.readable.getReader(); const dec=new TextDecoder();
+    try{ for(;;){ const {value,done}=await reader.read(); if(done) break; this.buf+=dec.decode(value,{stream:true}); } }
+    catch(e){ /* odłączono */ }
+    finally{ try{reader.releaseLock()}catch{} }
+  }
+  async send(cmd){ await this.writer.write(new TextEncoder().encode(cmd+'\r\n')); }
+  async query(cmd, timeout=2000){
+    this.buf=''; await this.send(cmd);
+    const t0=performance.now();
+    while(performance.now()-t0<timeout){
+      if(/\S[\r\n]+$/.test(this.buf) || /\S\r?\n/.test(this.buf)){ await sleep(25); break; }
+      await sleep(20);
+    }
+    return this.buf.trim();
+  }
+  async close(){
+    this.open_=false;
+    try{ await this.reader?.cancel(); }catch{}
+    try{ this.writer?.releaseLock(); }catch{}
+    try{ await this.port.close(); }catch{}
+  }
+}
+class RemoteMeter extends Meter {
+  async open(baud){ const r=await api('/api/open',{device:this.port.device,baud}); this.id=r.id; this.open_=true; }
+  async send(cmd){ await api('/api/send',{id:this.id,cmd}); }
+  async query(cmd,timeout=2000){ return (await api('/api/query',{id:this.id,cmd,timeout:timeout/1000})).resp; }
+  async close(){ this.open_=false; try{ await api('/api/close',{id:this.id}); }catch{} }
+}
+function parseVal(resp){
+  const line=resp.split(/[\r\n]+/).filter(Boolean).pop()||'';
+  const m=line.match(/[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?/); if(!m) return null;
+  let x=parseFloat(m[0]); if(!isFinite(x)) return null;
+  if(/m[VA]/.test(line)) x/=1000;
+  return x;
+}
+async function detectFunc(m){
+  let resp='';
+  for(const c of ['FUNC?','CONF?','SENS:FUNC?']){ resp=(await m.query(c)).toUpperCase(); if(resp.includes('VOLT')) return 'V'; if(resp.includes('CURR')) return 'I'; }
+  return null;
+}
+
+async function connect(role){
+  if(!BACKEND && !('serial' in navigator)){ toast('Ta przeglądarka nie obsługuje portu szeregowego – użyj Chrome/Edge albo wersji z lokalnym serwerem (battery_server.py).', true); return; }
+  if(S.demo) stopDemo();
+  let port, m; const baud=+$('#baud').value;
+  if(BACKEND){ const dev=await pickPort(); if(!dev) return; port={device:dev}; m=new RemoteMeter(port); m.name=dev; }
+  else { try{ port=await navigator.serial.requestPort(); }catch(e){ return; } m=new Meter(port); } // anulowano
+  try{
+    log(`Otwieram port (${baud} bps)…`);
+    await m.open(baud);
+    await m.send('SYST:REM'); await sleep(300);
+    m.idn=await m.query('*IDN?');
+    if(!m.idn){ await m.close(); log('Brak odpowiedzi na *IDN? – sprawdź prędkość portu i kabel.','e'); toast('Miernik nie odpowiada na *IDN?', true); return; }
+    m.func=await detectFunc(m);
+    let target=role;
+    if(m.func && m.func!==role){
+      if(!S.meters[m.func]){ target=m.func; log(`Miernik jest ustawiony na ${m.func==='V'?'napięcie':'prąd'} – przypisuję do właściwej pozycji.`); }
+      else { await m.close(); log('Ten miernik mierzy '+(m.func==='V'?'napięcie':'prąd')+', a ta pozycja jest już zajęta.','e'); toast('Niezgodna funkcja miernika – ustaw na ' + (role==='V'?'V DC':'A DC'), true); return; }
+    } else if(!m.func){ log('Nie udało się odczytać trybu pracy miernika – przypisuję według klikniętej pozycji.'); }
+    if(S.meters[target]) await S.meters[target].close();
+    await m.send(target==='V'?'CONF:VOLT:DC':'CONF:CURR:DC'); await sleep(300);
+    S.meters[target]=m;
+    m.name=(m.idn.split(/[,\r\n]/).slice(0,2).join(' ')||'miernik');
+    log(`${target==='V'?'Napięcie':'Prąd'}: ${m.idn.split(/[\r\n]/)[0]}`,'o');
+    port.addEventListener?.('disconnect',()=>onLost(target));
+    renderSlots(); setPill();
+  }catch(e){ log('Błąd połączenia: '+e.message,'e'); toast('Błąd połączenia: '+e.message,true); try{await m.close()}catch{} }
+}
+function onLost(role){
+  if(!S.meters[role]) return;
+  log(`Utracono połączenie z miernikiem (${role==='V'?'napięcie':'prąd'}).`,'e');
+  S.meters[role]=null; renderSlots(); if(S.running) stopRun('Utracono połączenie z miernikiem.'); setPill();
+}
+async function disconnect(role){ const m=S.meters[role]; if(!m) return; if(S.running) stopRun(); S.meters[role]=null; await m.close(); renderSlots(); setPill(); }
+function renderSlots(){
+  for(const role of ['V','I']){
+    const el=$('#slot-'+role), m=S.meters[role], btn=el.querySelector('button'), s=el.querySelector('.s');
+    el.classList.toggle('on', !!m || S.demo);
+    if(S.demo){ s.textContent='symulacja'; btn.textContent='—'; btn.disabled=true; continue; }
+    btn.disabled=false;
+    if(m){ s.textContent=m.name; s.title=m.idn; btn.textContent='Rozłącz'; btn.dataset.act='d'; }
+    else { s.textContent='— brak miernika —'; s.title=''; btn.textContent='Podłącz'; btn.dataset.act='c'; }
+  }
+}
+
+/* ============================ demo (symulacja) ============================ */
+const demo = { mode:'discharge', soc:1, vt:0 };
+function demoRead(dtVirtual){
+  const cap=2000; // mAh
+  let I;
+  if(demo.mode==='discharge'){ I=-0.62; demo.soc=Math.max(0,demo.soc+I*dtVirtual/3600*1000/cap); if(demo.soc<=0) demo.soc=0; if(demo.soc===0) I=0; }
+  else { const taper=demo.soc>0.85?Math.max(0.03,(1-demo.soc)/0.15):1; I=0.6*taper; demo.soc=Math.min(1,demo.soc+I*dtVirtual/3600*1000/cap); }
+  const s=demo.soc, ocv=5.4+1.5*(1-Math.pow(1-s,2.2))*0.92+0.1*s;
+  const V=ocv+(I>0?0.12:I<0?-0.08:0)+(Math.random()-.5)*0.004;
+  return { v:V, i:I+(Math.random()-.5)*0.002 };
+}
+function startDemo(){
+  if(S.running) return;
+  S.demo=true; S.meters.V=S.meters.I=null;
+  demo.mode = (S.t.length===0 && Math.random()<0.5) || demo.mode==='charge' ? 'charge' : 'discharge';
+  demo.soc = demo.mode==='charge' ? 0.05 : 1;
+  renderSlots(); setPill(); log(`Tryb demo: symulacja ${demo.mode==='charge'?'ładowania':'rozładowania'} (czas przyspieszony).`,'o');
+  $('#demo').textContent='Wyłącz demo';
+}
+function stopDemo(){ S.demo=false; $('#demo').textContent='Tryb demo'; renderSlots(); setPill(); }
+
+/* ============================ pomiar ============================ */
+let ticker=null, lastTick=0, t0=0;
+function makeTicker(){
+  const blob=new Blob(['setInterval(()=>postMessage(1),250)'],{type:'text/javascript'});
+  const w=new Worker(URL.createObjectURL(blob)); w.onmessage=onTick; return w;  // worker nie jest dławiony w tle
+}
+async function startRun(){
+  if(S.running) return;
+  if(!S.demo && !S.meters.V && !S.meters.I){ toast('Podłącz przynajmniej jeden miernik albo włącz tryb demo.', true); return; }
+  if(!S.startedAt) S.startedAt=Date.now();
+  const lastT=S.t.length?S.t[S.t.length-1]:0;
+  t0=performance.now()-lastT*1000; lastTick=0; S.errs=0; S.running=true;
+  $('#banner').hidden=true;
+  ticker=makeTicker();
+  try{ S.wake=await navigator.wakeLock?.request('screen'); }catch{}
+  ui(); log('Start pomiaru.','o'); onTick();
+}
+function stopRun(reason){
+  if(!S.running) return;
+  S.running=false; ticker?.terminate(); ticker=null; try{S.wake?.release()}catch{}
+  save(); ui(); log('Stop pomiaru.'+(reason?' '+reason:''), reason?'e':''); if(reason) toast(reason,true);
+}
+async function onTick(){
+  if(!S.running||S.busy) return;
+  const interval=S.demo?1:+$('#interval').value, now=performance.now();
+  if(lastTick && now-lastTick<interval*1000-100) return;
+  S.busy=true; lastTick=now;
+  try{
+    let v=null,i=null,t;
+    if(S.demo){
+      const step=interval*60; const last=S.t.length?S.t[S.t.length-1]:0; t=last+(S.t.length?step:0);
+      const r=demoRead(S.t.length?step:0); v=r.v; i=r.i;
+    } else {
+      t=Math.round((now-t0)/1000);
+      [v,i]=await Promise.all([
+        S.meters.V? S.meters.V.query('FETCH?').then(parseVal).catch(()=>null) : Promise.resolve(NaN),
+        S.meters.I? S.meters.I.query('FETCH?').then(parseVal).catch(()=>null) : Promise.resolve(NaN)]);
+      if(v===null || i===null){
+        if(++S.errs>=5){ S.busy=false; stopRun('Pięć błędów odczytu z rzędu – sprawdź kable i mierniki.'); return; }
+        log('Błąd odczytu – pomijam próbkę.','e'); S.busy=false; return;
+      }
+      S.errs=0;
+      if(S.t.length && t<=S.t[S.t.length-1]) t=S.t[S.t.length-1]+1;
+    }
+    if($('#flip').checked && isFinite(i)) i=-i;
+    push(t,v,i);
+  } finally { S.busy=false; }
+}
+function push(t,v,i){
+  const n=S.t.length; S.t.push(t); S.v.push(v); S.i.push(i);
+  const iv=isFinite(i)?i:0;
+  if(n===0){ S.cap.push(0); S.wh.push(0); }
+  else{
+    const dt=(t-S.t[n-1])/3600, ia=(Math.abs(iv)+Math.abs(isFinite(S.i[n-1])?S.i[n-1]:0))/2;
+    const va=isFinite(v)?v:(isFinite(S.v[n-1])?S.v[n-1]:0);
+    S.cap.push(S.cap[n-1]+ia*dt*1000); S.wh.push(S.wh[n-1]+ia*va*dt);
+  }
+  if(S.t.length%6===0) save();
+  update();
+}
+function recompute(){
+  S.cap=[];S.wh=[];
+  for(let n=0;n<S.t.length;n++){
+    if(n===0){S.cap.push(0);S.wh.push(0);continue;}
+    const dt=(S.t[n]-S.t[n-1])/3600, i1=isFinite(S.i[n])?Math.abs(S.i[n]):0, i0=isFinite(S.i[n-1])?Math.abs(S.i[n-1]):0, ia=(i1+i0)/2;
+    const va=isFinite(S.v[n])?S.v[n]:0;
+    S.cap.push(S.cap[n-1]+ia*dt*1000); S.wh.push(S.wh[n-1]+ia*va*dt);
+  }
+}
+function curMode(){
+  const k=Math.min(5,S.i.length); if(!k) return null;
+  const a=S.i.slice(-k).filter(isFinite); if(!a.length) return null;
+  const m=a.reduce((x,y)=>x+y,0)/a.length;
+  return m>THRESH?'chg':m<-THRESH?'dis':'idle';
+}
+function sessionMode(){
+  const a=S.i.filter(isFinite);
+  if(a.length){ const m=a.reduce((x,y)=>x+y,0)/a.length; return m>=0?'charge':'discharge'; }
+  const v=S.v.filter(isFinite); return v.length>1 && v[v.length-1]>v[0]?'charge':'discharge';
+}
+
+/* ============================ UI ============================ */
+function ui(){
+  $('#start').disabled=S.running; $('#stop').disabled=!S.running;
+  $('#start').textContent=S.t.length&&!S.running?'▶ Wznów':'▶ Start';
+  setPill();
+}
+function update(){
+  const n=S.t.length, last=n-1;
+  const has=n>0;
+  $('#empty').hidden=has;
+  const v=has?S.v[last]:NaN, i=has?S.i[last]:NaN;
+  $('#t-v').innerHTML=isFinite(v)?`${fmtNum(v,3)}<small>V</small>`:'–<small>V</small>';
+  $('#t-i').innerHTML=isFinite(i)?`${fmtNum(i,3)}<small>A</small>`:'–<small>A</small>';
+  $('#t-p').innerHTML=isFinite(v)&&isFinite(i)?`${fmtNum(Math.abs(v*i),2)}<small>W</small>`:'–<small>W</small>';
+  $('#t-c').innerHTML=has?`${S.cap[last].toFixed(1)}<small>mAh</small>`:'–<small>mAh</small>';
+  $('#t-e').innerHTML=has?`${S.wh[last].toFixed(3)}<small>Wh</small>`:'–<small>Wh</small>';
+  $('#t-t').textContent=has?fmtHMS(S.t[last]):'0:00:00';
+  $('#t-n').textContent=n;
+  const md=curMode(), me=$('#t-mode');
+  me.className='mode'+(md==='chg'?' chg':md==='dis'?' dis':'');
+  me.textContent=md==='chg'?'⚡ ładowanie':md==='dis'?'▼ rozładowanie':md==='idle'?'brak prądu':'brak danych';
+  draw();
+}
+
+/* ============================ wykresy (canvas) ============================ */
+function niceTicks(min,max,n){
+  const span=(max-min)||1, s0=span/n, mag=Math.pow(10,Math.floor(Math.log10(s0))), nm=s0/mag;
+  const step=(nm<1.5?1:nm<3?2:nm<7?5:10)*mag, out=[];
+  for(let v=Math.ceil(min/step-1e-9)*step; v<=max+step*1e-9; v+=step) out.push(+v.toPrecision(12));
+  return {ticks:out,step};
+}
+function timeTicks(a,b){
+  const steps=[5,10,30,60,120,300,600,900,1800,3600,7200,14400,21600,43200,86400];
+  const st=steps.find(s=>(b-a)/s<=8)||86400, out=[];
+  for(let t=Math.ceil(a/st)*st;t<=b;t+=st) out.push(t); return out;
+}
+function range(arr,i0,i1,incl0){
+  let lo=Infinity,hi=-Infinity;
+  for(let k=i0;k<=i1;k++){const y=arr[k]; if(!isFinite(y)) continue; if(y<lo)lo=y; if(y>hi)hi=y;}
+  if(!isFinite(lo)){lo=0;hi=1}
+  if(incl0){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+  if(hi-lo<1e-6){hi+=0.5;lo-=0.5}
+  const p=(hi-lo)*0.08; return [incl0&&lo===0?0:lo-p, hi+p];
+}
+function setup(canvas){
+  const r=canvas.parentElement.getBoundingClientRect(), d=window.devicePixelRatio||1;
+  const w=Math.max(10,Math.round(r.width*d)), h=Math.max(10,Math.round(r.height*d));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  const c=canvas.getContext('2d'); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,r.width,r.height);
+  return {c,W:r.width,H:r.height};
+}
+function xWindow(){
+  const n=S.t.length; if(!n) return [0,60,0,-1];
+  const tmax=S.t[n-1], win=+$('#win').value;
+  let a=win?Math.max(0,tmax-win):0, b=Math.max(tmax,a+60);
+  let i0=0; while(i0<n-1&&S.t[i0]<a) i0++;
+  return [a,b,i0,n-1];
+}
+function drawChart(canvas, series){
+  const {c,W,H}=setup(canvas); const [xa,xb,i0,i1]=xWindow();
+  const right=series.find(s=>s.axis==='R'), P={l:58,r:58,t:10,b:26};
+  const pw=W-P.l-P.r, ph=H-P.t-P.b; if(pw<20||ph<20) return;
+  const X=t=>P.l+(t-xa)/(xb-xa)*pw;
+  c.font='11px '+getComputedStyle(document.body).getPropertyValue('--mono'); c.textBaseline='middle';
+  // siatka czasu
+  c.strokeStyle='#262a38'; c.lineWidth=1; c.fillStyle='#8c92a6'; c.textAlign='center';
+  for(const t of timeTicks(xa,xb)){ const x=Math.round(X(t))+.5; c.beginPath();c.moveTo(x,P.t);c.lineTo(x,P.t+ph);c.stroke(); c.fillText(fmtAx(t),x,H-P.b+14); }
+  // osie Y
+  const axes={};
+  for(const s of series){ if(!axes[s.axis]){ const [lo,hi]=range(S[s.key],i0,i1,s.zero); axes[s.axis]={lo,hi,s}; } }
+  for(const [ax,A] of Object.entries(axes)){
+    const Y=y=>P.t+ph-(y-A.lo)/(A.hi-A.lo)*ph; A.Y=Y;
+    const tk=niceTicks(A.lo,A.hi,5);
+    c.fillStyle=A.s.color; c.textAlign=ax==='L'?'right':'left';
+    for(const y of tk.ticks){ const yy=Math.round(Y(y))+.5; if(yy<P.t-1||yy>P.t+ph+1) continue;
+      if(ax==='L'){ c.strokeStyle='#262a38'; c.beginPath();c.moveTo(P.l,yy);c.lineTo(P.l+pw,yy);c.stroke(); }
+      const dec=Math.max(0,-Math.floor(Math.log10(tk.step))+(tk.step<1?0:0));
+      c.fillText(y.toFixed(Math.min(4,dec)), ax==='L'?P.l-6:P.l+pw+6, yy); }
+    c.save(); c.translate(ax==='L'?10:W-10,P.t+ph/2); c.rotate(-Math.PI/2); c.textAlign='center'; c.fillText(A.s.unit,0,0); c.restore();
+  }
+  // linie zerowe prądu
+  for(const s of series){ if(s.zero){ const A=axes[s.axis]; if(A.lo<0&&A.hi>0){ const y=Math.round(A.Y(0))+.5; c.strokeStyle='#3a4054'; c.setLineDash([4,4]); c.beginPath();c.moveTo(P.l,y);c.lineTo(P.l+pw,y);c.stroke(); c.setLineDash([]); } } }
+  // dane
+  c.save(); c.beginPath(); c.rect(P.l,P.t,pw,ph); c.clip();
+  for(const s of series){
+    const A=axes[s.axis], arr=S[s.key]; c.strokeStyle=s.color; c.lineWidth=1.8; c.lineJoin='round'; c.beginPath(); let started=false;
+    const from=Math.max(0,i0-1);
+    for(let k=from;k<=i1;k++){ const y=arr[k]; if(!isFinite(y)){started=false;continue;} const x=X(S.t[k]), yy=A.Y(y); if(!started){c.moveTo(x,yy);started=true}else c.lineTo(x,yy); }
+    c.stroke();
+    if(s.fill){ const g=c.createLinearGradient(0,P.t,0,P.t+ph); g.addColorStop(0,s.color+'40'); g.addColorStop(1,s.color+'00'); c.lineTo(X(S.t[i1]),P.t+ph); c.lineTo(X(S.t[from]),P.t+ph); c.closePath(); c.fillStyle=g; c.fill(); }
+  }
+  c.restore();
+  // ramka + kursor
+  c.strokeStyle='#303546'; c.strokeRect(P.l+.5,P.t+.5,pw,ph);
+  if(hoverIdx>=0&&hoverIdx<S.t.length&&S.t[hoverIdx]>=xa){
+    const x=Math.round(X(S.t[hoverIdx]))+.5; c.strokeStyle='#8c92a688'; c.beginPath();c.moveTo(x,P.t);c.lineTo(x,P.t+ph);c.stroke();
+    for(const s of series){ const y=S[s.key][hoverIdx]; if(!isFinite(y)) continue; c.fillStyle=s.color; c.beginPath(); c.arc(x,axes[s.axis].Y(y),3.5,0,7); c.fill(); }
+  }
+  canvas._geo={P,xa,xb,pw};
+}
+function draw(){
+  drawChart($('#ch1 canvas'),[{key:'v',axis:'L',color:'#fa9549',unit:'V',fill:true},{key:'i',axis:'R',color:'#5aa9ff',unit:'A',zero:true}]);
+  drawChart($('#ch2 canvas'),[{key:'cap',axis:'L',color:'#3ddc84',unit:'mAh',zero:true,fill:true}]);
+  const ro=$('#readout');
+  const k=hoverIdx>=0&&hoverIdx<S.t.length?hoverIdx:-1;
+  if(k<0){ ro.innerHTML='<span>Najedź na wykres, żeby odczytać wartości.</span>'; return; }
+  const f=(x,d)=>isFinite(x)?fmtNum(x,d):'–';
+  ro.innerHTML=`<span>t = <b style="color:var(--text)">${fmtHMS(S.t[k])}</b></span><span>U = <b style="color:var(--orange)">${f(S.v[k],4)} V</b></span><span>I = <b style="color:var(--blue)">${f(S.i[k],4)} A</b></span><span>C = <b style="color:var(--green)">${S.cap[k].toFixed(1)} mAh</b></span><span>E = <b style="color:var(--text)">${S.wh[k].toFixed(3)} Wh</b></span>`;
+}
+function hover(ev){
+  const cv=ev.currentTarget.querySelector('canvas'), g=cv._geo; if(!g||!S.t.length) return;
+  const r=cv.getBoundingClientRect(), x=ev.clientX-r.left;
+  const t=g.xa+(x-g.P.l)/g.pw*(g.xb-g.xa);
+  let lo=0,hi=S.t.length-1; while(lo<hi){const m=(lo+hi)>>1; if(S.t[m]<t) lo=m+1; else hi=m;}
+  if(lo>0&&Math.abs(S.t[lo-1]-t)<Math.abs(S.t[lo]-t)) lo--;
+  hoverIdx=lo; draw();
+}
+for(const id of ['#ch1','#ch2']){ const el=$(id); el.addEventListener('mousemove',hover); el.addEventListener('mouseleave',()=>{hoverIdx=-1;draw()}); new ResizeObserver(draw).observe(el); }
+$('#win').addEventListener('change',draw);
+
+/* ============================ zapis / eksport / import ============================ */
+const KEY='battery-tool-session-v1';
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({t:S.t,v:S.v,i:S.i,startedAt:S.startedAt})); }catch{} }
+function load(){
+  try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&d.t&&d.t.length){ S.t=d.t;S.v=d.v.map(x=>x??NaN);S.i=d.i.map(x=>x??NaN);S.startedAt=d.startedAt; recompute(); return true; } }catch{} return false;
+}
+function download(name,blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+function baseName(){ const d=new Date(S.startedAt||Date.now()); return `${pad(d.getDate())}_${pad(d.getMonth()+1)}_${String(d.getFullYear()).slice(2)}_${pad(d.getHours())}_${pad(d.getMinutes())}_${pad(d.getSeconds())}_${sessionMode()}`; }
+function exportCSV(){
+  if(!S.t.length){ toast('Brak danych do zapisania.',true); return; }
+  const f=x=>isFinite(x)?String(x):'';
+  const rows=['Time (s);Voltage (V);Current (A)'];
+  for(let k=0;k<S.t.length;k++) rows.push(`${S.t[k]}s;${f(S.v[k])};${f(S.i[k])}`);
+  download(baseName()+'.csv',new Blob(['﻿'+rows.join('\r\n')+'\r\n'],{type:'text/csv'}));
+}
+function exportPNG(){
+  if(!S.t.length){ toast('Brak danych do zapisania.',true); return; }
+  const c1=$('#ch1 canvas'), c2=$('#ch2 canvas'), pad_=70, W=Math.max(c1.width,c2.width), H=c1.height+c2.height+pad_;
+  const o=document.createElement('canvas'); o.width=W; o.height=H; const c=o.getContext('2d');
+  c.fillStyle='#1b1e28'; c.fillRect(0,0,W,H);
+  c.fillStyle='#f3f4f8'; c.font='600 22px Inter,Segoe UI,sans-serif'; c.fillText(`${sessionMode()==='charge'?'Ładowanie':'Rozładowanie'} akumulatora – ${fmtHMS(S.t[S.t.length-1])}, ${S.cap[S.cap.length-1].toFixed(0)} mAh, ${S.wh[S.wh.length-1].toFixed(2)} Wh`,20,38);
+  c.drawImage(c1,0,pad_); c.drawImage(c2,0,pad_+c1.height);
+  o.toBlob(b=>download(baseName()+'.png',b));
+}
+function importText(txt,name){
+  const t=[],v=[],i=[];
+  for(const line of txt.replace(/^﻿/,'').split(/\r?\n/)){
+    const p=line.split(/[;\t]/).length>1?line.split(/[;\t]/):line.split(',');
+    if(p.length<2) continue;
+    const num=s=>{const x=parseFloat((s||'').replace(',','.').replace(/[^\d.eE+-]/g,'')); return isFinite(x)?x:NaN;};
+    const tt=num(p[0]); if(!isFinite(tt)) continue;
+    t.push(tt); v.push(num(p[1])); i.push(p.length>2?num(p[2]):NaN);
+  }
+  if(t.length<1){ toast('Nie rozpoznano danych w pliku.',true); return; }
+  if(S.running) stopRun();
+  S.t=t;S.v=v;S.i=i;S.startedAt=Date.now(); recompute(); save(); update(); ui();
+  $('#banner').hidden=false; $('#banner').textContent=`Wczytano plik „${name}” (${t.length} próbek). Wykres i pojemność policzone na nowo.`;
+  hoverIdx=-1;
+}
+function pickFile(f){ if(!f) return; const r=new FileReader(); r.onload=()=>importText(r.result,f.name); r.readAsText(f); }
+
+/* ============================ zdarzenia ============================ */
+document.querySelectorAll('[data-conn]').forEach(b=>b.addEventListener('click',()=>{
+  const role=b.dataset.conn; if(b.dataset.act==='d') disconnect(role); else connect(role);
+}));
+$('#swap').addEventListener('click',()=>{ if(S.running){toast('Zatrzymaj pomiar przed zamianą.',true);return;} [S.meters.V,S.meters.I]=[S.meters.I,S.meters.V]; renderSlots(); log('Zamieniono role mierników.'); });
+$('#demo').addEventListener('click',()=>{ if(S.demo){ if(S.running) stopRun(); stopDemo(); } else startDemo(); });
+$('#start').addEventListener('click',startRun);
+$('#stop').addEventListener('click',()=>stopRun());
+$('#clear').addEventListener('click',()=>{
+  if(S.t.length&&!confirm('Wyczyścić zebrane dane? Najpierw zapisz CSV, jeśli są potrzebne.')) return;
+  if(S.running) stopRun(); S.t=[];S.v=[];S.i=[];S.cap=[];S.wh=[];S.startedAt=null; localStorage.removeItem(KEY); $('#banner').hidden=true; hoverIdx=-1; update(); ui();
+});
+$('#exp-csv').addEventListener('click',exportCSV);
+$('#exp-png').addEventListener('click',exportPNG);
+$('#imp').addEventListener('click',()=>$('#file').click());
+$('#file').addEventListener('change',e=>{pickFile(e.target.files[0]);e.target.value='';});
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
+addEventListener('dragleave',e=>{ if(!e.relatedTarget) document.body.classList.remove('drop') });
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');pickFile(e.dataTransfer.files[0])});
+addEventListener('beforeunload',e=>{ if(S.running){ e.preventDefault(); e.returnValue=''; } });
+if('serial' in navigator) navigator.serial.addEventListener('disconnect',ev=>{ for(const r of ['V','I']) if(S.meters[r]&&S.meters[r].port===ev.target) onLost(r); });
+
+/* ============================ start ============================ */
+if(BACKEND){
+  $('#support').textContent='Tryb z lokalnym serwerem – działa w każdej przeglądarce. Ustaw jeden miernik na V DC, drugi na A DC. Rolę wykrywam sam.';
+} else if(!('serial' in navigator)){
+  $('#support').innerHTML='⚠ Ta przeglądarka nie obsługuje portu szeregowego. Do łączenia z miernikami użyj <b>Chrome</b> lub <b>Edge</b> (komputer). Tryb demo i podgląd plików CSV działają wszędzie.';
+  $('#support').style.color='var(--yellow)';
+} else $('#support').textContent='Ustaw jeden miernik na V DC, drugi na A DC. Rolę wykrywam sam.';
+if(!BACKEND) $('#dl').hidden=false;
+if(BACKEND){ // sygnał „okno żyje” – z workera, żeby nie był dławiony w tle
+  const hb=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),5000)'],{type:'text/javascript'})));
+  hb.onmessage=()=>{ api('/api/ping').catch(()=>{}); }; api('/api/ping').catch(()=>{});
+}
+renderSlots(); setPill(); ui();
+if(load()){ $('#banner').hidden=false; $('#banner').textContent=`Przywrócono zapisany pomiar (${S.t.length} próbek, ${fmtHMS(S.t[S.t.length-1])}). „Wznów” dopisze dalszy ciąg, „Wyczyść” zacznie od zera.`; }
+update();
+if(location.hash==='#demo'){ startDemo(); startRun(); }
+if(location.hash==='#demo-full'){ startDemo(); demo.mode='charge'; demo.soc=.05; for(let k=0;k<300;k++){ const r=demoRead(k?60:0); push(k*60,r.v,r.i); } hoverIdx=150; update(); }
+</script>
+</body>
+</html>

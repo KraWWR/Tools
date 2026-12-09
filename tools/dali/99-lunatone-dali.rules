@@ -1,0 +1,2 @@
+# Lunatone / Tridonic DALI USB (17b5:0020) - dostep do hidraw dla zalogowanego uzytkownika
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="17b5", ATTRS{idProduct}=="0020", MODE="0660", GROUP="plugdev", TAG+="uaccess"

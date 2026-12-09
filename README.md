@@ -1,18 +1,31 @@
-# Battery Tool
+# Glamox Tools
 
-Pomiar ładowania i rozładowania akumulatora z dwóch multimetrów (SCPI przez port szeregowy): napięcie, prąd, pojemność (mAh), energia (Wh), wykresy na żywo, eksport CSV/PNG.
+Narzędzia testowe i produkcyjne w jednej paczce. Wersja: **Linux** (Windows – osobna paczka, w przygotowaniu).
 
-## Wersja A – aplikacja lokalna (działa w każdej przeglądarce)
-1. Pobierz ZIP: https://github.com/KraWWR/battery-tool/archive/refs/heads/main.zip (albo **Code → Download ZIP**) i rozpakuj.
-2. **Windows:** dwuklik `START.bat`. **Linux/macOS:** `./start.sh`.
-   Potrzebny jest Python 3.8+ (pyserial doinstaluje się sam z folderu `wheels`).
-3. Otworzy się **osobne okno aplikacji** (Edge/Chrome w trybie aplikacji; w razie braku – zwykła przeglądarka). Zamknięcie okna kończy program. Kliknij „Podłącz”, wybierz port miernika.
-   Jeden miernik ustaw na **V DC**, drugi na **A DC** – rola jest wykrywana automatycznie.
+| Narzędzie | Opis |
+|---|---|
+| **DALI Tool** | monitor magistrali DALI i sterowanie, w tym oprawy awaryjne (Lunatone DALI USB) |
+| **Pomiar baterii** | ładowanie/rozładowanie akumulatora z dwóch multimetrów (SCPI): U, I, mAh, Wh, wykresy, CSV |
+| Flashowanie, Procedura produkcyjna | wkrótce |
 
-## Wersja B – bez instalacji (tylko Chrome/Edge)
-https://krawwr.github.io/battery-tool/ – korzysta z Web Serial. Nie działa w Firefoksie ani w Chrome/Chromium zainstalowanym jako snap (Linux) – wtedy użyj wersji A.
+## Uruchomienie
+```
+./start.sh            # okno z listą narzędzi
+./start.sh dali       # od razu DALI Tool
+./start.sh battery    # od razu Pomiar baterii
+```
+Wymagania: Python 3, Chrome/Edge/Brave (okno aplikacji; bez nich otworzy się zwykła przeglądarka).
+Przy pierwszym uruchomieniu `pyserial` instaluje się sam (offline, z `wheels/`) do `~/.glamox-tools/venv`.
 
-## Dane
-Pomiar zapisuje się na bieżąco w przeglądarce (po odświeżeniu można wznowić). CSV ma format `Time (s);Voltage (V);Current (A)`. Stare pliki CSV można przeciągnąć na okno.
+**DALI Tool** – jednorazowo reguła udev (dostęp do interfejsu bez roota):
+`sudo cp tools/dali/99-lunatone-dali.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger`
 
-Zabezpieczenia wersji A: serwer słucha tylko na 127.0.0.1 i wymaga losowego tokenu.
+**Pomiar baterii** – jeden miernik na V DC, drugi na A DC; rola jest wykrywana automatycznie. Wersja przeglądarkowa bez instalacji (Chrome/Edge, Web Serial): `battery/` na stronie projektu.
+
+## Dane i bezpieczeństwo
+Serwery słuchają wyłącznie na 127.0.0.1 i wymagają losowego tokenu. Profile okien i logi: `~/.glamox-tools/`.
+Zamknięcie okna kończy proces.
+
+## Struktura
+`start.sh`, `hub.py` + `hub/` (lista narzędzi), `appwin.py` (okno aplikacji), `tools/dali/`, `tools/battery/`, `index.html` (strona pobierania).
+Nowe narzędzie = wpis w `TOOLS` w `hub.py` + folder w `tools/`.

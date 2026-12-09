@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="__TOKEN__">
+<meta name="color-scheme" content="dark">
+<title>DALI Tool</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 256 256" class="logo" aria-hidden="true"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><path d="M104 138C98 128 92 120 92 106A36 36 0 1 1 164 106C164 120 158 128 152 138C149 143 148 148 148 152H108C108 148 107 143 104 138Z" fill="none" stroke="#fbfbfc" stroke-width="12" stroke-linejoin="round"/><path d="M110 165H146M118 178H138" stroke="#fbfbfc" stroke-width="12" stroke-linecap="round"/></svg>
+    <div><b>DALI Tool</b><span>Monitor i sterowanie magistralą DALI</span></div>
+  </div>
+  <div class="pill" id="conn" title="Stan połączenia z interfejsem"><i></i><span>łączenie…</span></div>
+</header>
+
+<main>
+  <!-- LEWA: magistrala i cel -->
+  <aside class="col">
+    <section class="card">
+      <div class="card-h"><h2>Magistrala</h2><button class="btn" id="scan">Skanuj</button></div>
+      <div id="devices" class="devices"><p class="muted small">„Skanuj” odpytuje adresy 0–63 poleceniem QUERY STATUS (tylko odczyt, tak jak robi to Vertex) i pokazuje znalezione urządzenia.</p></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Cel polecenia</h2></div>
+      <div class="seg" id="tgt-type">
+        <button data-t="S" class="on">Adres</button><button data-t="G">Grupa</button><button data-t="B">Broadcast</button>
+      </div>
+      <div class="tgt-num" id="tgt-num"><label for="tgt-n">Numer</label><input id="tgt-n" type="number" min="0" max="63" value="0"><span class="muted small" id="tgt-info"></span></div>
+      <p class="muted small" id="tgt-hint"></p>
+    </section>
+    <section class="card em" id="em-panel" hidden>
+      <div class="card-h"><h2>Oprawa awaryjna</h2><span class="muted small" id="em-target"></span></div>
+      <button class="btn primary wide" id="em-read">Odczytaj stan</button>
+      <div class="em-grid">
+        <button class="btn warn" data-em="START FUNCTION TEST">Function test</button>
+        <button class="btn warn" data-em="START DURATION TEST">Duration test</button>
+        <button class="btn warn wide" data-em="STOP TEST">Stop</button>
+        <button class="btn" data-em="REST">Rest</button>
+        <button class="btn" data-em="START IDENTIFICATION">Identyfikuj</button>
+        <button class="btn" data-em="INHIBIT">Inhibit</button>
+        <button class="btn" data-em="RE LIGHT RESET INHIBIT">Re-light</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ŚRODEK: polecenia -->
+  <section class="col mid">
+    <section class="card grow">
+      <div class="card-h"><h2>Polecenie</h2><span class="muted small" id="cmd-count"></span></div>
+      <div class="chips-row" id="types"></div>
+      <div class="search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="Czego szukasz?  np. function test, battery, FD, dapc…   ( / )" autocomplete="off" spellcheck="false"></div>
+
+      <div class="list" id="list" tabindex="0"></div>
+
+      <form class="raw" id="raw-form">
+        <label for="raw">Własna ramka (HEX)</label>
+        <input id="raw" placeholder="np. FF 90   (x2 = wyślij dwa razy)" autocomplete="off" spellcheck="false">
+        <button class="btn" type="submit">Wyślij</button>
+      </form>
+    </section>
+  </section>
+
+  <!-- PRAWA: odpowiedzi -->
+  <aside class="col right">
+    <section class="card" id="resp">
+      <div class="card-h"><h2>Ostatnia odpowiedź</h2><span class="muted small" id="resp-time"></span></div>
+      <div id="resp-body"><p class="muted small">Wyślij zapytanie — tutaj pojawi się odpowiedź w HEX, binarnie i opisana słowami.</p></div>
+    </section>
+
+    <section class="card" id="em-card" hidden>
+      <div class="card-h"><h2>Stan oprawy awaryjnej</h2><button class="x" id="em-close" title="Zwiń">×</button></div>
+      <div id="em-body"></div>
+    </section>
+
+    <section class="card grow logcard">
+      <div class="card-h"><h2>Dziennik</h2>
+        <div class="tools">
+          <button class="chip on" data-f="mine" title="Moje ramki i odpowiedzi">Moje</button>
+          <button class="chip on" data-f="bus" title="Ruch innych masterów (np. Vertex), 16-bit">Vertex</button>
+          <button class="chip" data-f="b24" title="Ramki 24-bit DALI-2">24-bit</button>
+        </div>
+      </div>
+      <div class="tools2">
+        <input id="lq" type="search" placeholder="filtruj dziennik…" autocomplete="off">
+        <button class="btn sm" id="pause">Pauza</button>
+        <button class="btn sm" id="clear">Wyczyść</button>
+        <button class="btn sm" id="export">Eksport</button>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </aside>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="dlg" role="dialog" aria-modal="true">
+    <h3 id="m-title">Potwierdź</h3>
+    <p id="m-msg"></p>
+    <pre id="m-frames"></pre>
+    <div id="m-tak" hidden><label for="m-in">Aby kontynuować wpisz <b>TAK</b></label><input id="m-in" autocomplete="off"></div>
+    <div class="dlg-b"><button class="btn" id="m-cancel">Anuluj</button><button class="btn danger" id="m-ok">Wyślij</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
