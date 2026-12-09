@@ -74,6 +74,13 @@ select,input[type=number]{background:var(--panel2);border:1px solid var(--line2)
 .log{font:11.5px/1.5 var(--mono);color:var(--muted);overflow:auto;max-height:150px;background:#12141b;border:1px solid var(--line);border-radius:9px;padding:8px 10px;white-space:pre-wrap}
 .log .e{color:var(--red)} .log .o{color:var(--green)}
 
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:14px;padding:16px 18px;min-width:380px;max-width:90vw}
+dialog::backdrop{background:#000a}
+.pl{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:50vh;overflow:auto}
+.pl button{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.pl button:hover{border-color:var(--orange)}
+.pl b{font-family:var(--mono);color:var(--orange)} .pl span{display:block;color:var(--muted);font-size:12px}
+
 /* kafelki */
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
@@ -191,6 +198,7 @@ select,input[type=number]{background:var(--panel2);border:1px solid var(--line2)
     </section>
   </section>
 </main>
+<dialog id="portdlg"><h2>Wybierz port miernika</h2><div class="pl" id="pl"></div><div style="display:flex;justify-content:space-between"><button class="btn sm" id="pl-ref">Odśwież</button><button class="btn sm" id="pl-x">Anuluj</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -217,6 +225,29 @@ function setPill(){
   else if(n===2){ p.className='pill ok'; t.textContent='oba mierniki połączone'; }
   else if(n===1){ p.className='pill ok'; t.textContent='1 miernik połączony'; }
   else { p.className='pill'; t.textContent='brak mierników'; }
+}
+
+/* ============================ tryb z lokalnym serwerem (Python) ============================ */
+const TK='__BACKEND_TOKEN__';
+const BACKEND=!TK.startsWith('__BACKEND');
+async function api(path,body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'X-Token':TK,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const j=await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j;
+}
+function pickPort(){
+  return new Promise(async res=>{
+    const dlg=$('#portdlg'), pl=$('#pl'); let done=false;
+    const fin=v=>{ if(done) return; done=true; dlg.close(); res(v); };
+    async function fill(){
+      pl.innerHTML='<span class="muted small">szukam portów…</span>';
+      try{ const {ports}=await api('/api/ports'); pl.innerHTML='';
+        if(!ports.length) pl.innerHTML='<span class="muted small">Brak portów szeregowych – sprawdź kabel USB i naciśnij Odśwież.</span>';
+        for(const p of ports){ const b=document.createElement('button'); b.innerHTML=`<b></b><span></span>`; b.firstChild.textContent=p.device; b.lastChild.textContent=p.desc; b.onclick=()=>fin(p.device); pl.appendChild(b); }
+      }catch(e){ pl.textContent='Błąd: '+e.message; }
+    }
+    $('#pl-x').onclick=()=>fin(null); $('#pl-ref').onclick=fill; dlg.oncancel=()=>fin(null);
+    dlg.showModal(); fill();
+  });
 }
 
 /* ============================ port szeregowy (SCPI) ============================ */
@@ -250,6 +281,12 @@ class Meter {
     try{ await this.port.close(); }catch{}
   }
 }
+class RemoteMeter extends Meter {
+  async open(baud){ const r=await api('/api/open',{device:this.port.device,baud}); this.id=r.id; this.open_=true; }
+  async send(cmd){ await api('/api/send',{id:this.id,cmd}); }
+  async query(cmd,timeout=2000){ return (await api('/api/query',{id:this.id,cmd,timeout:timeout/1000})).resp; }
+  async close(){ this.open_=false; try{ await api('/api/close',{id:this.id}); }catch{} }
+}
 function parseVal(resp){
   const line=resp.split(/[\r\n]+/).filter(Boolean).pop()||'';
   const m=line.match(/[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?/); if(!m) return null;
@@ -264,11 +301,11 @@ async function detectFunc(m){
 }
 
 async function connect(role){
-  if(!('serial' in navigator)){ toast('Ta przeglądarka nie obsługuje portu szeregowego – użyj Chrome lub Edge.', true); return; }
+  if(!BACKEND && !('serial' in navigator)){ toast('Ta przeglądarka nie obsługuje portu szeregowego – użyj Chrome/Edge albo wersji z lokalnym serwerem (battery_server.py).', true); return; }
   if(S.demo) stopDemo();
-  let port;
-  try{ port=await navigator.serial.requestPort(); }catch(e){ return; } // anulowano
-  const m=new Meter(port); const baud=+$('#baud').value;
+  let port, m; const baud=+$('#baud').value;
+  if(BACKEND){ const dev=await pickPort(); if(!dev) return; port={device:dev}; m=new RemoteMeter(port); m.name=dev; }
+  else { try{ port=await navigator.serial.requestPort(); }catch(e){ return; } m=new Meter(port); } // anulowano
   try{
     log(`Otwieram port (${baud} bps)…`);
     await m.open(baud);
@@ -593,7 +630,9 @@ addEventListener('beforeunload',e=>{ if(S.running){ e.preventDefault(); e.return
 if('serial' in navigator) navigator.serial.addEventListener('disconnect',ev=>{ for(const r of ['V','I']) if(S.meters[r]&&S.meters[r].port===ev.target) onLost(r); });
 
 /* ============================ start ============================ */
-if(!('serial' in navigator)){
+if(BACKEND){
+  $('#support').textContent='Tryb z lokalnym serwerem – działa w każdej przeglądarce. Ustaw jeden miernik na V DC, drugi na A DC. Rolę wykrywam sam.';
+} else if(!('serial' in navigator)){
   $('#support').innerHTML='⚠ Ta przeglądarka nie obsługuje portu szeregowego. Do łączenia z miernikami użyj <b>Chrome</b> lub <b>Edge</b> (komputer). Tryb demo i podgląd plików CSV działają wszędzie.';
   $('#support').style.color='var(--yellow)';
 } else $('#support').textContent='Ustaw jeden miernik na V DC, drugi na A DC. Rolę wykrywam sam.';
