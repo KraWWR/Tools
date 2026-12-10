@@ -89,6 +89,13 @@ fi
 
 mkdir -p "$DEST/bin" "$APPS" "$ICONS"
 for f in appwin.py hub.py hub tools wheels; do [ -e "$SRC/$f" ] && cp -a "$SRC/$f" "$DEST/"; done
+# Zapis wpisu .desktop tylko gdy treść się zmieniła (przypięty launcher nie lubi nadpisywania na żywo).
+write_desktop() { # id name desc wmc actions
+  local id="$1" f="$APPS/krawwr-$1.desktop" t; t="$(mktemp)"
+  { printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=%s/bin/krawwr-%s\nIcon=krawwr-%s\nTerminal=false\nCategories=Utility;Electronics;\nStartupWMClass=%s\n' "$2" "$3" "$DEST" "$id" "$id" "$4"
+    [ -n "$5" ] && printf '%s' "$5"; } > "$t"
+  cmp -s "$t" "$f" 2>/dev/null && rm -f "$t" || mv "$t" "$f"
+}
 LIST=""; DONE=()
 while IFS='|' read -r id name desc wmc icon ser; do
   [[ " ${PICK[*]} " == *" $id "* ]] || continue
@@ -109,20 +116,20 @@ W
     printf '#!/bin/sh\ncd "%s" || exit 1\nexec python3 %s "$@"\n' "$DEST" "$entry" > "$DEST/bin/krawwr-$id"
   fi
   chmod +x "$DEST/bin/krawwr-$id"
-  cat > "$APPS/krawwr-$id.desktop" <<D
-[Desktop Entry]
-Type=Application
-Name=$name
-Comment=$desc
-Exec=$DEST/bin/krawwr-$id
-Icon=krawwr-$id
-Terminal=false
-Categories=Utility;Electronics;
-StartupWMClass=$wmc
-D
+  [ "$id" = hub ] || write_desktop "$id" "$name" "$desc" "$wmc" ""   # wpis hub powstaje po pętli (ma akcje do pozostałych)
   LIST="$LIST\n - $name"; DONE+=("$id")
 done <<< "$TOOLS"
 [ ${#DONE[@]} -gt 0 ] || { msg "Nie zainstalowano niczego"; exit 1; }
+if [[ " ${DONE[*]} " == *" hub "* ]]; then
+  ACT=""; ACTS=""
+  while IFS='|' read -r id name _; do
+    [ "$id" = hub ] && continue; [[ " ${DONE[*]} " == *" $id "* ]] || continue
+    ACTS="$ACTS$id;"; ACT="$ACT$(printf '\n[Desktop Action %s]\nName=%s\nExec=%s/bin/krawwr-%s\n' "$id" "$name" "$DEST" "$id")"
+  done <<< "$TOOLS"
+  [ -n "$ACTS" ] && ACT="$(printf 'Actions=%s\n%s\n' "$ACTS" "$ACT")"
+  write_desktop hub "KraWWR Tools" "Menu narzędzi testowych i produkcyjnych" "glamox-tools" "$ACT"
+fi
+
 update-desktop-database "$APPS" 2>/dev/null || true
 gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 
