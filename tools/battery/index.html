@@ -64,9 +64,12 @@ a.btn{text-decoration:none;color:inherit;display:inline-block}
 .slot .s{grid-column:2/3;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot.on{border-color:var(--green)}
 .slot .act{grid-row:span 2}
-.field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;flex-wrap:wrap}
 .field label{color:var(--muted);font-size:13px}
 select,input[type=number]{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.chips button{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
+.chips button:hover{border-color:var(--orange)} .chips button.on{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--muted);font-size:13px;cursor:pointer}
 .chk input{accent-color:var(--orange)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -88,7 +91,7 @@ dialog::backdrop{background:#000a}
 .tile h2{font-size:11px}
 .tile .val{font:600 25px/1.15 var(--mono);margin-top:3px;white-space:nowrap}
 .tile .val small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
-.tile.v .val{color:var(--orange)} .tile.i .val{color:var(--blue)} .tile.c .val{color:var(--green)}
+.tile.v .val{color:var(--orange)} .tile.i .val{color:var(--blue)} .tile.c .val{color:var(--blue)}
 .mode{display:inline-block;padding:1px 10px;border-radius:999px;font:600 13px var(--sans);border:1px solid var(--line2);color:var(--muted)}
 .mode.chg{color:var(--green);border-color:var(--green)} .mode.dis{color:var(--orange);border-color:var(--orange)}
 
@@ -144,7 +147,8 @@ dialog::backdrop{background:#000a}
         <select id="interval"><option value="1">1 s</option><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option></select></div>
       <div class="field"><label for="baud">Prędkość portu</label>
         <select id="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div>
-      <label class="chk"><input type="checkbox" id="flip"> Odwróć znak prądu</label>
+      <label class="chk"><input type="checkbox" id="flipV"> Odwróć znak napięcia (V)</label>
+      <label class="chk"><input type="checkbox" id="flip"> Odwróć znak prądu (A)</label>
       <div class="btns">
         <button class="btn primary wide" id="start">▶ Start</button>
         <button class="btn" id="stop" disabled>■ Stop</button>
@@ -187,7 +191,7 @@ dialog::backdrop{background:#000a}
       <div class="card-h">
         <h2>Przebiegi</h2>
         <div style="display:flex;gap:14px;align-items:center">
-          <div class="legend"><span><i style="background:var(--orange)"></i>Napięcie</span><span><i style="background:var(--blue)"></i>Prąd</span><span><i style="background:var(--green)"></i>Pojemność</span></div>
+          <div class="legend"><span><i style="background:var(--orange)"></i>Napięcie</span><span><i style="background:var(--blue)"></i>Prąd</span><span><i style="background:var(--blue)"></i>Pojemność</span></div>
           <select id="win" title="Zakres osi czasu"><option value="0">cały pomiar</option><option value="600">ostatnie 10 min</option><option value="3600">ostatnia 1 h</option></select>
         </div>
       </div>
@@ -410,6 +414,7 @@ async function onTick(){
       S.errs=0;
       if(S.t.length && t<=S.t[S.t.length-1]) t=S.t[S.t.length-1]+1;
     }
+    if($('#flipV').checked && isFinite(v)) v=-v;
     if($('#flip').checked && isFinite(i)) i=-i;
     push(t,v,i);
   } finally { S.busy=false; }
@@ -549,12 +554,12 @@ function drawChart(canvas, series){
 }
 function draw(){
   drawChart($('#ch1 canvas'),[{key:'v',axis:'L',color:'#fa9549',unit:'V',fill:true},{key:'i',axis:'R',color:'#5aa9ff',unit:'A',zero:true}]);
-  drawChart($('#ch2 canvas'),[{key:'cap',axis:'L',color:'#3ddc84',unit:'mAh',zero:true,fill:true}]);
+  drawChart($('#ch2 canvas'),[{key:'cap',axis:'L',color:'#5aa9ff',unit:'mAh',zero:true,fill:true}]);
   const ro=$('#readout');
   const k=hoverIdx>=0&&hoverIdx<S.t.length?hoverIdx:-1;
   if(k<0){ ro.innerHTML='<span>Najedź na wykres, żeby odczytać wartości.</span>'; return; }
   const f=(x,d)=>isFinite(x)?fmtNum(x,d):'–';
-  ro.innerHTML=`<span>t = <b style="color:var(--text)">${fmtHMS(S.t[k])}</b></span><span>U = <b style="color:var(--orange)">${f(S.v[k],4)} V</b></span><span>I = <b style="color:var(--blue)">${f(S.i[k],4)} A</b></span><span>C = <b style="color:var(--green)">${S.cap[k].toFixed(1)} mAh</b></span><span>E = <b style="color:var(--text)">${S.wh[k].toFixed(3)} Wh</b></span>`;
+  ro.innerHTML=`<span>t = <b style="color:var(--text)">${fmtHMS(S.t[k])}</b></span><span>U = <b style="color:var(--orange)">${f(S.v[k],4)} V</b></span><span>I = <b style="color:var(--blue)">${f(S.i[k],4)} A</b></span><span>C = <b style="color:var(--blue)">${S.cap[k].toFixed(1)} mAh</b></span><span>E = <b style="color:var(--text)">${S.wh[k].toFixed(3)} Wh</b></span>`;
 }
 function hover(ev){
   const cv=ev.currentTarget.querySelector('canvas'), g=cv._geo; if(!g||!S.t.length) return;
@@ -647,6 +652,14 @@ if(load()){ $('#banner').hidden=false; $('#banner').textContent=`Przywrócono za
 update();
 if(location.hash==='#demo'){ startDemo(); startRun(); }
 if(location.hash==='#demo-full'){ startDemo(); demo.mode='charge'; demo.soc=.05; for(let k=0;k<300;k++){ const r=demoRead(k?60:0); push(k*60,r.v,r.i); } hoverIdx=150; update(); }
+
+// listy rozwijane zastapione przyciskami (wszystkie opcje widoczne naraz); <select> zostaje ukryty jako zrodlo wartosci
+for(const id of ['interval','baud']){ const sel=document.getElementById(id); if(!sel) continue;
+  const box=document.createElement('div'); box.className='chips'; sel.after(box); sel.hidden=true; sel.style.display='none';
+  const sync=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===sel.value));
+  [...sel.options].forEach(o=>{const b=document.createElement('button'); b.type='button'; b.textContent=o.textContent; b.dataset.v=o.value||o.textContent;
+    b.onclick=()=>{sel.value=b.dataset.v; sel.dispatchEvent(new Event('change',{bubbles:true})); sync();}; box.appendChild(b);});
+  sel.addEventListener('change',sync); sync(); }
 </script>
 </body>
 </html>
