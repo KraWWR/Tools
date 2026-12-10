@@ -217,6 +217,23 @@ def interpret(dt, cm, v):
 # ----------------------------------------------------------------------------
 # Urzadzenia: prawdziwe (DaliUSB) i symulator
 # ----------------------------------------------------------------------------
+class NoDevice:
+    """Brak interfejsu Lunatone DALI USB: okno i tak sie otwiera i pokazuje powod (zamiast cichego zamkniecia serwera)."""
+    path = "brak interfejsu"
+
+    def __init__(self, reason):
+        self.reason = reason
+
+    def read_event(self, timeout=0.5):
+        raise RuntimeError(self.reason + " Podlacz interfejs i uruchom narzedzie ponownie.")
+
+    def send16(self, ad, cm):
+        raise RuntimeError(self.reason)
+
+    def close(self):
+        pass
+
+
 class SimDevice:
     """Symulator oprawy awaryjnej DT1 pod short 0 + ruch 'Vertexa' (do rozwoju bez sprzetu)."""
     path = "SIMULATOR"
@@ -620,7 +637,10 @@ def main():
     ap.add_argument("--sim", action="store_true", help="symulator bez sprzetu")
     ap.add_argument("--idle-exit", type=int, default=0, help="zakoncz, gdy przez tyle sekund nikt nie odpytuje (okno zamkniete)")
     a = ap.parse_args()
-    dev = SimDevice() if a.sim else DaliUSB()
+    if a.sim: dev = SimDevice()
+    else:
+        try: dev = DaliUSB()
+        except Exception as e: dev = NoDevice(str(e))
     BUS = Bus(dev)
     srv = Server(("127.0.0.1", a.port), Handler)
     print(f"DALI Tool: http://127.0.0.1:{a.port}/  urzadzenie: {dev.path}", flush=True)
