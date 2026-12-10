@@ -67,7 +67,9 @@ a.btn{text-decoration:none;color:inherit;display:inline-block}
 .field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;flex-wrap:wrap}
 .field label{color:var(--muted);font-size:13px}
 select,input[type=number]{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 8px}
-.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.field.col{flex-direction:column;align-items:stretch;gap:6px}
+.chips{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:5px}
+.chips button{text-align:center;padding:5px 0;font-size:12px;min-width:0;white-space:nowrap}
 .chips button{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
 .chips button:hover{border-color:var(--orange)} .chips button.on{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--muted);font-size:13px;cursor:pointer}
@@ -143,9 +145,9 @@ dialog::backdrop{background:#000a}
 
     <section class="card">
       <div class="card-h"><h2>Pomiar</h2></div>
-      <div class="field"><label for="interval">Co ile próbkować</label>
+      <div class="field col"><label for="interval">Co ile próbkować</label>
         <select id="interval"><option value="1">1 s</option><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option></select></div>
-      <div class="field"><label for="baud">Prędkość portu</label>
+      <div class="field col"><label for="baud">Prędkość portu</label>
         <select id="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div>
       <label class="chk"><input type="checkbox" id="flipV"> Odwróć znak napięcia (V)</label>
       <label class="chk"><input type="checkbox" id="flip"> Odwróć znak prądu (A)</label>
@@ -191,7 +193,8 @@ dialog::backdrop{background:#000a}
       <div class="card-h">
         <h2>Przebiegi</h2>
         <div style="display:flex;gap:14px;align-items:center">
-          <div class="legend"><span><i style="background:var(--orange)"></i>Napięcie</span><span><i style="background:var(--blue)"></i>Prąd</span><span><i style="background:var(--blue)"></i>Pojemność</span></div>
+          <div class="legend"><span><i style="background:var(--orange)"></i>Napięcie</span><span><i style="background:var(--blue)"></i>Prąd</span><span><i style="background:#8fd0ff;height:0;border-top:2px dashed #8fd0ff;background:none"></i>Pojemność</span></div>
+          <label class="chk" style="margin:0" title="Pokaż pojemność na osobnym wykresie"><input type="checkbox" id="split"> Rozdziel wykresy</label>
           <select id="win" title="Zakres osi czasu"><option value="0">cały pomiar</option><option value="600">ostatnie 10 min</option><option value="3600">ostatnia 1 h</option></select>
         </div>
       </div>
@@ -221,7 +224,7 @@ function fmtHMS(s){ s=Math.round(s); return `${Math.floor(s/3600)}:${pad(Math.fl
 function fmtAx(s){ if(s>=3600){const h=Math.floor(s/3600),m=Math.round(s%3600/60);return m?`${h}h ${m}m`:`${h}h`} if(s>=60) return `${Math.round(s/60)}m`; return `${Math.round(s)}s`; }
 function fmtNum(x,d){ return (x<0?'−':'')+Math.abs(x).toFixed(d); }
 function log(msg, cls){ const el=$('#log'); const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=`${new Date().toLocaleTimeString()}  ${msg}`; el.appendChild(d); el.scrollTop=el.scrollHeight; }
-let toastTimer; function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast'+(err?' err':''); t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true, err?6000:3000); }
+let toastTimer; function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast'+(err?' err':''); t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true, err?6000:5000); }
 function setPill(){
   const p=$('#pill'), t=$('#pill-t');
   const n=(S.meters.V?1:0)+(S.meters.I?1:0);
@@ -512,7 +515,7 @@ function xWindow(){
 }
 function drawChart(canvas, series){
   const {c,W,H}=setup(canvas); const [xa,xb,i0,i1]=xWindow();
-  const right=series.find(s=>s.axis==='R'), P={l:58,r:58,t:10,b:26};
+  const rAx=[...new Set(series.map(s=>s.axis).filter(a=>a!=='L'))], P={l:58,r:rAx.length?58*rAx.length:14,t:10,b:26};
   const pw=W-P.l-P.r, ph=H-P.t-P.b; if(pw<20||ph<20) return;
   const X=t=>P.l+(t-xa)/(xb-xa)*pw;
   c.font='11px '+getComputedStyle(document.body).getPropertyValue('--mono'); c.textBaseline='middle';
@@ -525,22 +528,22 @@ function drawChart(canvas, series){
   for(const [ax,A] of Object.entries(axes)){
     const Y=y=>P.t+ph-(y-A.lo)/(A.hi-A.lo)*ph; A.Y=Y;
     const tk=niceTicks(A.lo,A.hi,5);
-    c.fillStyle=A.s.color; c.textAlign=ax==='L'?'right':'left';
+    const rx=ax==='L'?0:P.l+pw+rAx.indexOf(ax)*58; c.fillStyle=A.s.color; c.textAlign=ax==='L'?'right':'left';
     for(const y of tk.ticks){ const yy=Math.round(Y(y))+.5; if(yy<P.t-1||yy>P.t+ph+1) continue;
       if(ax==='L'){ c.strokeStyle='#262a38'; c.beginPath();c.moveTo(P.l,yy);c.lineTo(P.l+pw,yy);c.stroke(); }
       const dec=Math.max(0,-Math.floor(Math.log10(tk.step))+(tk.step<1?0:0));
-      c.fillText(y.toFixed(Math.min(4,dec)), ax==='L'?P.l-6:P.l+pw+6, yy); }
-    c.save(); c.translate(ax==='L'?10:W-10,P.t+ph/2); c.rotate(-Math.PI/2); c.textAlign='center'; c.fillText(A.s.unit,0,0); c.restore();
+      c.fillText(y.toFixed(Math.min(4,dec)), ax==='L'?P.l-6:rx+6, yy); }
+    c.save(); c.translate(ax==='L'?10:rx+50,P.t+ph/2); c.rotate(-Math.PI/2); c.textAlign='center'; c.fillText(A.s.unit,0,0); c.restore();
   }
   // linie zerowe prądu
   for(const s of series){ if(s.zero){ const A=axes[s.axis]; if(A.lo<0&&A.hi>0){ const y=Math.round(A.Y(0))+.5; c.strokeStyle='#3a4054'; c.setLineDash([4,4]); c.beginPath();c.moveTo(P.l,y);c.lineTo(P.l+pw,y);c.stroke(); c.setLineDash([]); } } }
   // dane
   c.save(); c.beginPath(); c.rect(P.l,P.t,pw,ph); c.clip();
   for(const s of series){
-    const A=axes[s.axis], arr=S[s.key]; c.strokeStyle=s.color; c.lineWidth=1.8; c.lineJoin='round'; c.beginPath(); let started=false;
+    const A=axes[s.axis], arr=S[s.key]; c.strokeStyle=s.color; c.lineWidth=1.8; c.setLineDash(s.dash||[]); c.lineJoin='round'; c.beginPath(); let started=false;
     const from=Math.max(0,i0-1);
     for(let k=from;k<=i1;k++){ const y=arr[k]; if(!isFinite(y)){started=false;continue;} const x=X(S.t[k]), yy=A.Y(y); if(!started){c.moveTo(x,yy);started=true}else c.lineTo(x,yy); }
-    c.stroke();
+    c.stroke(); c.setLineDash([]);
     if(s.fill){ const g=c.createLinearGradient(0,P.t,0,P.t+ph); g.addColorStop(0,s.color+'40'); g.addColorStop(1,s.color+'00'); c.lineTo(X(S.t[i1]),P.t+ph); c.lineTo(X(S.t[from]),P.t+ph); c.closePath(); c.fillStyle=g; c.fill(); }
   }
   c.restore();
@@ -552,9 +555,19 @@ function drawChart(canvas, series){
   }
   canvas._geo={P,xa,xb,pw};
 }
+const SPLIT_KEY='battery-tool-split';
+try{ $('#split').checked=localStorage.getItem(SPLIT_KEY)==='1'; }catch{}
+$('#split').addEventListener('change',()=>{ try{localStorage.setItem(SPLIT_KEY,$('#split').checked?'1':'0');}catch{} draw(); });
 function draw(){
-  drawChart($('#ch1 canvas'),[{key:'v',axis:'L',color:'#fa9549',unit:'V',fill:true},{key:'i',axis:'R',color:'#5aa9ff',unit:'A',zero:true}]);
-  drawChart($('#ch2 canvas'),[{key:'cap',axis:'L',color:'#5aa9ff',unit:'mAh',zero:true,fill:true}]);
+  const split=$('#split').checked;
+  $('#ch2').hidden=!split;
+  const V={key:'v',axis:'L',color:'#fa9549',unit:'V',fill:!split?false:true}, A={key:'i',axis:'R',color:'#5aa9ff',unit:'A',zero:true};
+  if(split){
+    drawChart($('#ch1 canvas'),[V,A]);
+    drawChart($('#ch2 canvas'),[{key:'cap',axis:'L',color:'#5aa9ff',unit:'mAh',zero:true,fill:true}]);
+  } else {
+    drawChart($('#ch1 canvas'),[V,A,{key:'cap',axis:'C',color:'#8fd0ff',unit:'mAh',zero:true,dash:[6,4]}]);
+  }
   const ro=$('#readout');
   const k=hoverIdx>=0&&hoverIdx<S.t.length?hoverIdx:-1;
   if(k<0){ ro.innerHTML='<span>Najedź na wykres, żeby odczytać wartości.</span>'; return; }
@@ -578,7 +591,11 @@ function save(){ try{ localStorage.setItem(KEY,JSON.stringify({t:S.t,v:S.v,i:S.i
 function load(){
   try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&d.t&&d.t.length){ S.t=d.t;S.v=d.v.map(x=>x??NaN);S.i=d.i.map(x=>x??NaN);S.startedAt=d.startedAt; recompute(); return true; } }catch{} return false;
 }
-function download(name,blob){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+async function download(name,blob){
+  if(BACKEND){ try{
+    const b64=await new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(blob);});
+    const j=await api('/api/save',{name,b64}); toast('Zapisano: '+j.path); return; }catch(e){ toast('Nie udało się zapisać: '+e.message,true); return; } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 function baseName(){ const d=new Date(S.startedAt||Date.now()); return `${pad(d.getDate())}_${pad(d.getMonth()+1)}_${String(d.getFullYear()).slice(2)}_${pad(d.getHours())}_${pad(d.getMinutes())}_${pad(d.getSeconds())}_${sessionMode()}`; }
 function exportCSV(){
   if(!S.t.length){ toast('Brak danych do zapisania.',true); return; }
@@ -589,11 +606,12 @@ function exportCSV(){
 }
 function exportPNG(){
   if(!S.t.length){ toast('Brak danych do zapisania.',true); return; }
-  const c1=$('#ch1 canvas'), c2=$('#ch2 canvas'), pad_=70, W=Math.max(c1.width,c2.width), H=c1.height+c2.height+pad_;
+  const cs=[...document.querySelectorAll('.chart')].filter(e=>!e.hidden).map(e=>e.querySelector('canvas')), pad_=70;
+  const W=Math.max(...cs.map(c=>c.width)), H=cs.reduce((a,c)=>a+c.height,0)+pad_;
   const o=document.createElement('canvas'); o.width=W; o.height=H; const c=o.getContext('2d');
   c.fillStyle='#1b1e28'; c.fillRect(0,0,W,H);
   c.fillStyle='#f3f4f8'; c.font='600 22px Inter,Segoe UI,sans-serif'; c.fillText(`${sessionMode()==='charge'?'Ładowanie':'Rozładowanie'} akumulatora – ${fmtHMS(S.t[S.t.length-1])}, ${S.cap[S.cap.length-1].toFixed(0)} mAh, ${S.wh[S.wh.length-1].toFixed(2)} Wh`,20,38);
-  c.drawImage(c1,0,pad_); c.drawImage(c2,0,pad_+c1.height);
+  let y=pad_; for(const cv of cs){ c.drawImage(cv,0,y); y+=cv.height; }
   o.toBlob(b=>download(baseName()+'.png',b));
 }
 function importText(txt,name){
@@ -655,7 +673,7 @@ if(location.hash==='#demo-full'){ startDemo(); demo.mode='charge'; demo.soc=.05;
 
 // listy rozwijane zastapione przyciskami (wszystkie opcje widoczne naraz); <select> zostaje ukryty jako zrodlo wartosci
 for(const id of ['interval','baud']){ const sel=document.getElementById(id); if(!sel) continue;
-  const box=document.createElement('div'); box.className='chips'; sel.after(box); sel.hidden=true; sel.style.display='none';
+  const box=document.createElement('div'); box.className='chips'; box.style.setProperty('--n',sel.options.length); sel.after(box); sel.hidden=true; sel.style.display='none';
   const sync=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===sel.value));
   [...sel.options].forEach(o=>{const b=document.createElement('button'); b.type='button'; b.textContent=o.textContent; b.dataset.v=o.value||o.textContent;
     b.onclick=()=>{sel.value=b.dataset.v; sel.dispatchEvent(new Event('change',{bubbles:true})); sync();}; box.appendChild(b);});

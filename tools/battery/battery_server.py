@@ -77,7 +77,22 @@ def api_close(d):
     return {}
 
 
-ROUTES = {"/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close}
+def api_save(d):
+    """Zapis CSV/PNG do ~/Downloads (okno --app nie pokazuje pobierania z przegladarki, wiec zapisujemy sami)."""
+    import base64, re
+    name = os.path.basename(str(d.get("name", ""))); name = re.sub(r"[^A-Za-z0-9._ -]", "_", name)
+    ext = os.path.splitext(name)[1].lower()
+    if ext not in (".csv", ".png") or not name: raise ValueError("niedozwolona nazwa/rozszerzenie")
+    data = base64.b64decode(d["b64"]) if "b64" in d else str(d.get("text", "")).encode("utf-8")
+    if len(data) > 50 * 1024 * 1024: raise ValueError("plik za duzy")
+    folder = os.path.join(os.path.expanduser("~"), "Downloads"); os.makedirs(folder, exist_ok=True)
+    base, k, path = os.path.splitext(name)[0], 1, os.path.join(folder, name)
+    while os.path.exists(path): k += 1; path = os.path.join(folder, f"{base}_{k}{ext}")
+    with open(path, "wb") as f: f.write(data)
+    return {"path": path}
+
+
+ROUTES = {"/api/save": api_save, "/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close}
 
 
 class H(BaseHTTPRequestHandler):
