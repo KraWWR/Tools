@@ -55,6 +55,7 @@ python3 -c "import venv, ensurepip" 2>/dev/null || { WARN="$WARN\n- brak python3
 command -v pkexec >/dev/null || command -v sudo >/dev/null || WARN="$WARN\n- brak pkexec/sudo (potrzebne do Flashowania)"
 if [ -x "$SRC/tools/flash/usbboot/rpiboot" ] && ldd "$SRC/tools/flash/usbboot/rpiboot" 2>/dev/null | grep -q "not found"; then WARN="$WARN\n- brak bibliotek dla rpiboot (libusb)"; APT="$APT libusb-1.0-0 libcap2"; fi
 [ -d "$SRC/tools/tablet" ] && ! command -v adb >/dev/null && { WARN="$WARN\n- brak adb (Sterowanie tabletem: bez niego tylko podgląd, bez dotyku)"; APT="$APT adb"; }
+command -v xdotool >/dev/null || command -v wmctrl >/dev/null || { WARN="$WARN\n- brak xdotool (opcja „ukryj okno po wyborze” nie zminimalizuje okna Tools)"; APT="$APT xdotool"; }
 command -v xz >/dev/null || { WARN="$WARN\n- brak xz (potrzebne tylko do obrazów .img.xz)"; APT="$APT xz-utils"; }
 find_browser() { for b in google-chrome google-chrome-stable microsoft-edge brave-browser chromium chromium-browser; do command -v $b >/dev/null && return 0; done; return 1; }
 find_browser || WARN="$WARN\n- brak Chrome/Edge/Brave: narzędzia otworzą się w zwykłej przeglądarce (działają, ale nie jako okno aplikacji)"

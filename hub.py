@@ -36,17 +36,21 @@ def public():
     return [{k: v for k, v in t.items() if k != "cmd"} | {"ready": "cmd" in t} for t in TOOLS]
 
 
-def close_window():
-    """Zamyka okno huba (proces Chromium z profilem 'hub'), potem konczy serwer. Szuka tylko procesu z naszym profilem."""
-    marker = "--user-data-dir=" + os.path.join(appwin.DATA, "profiles", "hub")
+def minimize_window():
+    """Minimalizuje okno huba (nie zamyka). X11: xdotool (z ponowieniem, bo tuz po starcie narzedzia okno bywa przywracane), w razie braku wmctrl."""
+    def hidden(wid):
+        r = subprocess.run(["xprop", "-id", wid, "_NET_WM_STATE", "WM_STATE"], capture_output=True, text=True)
+        return "HIDDEN" in r.stdout or "Iconic" in r.stdout
     def go():
-        time.sleep(0.4)
-        for pid in filter(str.isdigit, os.listdir("/proc")):
-            try:
-                a = open(f"/proc/{pid}/cmdline", "rb").read().decode(errors="ignore").split("\0")
-                if marker in a and not any(x.startswith("--type=") for x in a): os.kill(int(pid), 15)
-            except OSError: pass
-        time.sleep(0.5); os._exit(0)
+        if shutil.which("xdotool"):
+            ids = subprocess.run(["xdotool", "search", "--class", "glamox-tools"], capture_output=True, text=True).stdout.split()
+            for wid in ids:
+                for _ in range(4):  # pierwsze wywolanie bywa pochloniete przez zdarzenie fokusu - ponawiamy co ~1 s
+                    subprocess.run(["xdotool", "windowminimize", wid], capture_output=True)
+                    time.sleep(1.0)
+                    if not shutil.which("xprop") or hidden(wid): break
+        elif shutil.which("wmctrl"):
+            subprocess.run(["wmctrl", "-x", "-r", "glamox-tools.glamox-tools", "-b", "add,hidden"], capture_output=True)
     threading.Thread(target=go, daemon=True).start()
 
 
@@ -97,8 +101,8 @@ class H(BaseHTTPRequestHandler):
             try: srvbase.save_ui(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}"))
             except Exception as ex: return self._json(400, {"error": str(ex)})
             return self._json(200, srvbase.load_ui())
-        if self.path == "/api/close":
-            close_window(); return self._json(200, {"ok": True})
+        if self.path == "/api/minimize":
+            minimize_window(); return self._json(200, {"ok": True})
         if self.path == "/api/update/apply":
             if UPD["busy"]: return self._json(409, {"error": "aktualizacja juz trwa"})
             UPD["busy"] = True

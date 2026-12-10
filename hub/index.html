@@ -63,10 +63,10 @@ const ICONS={
  prod:'<rect x="90" y="78" width="76" height="100" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M106 108h44M106 130h44M106 152h26" stroke="#fa9549" stroke-width="9" stroke-linecap="round"/>'};
 const hex=i=>`<svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/>${ICONS[i]||''}</svg>`;
 
-const I18N={pl:{ready:'gotowe',theme:'Motyw',dark:'Ciemny',light:'Jasny',lang:'Język',autoclose:'Ukryj to okno po wybraniu narzędzia (otworzysz je ponownie z paska)',sub:'Narzędzia testowe i produkcyjne',tools:'Narzędzia',
+const I18N={pl:{ready:'gotowe',theme:'Motyw',dark:'Ciemny',light:'Jasny',lang:'Język',autoclose:'Ukryj okno po wyborze narzędzia',sub:'Narzędzia testowe i produkcyjne',tools:'Narzędzia',
  settings:'Ustawienia',resetorder:'Przywróć domyślną kolejność kafli',dragtip:'Przeciągnij, aby zmienić kolejność',updtip:'Sprawdź i zainstaluj najnowszą wersję ze strony',upd:'⟳ Aktualizuj',updnew:'⟳ Nowa wersja – aktualizuj',run:'Uruchom →',soon:'wkrótce',starting:'Uruchamiam: ',err:'Błąd: ',ver:'wersja ',
  dev:'Kopia deweloperska – aktualizacja wyłączona',latest:'Masz najnowszą wersję',downloading:'Pobieram…',restarting:'Restartuję…',updated:'Zaktualizowano do ',refreshing:' – odświeżam',reopen:'Zamknij to okno i otwórz Tools ponownie',nocon:'brak połączenia'},
- en:{ready:'ready',theme:'Theme',dark:'Dark',light:'Light',lang:'Language',autoclose:'Hide this window after choosing a tool (reopen it from the dock)',sub:'Test and production tools',tools:'Tools',
+ en:{ready:'ready',theme:'Theme',dark:'Dark',light:'Light',lang:'Language',autoclose:'Hide window after choosing a tool',sub:'Test and production tools',tools:'Tools',
  settings:'Settings',resetorder:'Reset tile order',dragtip:'Drag to reorder',updtip:'Check for and install the latest version from the site',upd:'⟳ Update',updnew:'⟳ New version – update',run:'Launch →',soon:'coming soon',starting:'Launching: ',err:'Error: ',ver:'version ',
  dev:'Developer copy – updating is disabled',latest:'You have the latest version',downloading:'Downloading…',restarting:'Restarting…',updated:'Updated to ',refreshing:' – refreshing',reopen:'Close this window and open Tools again',nocon:'no connection'}};
 let SET={theme:'dark',lang:'pl',close:true,order:[]};
@@ -96,7 +96,7 @@ function renderTools(){
     b.innerHTML=hex(t.icon)+`<div><b></b><span></span>${t.ready?'<div class="go"></div>':'<div class="tag"></div>'}</div>`;
     b.querySelector('b').textContent=tn(t); b.querySelector('span').textContent=td(t);
     (b.querySelector('.go')||b.querySelector('.tag')).textContent=t.ready?L('run'):L('soon');
-    if(t.ready) b.onclick=async()=>{try{await api('/api/launch',{id:t.id});toast(L('starting')+tn(t)+'…'); if(SET.close) setTimeout(()=>api('/api/close',{}).catch(()=>{}),1200);}catch(e){toast(L('err')+e.message)}};
+    if(t.ready) b.onclick=async()=>{try{await api('/api/launch',{id:t.id});toast(L('starting')+tn(t)+'…'); if(SET.close) setTimeout(()=>api('/api/minimize',{}).catch(()=>{}),1200);}catch(e){toast(L('err')+e.message)}};
     b.ondragstart=e=>{dragId=t.id; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',t.id); setTimeout(()=>b.classList.add('drag'),0);};
     b.ondragend=()=>{dragId=null; document.querySelectorAll('.card').forEach(c=>c.classList.remove('drag','over'));};
     b.ondragover=e=>{ if(dragId&&dragId!==t.id){e.preventDefault(); b.classList.add('over');} };
