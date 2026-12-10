@@ -1,21 +1,15 @@
 #!/bin/bash
-# Instalacja KraWWR Tools jako aplikacji (Linux): wpisy w menu aplikacji + ikony, do przypięcia do paska.
-# Użycie: ./install.sh [narzędzie ...]   (dali battery flash production hub; domyślnie wszystkie obecne w paczce)
-#         ./install.sh --uninstall       (usuwa wpisy, ikony i skopiowane pliki)
+# Instalacja KraWWR Tools jako aplikacji (Linux): wpisy w menu + ikony; opcjonalnie skrót na pulpicie i przypięcie do paska.
+# Użycie: ./install.sh [narzędzie ...] [--desktop] [--pin] [--yes]    (narzędzia: hub dali battery flash production)
+#   bez argumentów: pyta w okienku (lub w terminalu), co zainstalować, czy zrobić skrót i czy przypiąć do paska
+#   --yes: bez pytań (menu dla wszystkich z paczki; skrót/przypięcie tylko gdy podano --desktop / --pin)
+#   --uninstall: usuwa wpisy, skróty, ikony i skopiowane pliki
 set -e
-# Uruchomione z menedzera plikow ("Uruchom jako program") nie ma terminala - wynik pokazujemy w okienku.
-msg() {
-  echo "$1"
-  if [ ! -t 1 ]; then
-    if command -v zenity >/dev/null; then zenity --info --title="KraWWR Tools" --no-markup --text="$1" 2>/dev/null || true
-    elif command -v notify-send >/dev/null; then notify-send "KraWWR Tools" "$1" || true; fi
-  fi
-}
-LIST=""
 SRC="$(dirname "$(readlink -f "$0")")"
 DEST="$HOME/.local/share/krawwr-tools"
 APPS="$HOME/.local/share/applications"
 ICONS="$HOME/.local/share/icons/hicolor/scalable/apps"
+DESK="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
 # id|nazwa|opis|StartupWMClass|ikona|pyserial?
 TOOLS='hub|KraWWR Tools|Menu narzędzi testowych i produkcyjnych|glamox-tools|hub/icon.svg|1
 dali|DALI Tool|Monitor magistrali DALI i sterowanie (Lunatone DALI USB)|dali-tool|tools/dali/icon.svg|0
@@ -23,23 +17,75 @@ battery|Pomiar baterii|Ładowanie i rozładowanie akumulatora (2 multimetry SCPI
 flash|Flashowanie VX3/VX4|Zapis obrazu systemu na płytkę CM przez USB|krawwr-flash|tools/flash/icon.svg|0
 production|Procedura produkcyjna|Procedura produkcyjna VX3/VX4|krawwr-production|tools/production/icon.svg|0'
 
-if [ "$1" = "--uninstall" ]; then
-  echo "$TOOLS" | while IFS='|' read -r id _; do rm -f "$APPS/krawwr-$id.desktop" "$ICONS/krawwr-$id.svg"; done
+GUI=0; [ ! -t 0 ] && command -v zenity >/dev/null && GUI=1
+msg() { echo "$1"; [ $GUI = 1 ] && zenity --info --title="KraWWR Tools" --no-markup --text="$1" 2>/dev/null || true; }
+
+PICK=(); DOSHORT=0; DOPIN=0; YES=0; UN=0
+for a in "$@"; do case $a in --desktop) DOSHORT=1;; --pin) DOPIN=1;; --yes) YES=1;; --uninstall) UN=1;; -*) echo "Nieznana opcja $a"; exit 1;; *) PICK+=("$a");; esac; done
+
+unpin() { # $1 = id.desktop
+  command -v gsettings >/dev/null || return 0
+  python3 - "$1" <<'P' 2>/dev/null || true
+import ast, subprocess, sys
+cur = ast.literal_eval(subprocess.check_output(["gsettings", "get", "org.gnome.shell", "favorite-apps"], text=True))
+new = [x for x in cur if x != sys.argv[1]]
+if new != cur: subprocess.run(["gsettings", "set", "org.gnome.shell", "favorite-apps", str(new)])
+P
+}
+pin() { # $1 = id.desktop
+  command -v gsettings >/dev/null || return 1
+  python3 - "$1" <<'P'
+import ast, subprocess, sys
+cur = ast.literal_eval(subprocess.check_output(["gsettings", "get", "org.gnome.shell", "favorite-apps"], text=True))
+if sys.argv[1] not in cur: subprocess.run(["gsettings", "set", "org.gnome.shell", "favorite-apps", str(cur + [sys.argv[1]])], check=True)
+P
+}
+
+if [ $UN = 1 ]; then
+  echo "$TOOLS" | while IFS='|' read -r id _; do unpin "krawwr-$id.desktop"; rm -f "$APPS/krawwr-$id.desktop" "$DESK/krawwr-$id.desktop" "$ICONS/krawwr-$id.svg"; done
   rm -rf "$DEST"; update-desktop-database "$APPS" 2>/dev/null || true
   msg "Usunięto. (Dane i profile okien: ~/.glamox-tools – do ręcznego usunięcia.)"; exit 0
 fi
 command -v python3 >/dev/null || { echo "Brak python3"; exit 1; }
 
-WANT=" $* "
-mkdir -p "$DEST" "$APPS" "$ICONS" "$DEST/bin"
-for f in appwin.py hub.py hub tools wheels; do [ -e "$SRC/$f" ] && cp -a "$SRC/$f" "$DEST/"; done
-n=0
+# narzędzia obecne w paczce
+AVAIL=()
 while IFS='|' read -r id name desc wmc icon ser; do
-  [ -z "$id" ] && continue
-  [ "$WANT" != "  " ] && [[ "$WANT" != *" $id "* ]] && continue
+  case $id in hub) e="hub.py" ;; *) e="tools/$id/launch.py" ;; esac
+  [ -f "$SRC/$e" ] && [ -f "$SRC/$icon" ] && AVAIL+=("$id|$name")
+done <<< "$TOOLS"
+[ ${#AVAIL[@]} -gt 0 ] || { msg "Nie znaleziono narzędzi do instalacji"; exit 1; }
+
+if [ ${#PICK[@]} -eq 0 ]; then
+  if [ $YES = 0 ] && [ ${#AVAIL[@]} -gt 1 ] && [ $GUI = 1 ]; then
+    args=(); for x in "${AVAIL[@]}"; do args+=(TRUE "${x%%|*}" "${x#*|}"); done
+    sel=$(zenity --list --checklist --title="KraWWR Tools – instalacja" --text="Które aplikacje dodać do menu?" --column="" --column="id" --column="Aplikacja" --hide-column=2 --print-column=2 --separator=" " --width=460 --height=360 "${args[@]}") || exit 0
+    read -ra PICK <<< "$sel"
+  else
+    for x in "${AVAIL[@]}"; do PICK+=("${x%%|*}"); done
+  fi
+fi
+[ ${#PICK[@]} -gt 0 ] || exit 0
+
+if [ $YES = 0 ] && [ $DOSHORT = 0 ] && [ $DOPIN = 0 ]; then
+  if [ $GUI = 1 ]; then
+    o=$(zenity --list --checklist --title="KraWWR Tools – instalacja" --text="Dodatkowe opcje:" --column="" --column="id" --column="Opcja" --hide-column=2 --print-column=2 --separator=" " --width=520 --height=250 \
+      FALSE short "Skrót na pulpicie" FALSE pin "Przypnij do paska (menu „KraWWR Tools”, a bez niego – wybrane aplikacje)") || exit 0
+    [[ " $o " == *" short "* ]] && DOSHORT=1; [[ " $o " == *" pin "* ]] && DOPIN=1
+  elif [ -t 0 ]; then
+    read -r -p "Skrót na pulpicie? [t/N] " r; [[ $r =~ ^[tTyY] ]] && DOSHORT=1
+    read -r -p "Przypiąć do paska? [t/N] " r; [[ $r =~ ^[tTyY] ]] && DOPIN=1
+  fi
+fi
+
+mkdir -p "$DEST/bin" "$APPS" "$ICONS"
+for f in appwin.py hub.py hub tools wheels; do [ -e "$SRC/$f" ] && cp -a "$SRC/$f" "$DEST/"; done
+LIST=""; DONE=()
+while IFS='|' read -r id name desc wmc icon ser; do
+  [[ " ${PICK[*]} " == *" $id "* ]] || continue
   case $id in hub) entry="hub.py" ;; *) entry="tools/$id/launch.py" ;; esac
-  [ -f "$SRC/$entry" ] && [ -f "$SRC/$icon" ] || continue
-  cp "$DEST/$icon" "$ICONS/krawwr-$id.svg"
+  [ -f "$DEST/$entry" ] && [ -f "$SRC/$icon" ] || continue
+  cp "$SRC/$icon" "$ICONS/krawwr-$id.svg"
   if [ "$ser" = 1 ]; then
     cat > "$DEST/bin/krawwr-$id" <<W
 #!/bin/sh
@@ -65,9 +111,25 @@ Terminal=false
 Categories=Utility;Electronics;
 StartupWMClass=$wmc
 D
-  echo "Zainstalowano: $name"; LIST="$LIST\n - $name"; n=$((n+1))
+  LIST="$LIST\n - $name"; DONE+=("$id")
 done <<< "$TOOLS"
-[ $n -gt 0 ] || { msg "Nie znaleziono narzędzi do instalacji"; exit 1; }
+[ ${#DONE[@]} -gt 0 ] || { msg "Nie zainstalowano niczego"; exit 1; }
 update-desktop-database "$APPS" 2>/dev/null || true
 gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
-msg "$(printf "Zainstalowano:$LIST\n\nZnajdź w menu (Aktywności → wpisz nazwę), prawy klik → Dodaj do ulubionych, żeby przypiąć do paska.\nJeśli nie widać wpisu, wyloguj się i zaloguj ponownie.")"
+
+EXTRA=""
+if [ $DOSHORT = 1 ]; then
+  mkdir -p "$DESK"
+  for id in "${DONE[@]}"; do
+    cp "$APPS/krawwr-$id.desktop" "$DESK/krawwr-$id.desktop"; chmod +x "$DESK/krawwr-$id.desktop"
+    gio set "$DESK/krawwr-$id.desktop" metadata::trusted true 2>/dev/null || true
+  done
+  EXTRA="$EXTRA\nSkróty na pulpicie: $DESK"
+fi
+if [ $DOPIN = 1 ]; then
+  P=("${DONE[@]}"); [[ " ${DONE[*]} " == *" hub "* ]] && P=(hub)
+  ok=1; for id in "${P[@]}"; do pin "krawwr-$id.desktop" || ok=0; done
+  [ $ok = 1 ] && EXTRA="$EXTRA\nPrzypięto do paska: ${P[*]}" || EXTRA="$EXTRA\nNie udało się przypiąć do paska (prawy klik na wpisie w menu → Dodaj do ulubionych)."
+fi
+[ -z "$EXTRA" ] && EXTRA="\nPrzypięcie do paska: Aktywności → wpisz nazwę → prawy klik → Dodaj do ulubionych."
+msg "$(printf "Zainstalowano:$LIST\n$EXTRA\n\nJeśli nie widać wpisu w menu, wyloguj się i zaloguj ponownie.")"
