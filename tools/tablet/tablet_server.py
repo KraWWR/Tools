@@ -113,7 +113,7 @@ def connect(d):
     with LOCK:
         S["gen"] += 1; gen = S["gen"]
         S.update(host=host, user=user, password=pw, adb_port=port, scheme=None, jwt=None, frame=None, hash="", w=0, h=0, status="laczenie...")
-    srvbase.save_cfg("tablet", {"host": host, "user": user, "adb_port": port})
+    srvbase.save_cfg("tablet", {**srvbase.load_cfg("tablet"), "host": host, "user": user, "adb_port": port})
     if next((c for c in ck if c["id"] == "api"), {"ok": False})["ok"]:
         threading.Thread(target=poller, args=(gen,), daemon=True).start()
     return {"checks": ck}
@@ -149,9 +149,80 @@ def send_input(d):
     return {"ok": True}
 
 
+# ---- swiezy tablet przez kabel USB: instalacja APK + wlaczenie ADB przez siec ----
+U = {"log": [], "running": False}
+SERIAL_RE = re.compile(r"^[A-Za-z0-9._:\-]{1,64}$")
+
+
+def ulog(m):
+    with LOCK: U["log"].append(m)
+
+
+def usb_devices():
+    if not find_adb(): return {"adb": None, "devices": []}
+    r = adb("devices", "-l", timeout=15); out = []
+    for ln in (r.stdout or "").splitlines()[1:]:
+        p = ln.split()
+        if len(p) < 2: continue
+        m = re.search(r"model:(\S+)", ln)
+        out.append({"serial": p[0], "state": p[1], "model": m.group(1) if m else "", "usb": ":" not in p[0]})
+    return {"adb": find_adb(), "devices": out}
+
+
+def usb_setup_run(serial, apks, tcpip, awake, launch):
+    def sh(*a, t=60):
+        return adb("-s", serial, *a, timeout=t)
+    try:
+        ulog(f"Tablet: {serial}")
+        for a in apks:
+            ulog(f"Instaluje {os.path.basename(a)} ...")
+            try: r = sh("install", "-r", "-g", "-d", a, t=600)
+            except subprocess.TimeoutExpired: ulog("  BLAD: przekroczono czas instalacji"); continue
+            o = ((r.stdout or "") + (r.stderr or "")).strip().replace("\n", " ")
+            ulog("  OK" if "Success" in o else "  BLAD: " + o[:300])
+        if awake:
+            sh("shell", "settings", "put", "global", "stay_on_while_plugged_in", "7"); ulog("Ekran nie gasnie na zasilaniu: OK")
+        if launch:
+            for a in apks:
+                m = re.match(r"^(com\.[a-z0-9_.]+?)-\d", os.path.basename(a))
+                if m and "touchpanel" in m.group(1):
+                    sh("shell", "monkey", "-p", m.group(1), "-c", "android.intent.category.LAUNCHER", "1"); ulog("Uruchomiono " + m.group(1))
+        if tcpip:
+            r = sh("tcpip", "5555"); ulog("ADB przez siec (port 5555): " + ((r.stdout or r.stderr or "").strip() or "OK"))
+            time.sleep(2)
+            r = sh("shell", "ip", "-f", "inet", "addr", "show", "wlan0"); m = re.search(r"inet (\d+\.\d+\.\d+\.\d+)", r.stdout or "")
+            if not m:
+                r = sh("shell", "ip", "-f", "inet", "addr", "show", "eth0"); m = re.search(r"inet (\d+\.\d+\.\d+\.\d+)", r.stdout or "")
+            ulog("Adres IP tabletu: " + (m.group(1) if m else "nie udalo sie odczytac (sprawdz w Ustawieniach)"))
+        ulog("GOTOWE. Odlacz kabel i polacz sie przez IP w kroku 1.")
+    except Exception as e:
+        ulog(f"BLAD: {type(e).__name__}: {e}")
+    finally:
+        with LOCK: U["running"] = False
+
+
+def usb_setup(d):
+    if not find_adb(): raise ApiError("Brak programu adb (sudo apt install adb)")
+    serial = str(d.get("serial", ""))
+    if not SERIAL_RE.match(serial) or serial not in [x["serial"] for x in usb_devices()["devices"] if x["state"] == "device"]:
+        raise ApiError("Wybrany tablet nie jest gotowy (stan 'device'). Odblokuj ekran i zaakceptuj zgode na tablecie.")
+    apks = [os.path.realpath(a) for a in d.get("apks", [])][:20]
+    for a in apks:
+        if not a.lower().endswith(".apk") or not os.path.isfile(a): raise ApiError("Nie ma pliku APK: " + a)
+    with LOCK:
+        if U["running"]: raise ApiError("Trwa juz konfiguracja")
+        U.update(running=True, log=[])
+    srvbase.save_cfg("tablet", {**srvbase.load_cfg("tablet"), "apks": apks})
+    threading.Thread(target=usb_setup_run, args=(serial, apks, bool(d.get("tcpip", True)), bool(d.get("awake", True)), bool(d.get("launch", True))), daemon=True).start()
+    return {"ok": True}
+
+
 def get(path, q, _b):
     if path == "/api/state":
-        return {"status": S["status"], "host": S["host"], "w": S["w"], "h": S["h"], "adb": find_adb(), "cfg": srvbase.load_cfg("tablet")}
+        return {"status": S["status"], "host": S["host"], "w": S["w"], "h": S["h"], "adb": find_adb(), "cfg": {k: v for k, v in srvbase.load_cfg("tablet").items()}}
+    if path == "/api/usb": return usb_devices()
+    if path == "/api/usb/log":
+        with LOCK: return {"log": U["log"][int(q.get("from", 0)):], "n": len(U["log"]), "running": U["running"]}
     if path == "/api/frame":
         with LOCK: png, h, w, hh = S["frame"], S["hash"], S["w"], S["h"]
         if not png: return (204, "text/plain", b"")
@@ -164,6 +235,7 @@ def post(path, q, b):
     if path == "/api/connect": return connect(b)
     if path == "/api/disconnect": return disconnect()
     if path == "/api/input": return send_input(b)
+    if path == "/api/usb/setup": return usb_setup(b)
     raise ApiError("not found", 404)
 
 

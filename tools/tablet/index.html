@@ -42,6 +42,20 @@ code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--lin
     <li><b>Komputer.</b> Wymagany program <code>adb</code>: <code>sudo apt install adb</code>. Podgląd ekranu działa bez niego, ale dotyk i klawisze – nie.</li>
     <li>Kliknij <b>Połącz</b>. Lista kontrolna powyżej pokaże, który krok jeszcze nie działa i co poprawić.</li></ol>
    <p class="muted small" style="margin:8px 0 0">Nazwy pozycji w menu mogą się różnić w zależności od wersji Androida na tablecie.</p></details></div>
+  <div class="card"><div class="card-h"><h2>Świeży tablet – kabel USB</h2></div>
+   <details><summary>Konfiguracja nowego tabletu przez kabel (instalacja aplikacji)</summary>
+   <ol><li>Na tablecie: Ustawienia → Informacje o tablecie → 7× „Numer kompilacji” → Opcje programisty → włącz <b>Debugowanie USB</b>.</li>
+   <li>Podłącz tablet kablem USB do komputera i zaakceptuj na tablecie „Zezwolić na debugowanie USB?” (<b>Zawsze zezwalaj</b>).</li>
+   <li>Kliknij <b>Odśwież</b>, wybierz tablet, dodaj pliki APK (np. <code>glamoxtouchpanel</code>, <code>webserver</code>) w kolejności instalacji i kliknij <b>Skonfiguruj tablet</b>.</li></ol>
+   <div class="row"><select id="usbdev" style="flex:1"></select><button class="btn" id="usbref">Odśwież</button></div>
+   <div id="apks" class="small" style="margin:6px 0"></div>
+   <div class="row"><button class="btn" id="apkadd">+ Dodaj APK…</button></div>
+   <label class="small"><input type="checkbox" id="oTcp" checked> włącz ADB przez sieć (port 5555) i podaj adres IP</label><br>
+   <label class="small"><input type="checkbox" id="oAw" checked> ekran nie gaśnie na zasilaniu</label><br>
+   <label class="small"><input type="checkbox" id="oLa" checked> uruchom aplikację Glamox po instalacji</label>
+   <div class="row"><button class="btn p" id="usbgo">Skonfiguruj tablet</button></div>
+   <pre id="usblog" class="small" style="white-space:pre-wrap;max-height:180px;overflow:auto;margin:6px 0 0"></pre>
+   <p class="muted small" style="margin:6px 0 0">Pliki APK nie są dołączone do narzędzia – wskaż własne. Instalacja z uprawnieniami (-g), z nadpisaniem istniejącej wersji.</p></details></div>
   <div class="card"><div class="card-h"><h2>2. Sterowanie</h2></div>
    <div class="btns"><button class="btn" data-k="4">◀ Wstecz</button><button class="btn" data-k="3">⌂ Home</button><button class="btn" data-k="187">▭ Ostatnie</button><button class="btn" data-k="224">☀ Obudź</button><button class="btn" data-k="24">Głośniej</button><button class="btn" data-k="25">Ciszej</button></div>
    <div class="row"><input type="text" id="txt" placeholder="wpisz tekst do pola na tablecie" style="flex:1"><button class="btn" id="sendTxt">Wyślij</button></div>
@@ -78,8 +92,19 @@ async function loop(){
   }
 }
 async function tick(){ try{S=await api('/api/state'); if(conn){ const ok=S.status==='polaczony'; setPill(ok?'ok':'bad', ok?'połączony: '+S.host:S.status); $('#info').textContent=W?W+'×'+H+(S.adb?'':' · brak adb – tylko podgląd'):'';}
-  if(!tick.i){tick.i=1; if(S.cfg.host) $('#host').value=S.cfg.host; if(S.cfg.user) $('#user').value=S.cfg.user;} }catch(e){} }
+  if(!tick.i){tick.i=1; if(S.cfg.host) $('#host').value=S.cfg.host; if(S.cfg.user) $('#user').value=S.cfg.user; if(S.cfg.apks){apks=S.cfg.apks;renderApks();}} }catch(e){} }
 tick(); setInterval(tick,1500);
+let apks=[];
+const renderApks=()=>{$('#apks').innerHTML=apks.length?apks.map((a,i)=>`<div>${i+1}. ${esc(a.split('/').pop())} <a href="#" data-r="${i}">usuń</a></div>`).join(''):'<span class="muted">brak wybranych APK</span>';
+  document.querySelectorAll('[data-r]').forEach(x=>x.onclick=e=>{e.preventDefault();apks.splice(+x.dataset.r,1);renderApks();});};
+async function usbRefresh(){try{const r=await api('/api/usb'); const sel=$('#usbdev');
+  sel.innerHTML=r.adb?(r.devices.length?r.devices.map(d=>`<option value="${esc(d.serial)}" ${d.state!=='device'?'disabled':''}>${esc(d.model||d.serial)} · ${esc(d.serial)} · ${d.state==='device'?'gotowy':d.state==='unauthorized'?'czeka na zgodę na tablecie':d.state}</option>`).join(''):'<option>nie wykryto tabletu – sprawdź kabel i debugowanie USB</option>'):'<option>brak programu adb: sudo apt install adb</option>';}catch(e){}}
+$('#usbref').onclick=usbRefresh; $('#apkadd').onclick=async()=>{const p=await pick({title:'Wybierz plik APK',exts:['.apk']}); if(p&&!apks.includes(p)){apks.push(p);renderApks();}};
+$('#usbgo').onclick=async()=>{try{$('#usblog').textContent='';await api('/api/usb/setup',{serial:$('#usbdev').value,apks,tcpip:$('#oTcp').checked,awake:$('#oAw').checked,launch:$('#oLa').checked});
+  let n=0; for(;;){const r=await api('/api/usb/log?from='+n); n=r.n; if(r.log.length){$('#usblog').textContent+=r.log.join('\n')+'\n';$('#usblog').scrollTop=1e9;} if(!r.running)break; await new Promise(s=>setTimeout(s,700));}}
+  catch(e){$('#usblog').textContent=e.message;}};
+renderApks(); usbRefresh();
+
 // mapowanie myszy na piksele tabletu
 function pos(e){const r=img.getBoundingClientRect(); return [Math.round((e.clientX-r.left)/r.width*W), Math.round((e.clientY-r.top)/r.height*H)];}
 let down=null;
