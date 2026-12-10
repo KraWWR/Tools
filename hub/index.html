@@ -84,7 +84,7 @@ function applySet(){
   $('#autoclose').checked=SET.close; renderTools();
   const v=$('#ver'); if(v.dataset.v) v.textContent=L('ver')+v.dataset.v;
 }
-async function api(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{'X-Token':TK,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+async function api(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{'X-Token':TK,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(r.status===403&&j.error==='token'&&!sessionStorage.getItem('hub-reloaded')){sessionStorage.setItem('hub-reloaded','1');setTimeout(()=>sessionStorage.removeItem('hub-reloaded'),15000);location.reload();}if(!r.ok)throw new Error(j.error||r.status);return j}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2500)}
 const tn=t=>SET.lang==='en'&&t.name_en?t.name_en:t.name, td=t=>SET.lang==='en'&&t.desc_en?t.desc_en:t.desc;
 function sortedTools(){ const o=SET.order||[]; return [...TOOLS_CACHE].sort((a,b)=>{const x=o.indexOf(a.id),y=o.indexOf(b.id); return (x<0?999:x)-(y<0?999:y);}); }
@@ -119,7 +119,7 @@ async function updCheck(manual){const b=$('#upd');
 async function updApply(){const b=$('#upd');b.disabled=true;b.textContent=L('downloading');
   try{const r=await api('/api/update/apply',{}); if(!r.updated){toast(L('latest'));b.disabled=false;b.textContent=L('upd');return;}
     b.textContent=L('restarting'); toast(L('updated')+r.version+L('refreshing'));
-    for(let i=0;i<40;i++){await new Promise(s=>setTimeout(s,700)); try{const x=await fetch('/',{cache:'no-store'}); if(x.ok&&(await x.text()).includes('KraWWR Tools')){location.reload();return;}}catch(e){}}
+    for(let i=0;i<40;i++){await new Promise(s=>setTimeout(s,700)); try{const x=await fetch('/',{cache:'no-store'}); if(x.ok){const h=await x.text(); const m=h.match(/const TK='([^']+)'/); if(m&&m[1]!==TK){location.reload();return;}}}catch(e){}}
     toast(L('reopen'));
   }catch(e){toast(L('err')+e.message);b.disabled=false;b.textContent=L('upd');}}
 $('#upd').onclick=()=>updCheck(true); updCheck(false);
