@@ -48,6 +48,15 @@ if [ $UN = 1 ]; then
 fi
 command -v python3 >/dev/null || { echo "Brak python3"; exit 1; }
 
+# kontrola wymagań systemowych (nic nie instalujemy bez wiedzy użytkownika - pokazujemy gotową komendę)
+WARN=""; APT=""
+python3 -c "import venv, ensurepip" 2>/dev/null || { WARN="$WARN\n- brak python3-venv"; APT="$APT python3-venv"; }
+command -v pkexec >/dev/null || command -v sudo >/dev/null || WARN="$WARN\n- brak pkexec/sudo (potrzebne do Flashowania)"
+if [ -x "$SRC/tools/flash/usbboot/rpiboot" ] && ldd "$SRC/tools/flash/usbboot/rpiboot" 2>/dev/null | grep -q "not found"; then WARN="$WARN\n- brak bibliotek dla rpiboot (libusb)"; APT="$APT libusb-1.0-0 libcap2"; fi
+command -v xz >/dev/null || { WARN="$WARN\n- brak xz (potrzebne tylko do obrazów .img.xz)"; APT="$APT xz-utils"; }
+find_browser() { for b in google-chrome google-chrome-stable microsoft-edge brave-browser chromium chromium-browser; do command -v $b >/dev/null && return 0; done; return 1; }
+find_browser || WARN="$WARN\n- brak Chrome/Edge/Brave: narzędzia otworzą się w zwykłej przeglądarce (działają, ale nie jako okno aplikacji)"
+
 # narzędzia obecne w paczce
 AVAIL=()
 while IFS='|' read -r id name desc wmc icon ser; do
@@ -132,4 +141,5 @@ if [ $DOPIN = 1 ]; then
   [ $ok = 1 ] && EXTRA="$EXTRA\nPrzypięto do paska: ${P[*]}" || EXTRA="$EXTRA\nNie udało się przypiąć do paska (prawy klik na wpisie w menu → Dodaj do ulubionych)."
 fi
 [ -z "$EXTRA" ] && EXTRA="\nPrzypięcie do paska: Aktywności → wpisz nazwę → prawy klik → Dodaj do ulubionych."
+[ -n "$WARN" ] && { EXTRA="$EXTRA\n\nUwaga – czego brakuje w systemie:$WARN"; [ -n "$APT" ] && EXTRA="$EXTRA\nDoinstaluj: sudo apt install$APT"; }
 msg "$(printf "Zainstalowano:$LIST\n$EXTRA\n\nJeśli nie widać wpisu w menu, wyloguj się i zaloguj ponownie.")"

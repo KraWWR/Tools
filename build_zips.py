@@ -57,7 +57,7 @@ README_FLASH = """# Flashowanie VX3 / VX4 (Linux)
 
 Zapis obrazu systemu na eMMC modulu CM przez USB (rpiboot). Obrazow nie dolaczamy - wskazujesz plik .img lub .img.xz.
 
-Wymagania: python3, Chrome/Edge/Brave, rpiboot z folderem mass-storage-gadget64 w ~/usbboot, pkexec (lub sudo), xz (dla .img.xz).
+rpiboot jest w paczce (tools/flash/usbboot, Apache 2.0). Wymagania: python3, Chrome/Edge/Brave (opcjonalnie), libusb-1.0, pkexec (lub sudo), xz (tylko dla .img.xz).
 1. Rozpakuj, w terminalu w tym folderze: ./start.sh
 2. Wybierz plytke i obraz, zaloz jumper EMMC_DISABLE, kabel w USB-OTG, podaj zasilanie.
 3. Kliknij Flashuj (zapytanie o haslo administratora). Po zakonczeniu odlacz zasilanie i zdejmij jumper.
@@ -73,6 +73,7 @@ Pakietu (skrypty, plik .swu, venv) nie dolaczamy - wskazujesz folder w oknie.
 1. Rozpakuj, w terminalu w tym folderze: ./start.sh
 2. Wskaz folder pakietu produkcyjnego dla VX3 lub VX4, kliknij Start.
 Komputer musi byc w sieci produkcyjnej (urzadzenie, drukarki etykiet).
+Jesli pakiet nie ma dzialajacego venv, przy pierwszym starcie narzedzie samo zainstaluje moduly z requirement.txt (potrzebny internet, python3-venv).
 
 Instalacja jako aplikacja (wpis w menu + ikona, do przypiecia do paska): ./install.sh   (usuniecie: ./install.sh --uninstall)
 """
@@ -95,7 +96,7 @@ def build(name, top, rels, extra):
         for rel in rels:
             for fp, arc in files(ROOT, rel):
                 zi = zipfile.ZipInfo(f"{top}/{arc}"); zi.compress_type = zipfile.ZIP_DEFLATED
-                zi.external_attr = (0o755 if arc.endswith((".sh", ".py")) else 0o644) << 16
+                zi.external_attr = (0o755 if arc.endswith((".sh", ".py")) or os.path.basename(arc) == "rpiboot" else 0o644) << 16
                 z.writestr(zi, open(fp, "rb").read())
         for arc, txt, mode in extra:
             zi = zipfile.ZipInfo(f"{top}/{arc}"); zi.compress_type = zipfile.ZIP_DEFLATED

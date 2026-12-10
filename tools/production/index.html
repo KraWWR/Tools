@@ -35,18 +35,18 @@ const strip=s=>s.replace(/\x1b\[[0-9;?]*[A-Za-z]/g,'').replace(/\r(?!\n)/g,'');
 async function setDir(p){
   $('#msg').innerHTML=''; info=null;
   try{info=await api('/api/inspect?dir='+encodeURIComponent(p)); $('#dir').textContent=info.dir;
-    $('#info').innerHTML=`<span>Płytka</span><b>${info.board||'?'}</b><span>Wersja procedury</span><b>${esc(info.proc_version||'?')}</b><span>Aktualizacja</span><b>${esc(info.swu||'?')}${info.swu_ok?' ('+fmtSize(info.swu_size)+')':''}</b><span>Urządzenie</span><b>${esc(info.ssh_ip||'?')}</b><span>Drukarki</span><b>${esc(info.printers.join(', ')||'-')}</b>`;
-    let m=''; if(!info.swu_ok) m+=`<div class="msg bad small">Brak pliku ${esc(info.swu)} w folderze.</div>`; if(!info.venv) m+='<div class="msg warn small">Brak <code>venv</code> – użyję systemowego Pythona; może brakować modułów.</div>';
+    $('#info').innerHTML=`<span>Płytka</span><b>${info.board||'?'}</b><span>Wersja procedury</span><b>${esc(info.proc_version||'?')}</b><span>Aktualizacja</span><b>${esc(info.swu||'?')}${info.swu_ok?' ('+fmtSize(info.swu_size)+')':''}</b><span>Środowisko Pythona</span><b>${info.env==='ok'?'gotowe':'zostanie przygotowane przy starcie (internet)'}</b><span>Urządzenie</span><b>${esc(info.ssh_ip||'?')}</b><span>Drukarki</span><b>${esc(info.printers.join(', ')||'-')}</b>`;
+    let m=''; if(!info.swu_ok) m+=`<div class="msg bad small">Brak pliku ${esc(info.swu)} w folderze.</div>`; if(info.env!=='ok') m+='<div class="msg warn small">Pakiet nie ma działającego <code>venv</code>. Przy pierwszym starcie narzędzie samo zainstaluje potrzebne moduły (potrzebny internet, ok. 1–2 min).</div>';
     $('#msg').innerHTML=m;
   }catch(e){ $('#dir').textContent=p; $('#info').innerHTML=''; $('#msg').innerHTML=`<div class="msg bad small">${esc(e.message)}</div>`; }
   upd();
 }
 $('#pickDir').onclick=async()=>{const p=await pick({title:'Wskaż folder pakietu produkcyjnego',dirs:true,start:(S&&S.cfg.dir)||''}); if(p) setDir(p);};
 function upd(){
-  const run=S&&S.state==='running'; let why='';
+  const run=S&&(S.state==='running'||S.state==='preparing'); let why='';
   if(!info) why='Wskaż folder pakietu.'; else if(!info.swu_ok) why='Brak pliku aktualizacji.'; else if(run) why='Procedura trwa.';
   $('#go').disabled=!!why; $('#why').textContent=why; $('#stop').hidden=!run;
-  const p=$('#st'); p.className='pill '+(run?'run':S&&S.state==='done'?'ok':S&&S.state==='error'?'bad':''); p.lastElementChild.textContent=run?'trwa '+Math.floor(S.elapsed/60)+':'+String(S.elapsed%60).padStart(2,'0'):S&&S.state==='done'?'zakończona':S&&S.state==='error'?'błąd / przerwana':'gotowa';
+  const p=$('#st'); p.className='pill '+(run?'run':S&&S.state==='done'?'ok':S&&S.state==='error'?'bad':''); p.lastElementChild.textContent=S&&S.state==='preparing'?'przygotowanie środowiska…':run?'trwa '+Math.floor(S.elapsed/60)+':'+String(S.elapsed%60).padStart(2,'0'):S&&S.state==='done'?'zakończona':S&&S.state==='error'?'błąd / przerwana':'gotowa';
 }
 $('#go').onclick=async()=>{
   if(!confirm('Uruchomić procedurę produkcyjną?\n\n'+info.dir+'\n\nUpewnij się, że płytka jest podłączona do sieci produkcyjnej.')) return;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Flashowanie VX3 / VX4 (Raspberry Pi CM) przez USB: wybor obrazu .img/.img.xz, rpiboot, zapis na eMMC.
 
-Wymaga na komputerze: rpiboot (usbboot), pkexec lub sudo, xz (dla .img.xz). Obrazow nie dostarczamy - wskazuje je uzytkownik.
+rpiboot jest w paczce (tools/flash/usbboot). Wymaga na komputerze: libusb-1.0, pkexec lub sudo, xz (dla .img.xz). Obrazow nie dostarczamy - wskazuje je uzytkownik.
 Zapis idzie wylacznie na urzadzenie USB 0a5c:0104 (CM4 w trybie mass-storage), nigdy na inny dysk.
 """
 import glob, os, re, shutil, subprocess, sys, threading, time
@@ -34,7 +34,7 @@ def usb_state():
 
 
 def find_tool():
-    cands = [os.environ.get("RPIBOOT_DIR", ""), os.path.join(HOME, "usbboot"), "/opt/usbboot", "/usr/local/share/usbboot", "/usr/share/rpiboot"]
+    cands = [os.environ.get("RPIBOOT_DIR", ""), os.path.join(HERE, "usbboot"), os.path.join(HOME, "usbboot"), "/opt/usbboot", "/usr/local/share/usbboot", "/usr/share/rpiboot"]
     for c in cands:
         if c and os.path.isfile(os.path.join(c, "rpiboot")) and os.path.isdir(os.path.join(c, "mass-storage-gadget64")):
             return os.path.join(c, "rpiboot"), os.path.join(c, "mass-storage-gadget64")
@@ -42,6 +42,15 @@ def find_tool():
     for g in ("/usr/share/rpiboot/mass-storage-gadget64", "/usr/share/rpiboot/mass-storage-gadget"):
         if w and os.path.isdir(g): return w, g
     return None, None
+
+
+def missing_libs(rp):
+    """Biblioteki wspoldzielone, ktorych brakuje rpiboot (np. libusb) -> podpowiedz apt."""
+    try:
+        out = subprocess.run(["ldd", rp], capture_output=True, text=True).stdout
+    except OSError:
+        return []
+    return [l.split("=>")[0].strip() for l in out.splitlines() if "not found" in l]
 
 
 def img_total(path):
@@ -58,7 +67,8 @@ def state(_q=None):
     with LOCK:
         job = {k: JOB[k] for k in ("state", "step", "pct", "img", "board")}
         job["log"] = len(JOB["log"])
-    return {"usb": usb_state(), "rpiboot": rp, "elevate": "pkexec" if shutil.which("pkexec") else ("sudo" if shutil.which("sudo") else None),
+    ml = missing_libs(rp) if rp else []
+    return {"usb": usb_state(), "rpiboot": rp, "missing_libs": ml, "elevate": "pkexec" if shutil.which("pkexec") else ("sudo" if shutil.which("sudo") else None),
             "xz": bool(shutil.which("xz")), "job": job, "cfg": srvbase.load_cfg("flash")}
 
 
@@ -92,7 +102,9 @@ def start(d):
     if not os.path.isfile(img) or not img.lower().endswith((".img", ".img.xz")): raise ApiError("Wybierz plik obrazu .img lub .img.xz")
     if d.get("board") not in ("VX3", "VX4"): raise ApiError("Wybierz plytke VX3 lub VX4")
     rp, g = find_tool()
-    if not rp: raise ApiError("Nie znaleziono rpiboot (oczekiwany folder ~/usbboot z mass-storage-gadget64). Zainstaluj usbboot.")
+    if not rp: raise ApiError("Nie znaleziono rpiboot (powinien byc w paczce, folder tools/flash/usbboot).")
+    ml = missing_libs(rp)
+    if ml: raise ApiError("Brakuje bibliotek systemowych: " + ", ".join(ml) + ". Na Ubuntu: sudo apt install libusb-1.0-0 libcap2")
     if img.lower().endswith(".xz") and not shutil.which("xz"): raise ApiError("Brak programu xz")
     total = img_total(img)
     if total < 100_000_000: raise ApiError("Plik jest za maly na obraz systemu")

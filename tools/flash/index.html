@@ -52,7 +52,7 @@ function upd(){
   document.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===board));
   const run=S&&S.job.state==='running'; let why='';
   if(!board) why='Wybierz płytkę.'; else if(!img) why='Wybierz obraz.'; else if(!S) why='';
-  else if(!S.rpiboot) why='Brak rpiboot (folder ~/usbboot).'; else if(!S.elevate) why='Brak pkexec/sudo.'
+  else if(!S.rpiboot) why='Brak rpiboot.'; else if(S.missing_libs&&S.missing_libs.length) why='Brakuje bibliotek systemowych.'; else if(!S.elevate) why='Brak pkexec/sudo.'
   else if(S.usb==='none') why='Nie wykryto CM na USB.'; else if(run) why='Trwa zapis…';
   $('#why').textContent=why; $('#go').disabled=!!why;
 }
@@ -60,7 +60,8 @@ function usbPill(){
   const p=$('#usb'), m={none:['','Brak CM na USB'],boot:['ok','CM wykryty (tryb boot)'],msd:['ok','CM gotowy (mass-storage)']}[S.usb];
   p.className='pill '+m[0]; p.lastElementChild.textContent=m[1];
   if(S.job.state==='running'){p.className='pill run';p.lastElementChild.textContent='Zapis trwa…';}
-  let e=''; if(!S.rpiboot) e+='<div class="msg bad small">Nie znaleziono <code>rpiboot</code>. Zainstaluj usbboot do <code>~/usbboot</code> (z folderem mass-storage-gadget64).</div>';
+  let e=''; if(!S.rpiboot) e+='<div class="msg bad small">Nie znaleziono <code>rpiboot</code> (powinien być w paczce, <code>tools/flash/usbboot</code>).</div>';
+  if(S.missing_libs&&S.missing_libs.length) e+='<div class="msg bad small">Brakuje bibliotek: '+esc(S.missing_libs.join(', '))+'.<br>Zainstaluj: <code>sudo apt install libusb-1.0-0 libcap2</code></div>';
   if(!S.elevate) e+='<div class="msg bad small">Brak pkexec/sudo – zapis wymaga uprawnień roota.</div>';
   $('#envMsg').innerHTML=e;
 }
