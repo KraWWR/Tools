@@ -23,11 +23,13 @@ h2{margin:0 0 14px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
 .go{margin-top:10px;color:var(--orange);font-weight:600;font-size:13px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 16px}
 [hidden]{display:none!important}
+.upd{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.upd:hover{border-color:var(--orange)}.upd.new{border-color:var(--orange);color:var(--orange)}.upd:disabled{opacity:.6;cursor:wait}
+.ver{font-size:11px;color:var(--muted);font-family:monospace}
 </style></head><body>
 <header class="top"><div class="brand">
 <svg viewBox="0 0 256 256" class="logo"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><g fill="none" stroke="#fbfbfc" stroke-width="10"><rect x="84" y="84" width="38" height="38" rx="7"/><rect x="134" y="84" width="38" height="38" rx="7"/><rect x="84" y="134" width="38" height="38" rx="7"/></g><rect x="134" y="134" width="38" height="38" rx="7" fill="#fa9549"/></svg>
 <div><b>KraWWR Tools</b><span>Narzędzia testowe i produkcyjne</span></div></div>
-<div class="pill" id="pill"><i></i><span id="pt">gotowe</span></div></header>
+<div style="display:flex;gap:10px;align-items:center"><button class="upd" id="upd" title="Sprawdź i zainstaluj najnowszą wersję ze strony">⟳ Aktualizuj</button><span class="ver" id="ver"></span><div class="pill" id="pill"><i></i><span id="pt">gotowe</span></div></div></header>
 <main><h2>Narzędzia</h2><div class="grid" id="grid"></div></main>
 <div class="toast" id="toast" hidden></div>
 <script>
@@ -52,6 +54,21 @@ async function init(){
     g.appendChild(b);
   }
 }
+
+async function updCheck(manual){const b=$('#upd');
+  try{const c=await api('/api/update/check'); $('#ver').textContent='wersja '+c.current;
+    if(c.error){if(manual)toast(c.error);return;}
+    if(c.dev){if(manual)toast('Kopia deweloperska – aktualizacja wyłączona');return;}
+    if(c.available){b.classList.add('new');b.textContent='⟳ Nowa wersja – aktualizuj';b.dataset.has='1';if(manual)return updApply();}
+    else if(manual)toast('Masz najnowszą wersję ('+c.current+')');
+  }catch(e){if(manual)toast('Błąd: '+e.message);}}
+async function updApply(){const b=$('#upd');b.disabled=true;b.textContent='Pobieram…';
+  try{const r=await api('/api/update/apply',{}); if(!r.updated){toast('Masz najnowszą wersję');b.disabled=false;b.textContent='⟳ Aktualizuj';return;}
+    b.textContent='Restartuję…'; toast('Zaktualizowano do '+r.version+' – odświeżam');
+    for(let i=0;i<40;i++){await new Promise(s=>setTimeout(s,700)); try{const x=await fetch('/',{cache:'no-store'}); if(x.ok&&(await x.text()).includes('KraWWR Tools')){location.reload();return;}}catch(e){}}
+    toast('Zamknij to okno i otwórz Tools ponownie');
+  }catch(e){toast('Błąd: '+e.message);b.disabled=false;b.textContent='⟳ Aktualizuj';}}
+$('#upd').onclick=()=>updCheck(true); updCheck(false);
 init().catch(e=>{$('#pill').className='pill bad';$('#pt').textContent='brak połączenia'});
 // sygnał „okno żyje” z workera (nie jest dławiony w tle)
 const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),5000)'],{type:'text/javascript'})));

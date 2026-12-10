@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Buduje osobne paczki do pobrania (downloads/*.zip): kazde narzedzie samodzielnie + pelna paczka z menu Tools."""
-import os, zipfile
+import hashlib, json, os, time, zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "downloads")
@@ -136,4 +136,19 @@ build("flashowanie-linux.zip", "flashowanie", ["appwin.py", "tools/srvbase.py", 
       [("start.sh", START_FLASH, 0o755), ("README.txt", README_FLASH, 0o644)])
 build("procedura-produkcyjna-linux.zip", "procedura-produkcyjna", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "install.sh", "tools/production"],
       [("start.sh", START_PROD, 0o755), ("README.txt", README_PROD, 0o644)])
-build("krawwr-tools-linux.zip", "krawwr-tools", ["appwin.py", "hub.py", "hub", "start.sh", "install.sh", "tools", "wheels", "README.md"], [])
+HUB_RELS = ["appwin.py", "hub.py", "hub", "start.sh", "install.sh", "tools", "wheels", "README.md"]
+_h = hashlib.sha256()
+for _rel in HUB_RELS:
+    for _fp, _arc in sorted(files(ROOT, _rel), key=lambda x: x[1]):
+        _h.update(_arc.encode() + b"\0" + open(_fp, "rb").read() + b"\0")
+VERSION = _h.hexdigest()[:10]
+build("krawwr-tools-linux.zip", "krawwr-tools", HUB_RELS, [("VERSION", VERSION + "\n", 0o644)])
+_z = os.path.join(OUT, "krawwr-tools-linux.zip")
+# version.json: hub.py porownuje VERSION z zainstalowanym i pobiera paczke, sprawdzajac sha256
+_old = {}
+try: _old = json.load(open(os.path.join(OUT, "version.json")))
+except Exception: pass
+json.dump({"version": VERSION, "file": "krawwr-tools-linux.zip", "sha256": hashlib.sha256(open(_z, "rb").read()).hexdigest(),
+           "size": os.path.getsize(_z), "built": _old.get("built") if _old.get("version") == VERSION else time.strftime("%Y-%m-%d")},
+          open(os.path.join(OUT, "version.json"), "w"), indent=1)
+print("wersja", VERSION)
