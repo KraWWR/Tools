@@ -28,6 +28,9 @@ Przy pierwszym uruchomieniu `pyserial` instaluje się sam (offline, z `wheels/`)
 **Flashowanie** – wymaga `rpiboot` z folderem `mass-storage-gadget64` w `~/usbboot` (lub `RPIBOOT_DIR`), `pkexec`/`sudo`, `xz` dla `.img.xz`. Zapis idzie wyłącznie na urządzenie USB 0a5c:0104.
 **Procedura produkcyjna** – pakiet (skrypty, `.swu`, `venv`, dane dostępowe) nie jest częścią narzędzia; wskazujesz folder w oknie.
 
+## Instalacja jako aplikacja
+`./install.sh` dodaje wpisy w menu aplikacji (z ikonami) dla narzędzi z paczki; kliknij prawym → „Dodaj do ulubionych”, żeby przypiąć do paska. `./install.sh flash production` – tylko wybrane, `./install.sh --uninstall` – usuwa.
+
 ## Dane i bezpieczeństwo
 Serwery słuchają wyłącznie na 127.0.0.1 i wymagają losowego tokenu. Profile okien i logi: `~/.glamox-tools/`.
 Zamknięcie okna kończy proces.

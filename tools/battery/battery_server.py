@@ -151,7 +151,7 @@ def open_window(url):
     try:                                     # wspolny modul (gdy uruchomione w paczce KraWWR Tools)
         sys.path.insert(0, os.path.join(HERE, "..", ".."))
         import appwin
-        appwin.open_window(url, "battery", "1440,920"); return
+        appwin.open_window(url, "battery", "1440,920", wm_class="krawwr-battery"); return
     except ImportError:
         pass
     exe = find_app_browser()

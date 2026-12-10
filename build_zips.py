@@ -28,6 +28,8 @@ Monitor magistrali DALI i sterowanie, w tym oprawy awaryjne. Interfejs: Lunatone
    sudo cp tools/dali/99-lunatone-dali.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
    i podlacz interfejs ponownie.
 3. Zamkniecie okna konczy program. Test bez sprzetu: ./start.sh --sim
+
+Instalacja jako aplikacja (wpis w menu + ikona, do przypiecia do paska): ./install.sh   (usuniecie: ./install.sh --uninstall)
 """
 README_BATTERY = """# Pomiar baterii (Linux)
 
@@ -36,6 +38,8 @@ Ladowanie/rozladowanie akumulatora z dwoch multimetrow (SCPI): napiecie, prad, p
 1. Rozpakuj, w terminalu w tym folderze: ./start.sh  (pierwszy raz doinstaluje pyserial z wheels/)
 2. Jeden miernik ustaw na V DC, drugi na A DC; w oknie kliknij "Podlacz" przy kazdym.
 3. Zamkniecie okna konczy program.
+
+Instalacja jako aplikacja (wpis w menu + ikona, do przypiecia do paska): ./install.sh   (usuniecie: ./install.sh --uninstall)
 """
 
 
@@ -58,6 +62,8 @@ Wymagania: python3, Chrome/Edge/Brave, rpiboot z folderem mass-storage-gadget64 
 2. Wybierz plytke i obraz, zaloz jumper EMMC_DISABLE, kabel w USB-OTG, podaj zasilanie.
 3. Kliknij Flashuj (zapytanie o haslo administratora). Po zakonczeniu odlacz zasilanie i zdejmij jumper.
 Zapis idzie wylacznie na urzadzenie USB 0a5c:0104 (CM w trybie mass-storage).
+
+Instalacja jako aplikacja (wpis w menu + ikona, do przypiecia do paska): ./install.sh   (usuniecie: ./install.sh --uninstall)
 """
 README_PROD = """# Procedura produkcyjna VX3 / VX4 (Linux)
 
@@ -67,6 +73,8 @@ Pakietu (skrypty, plik .swu, venv) nie dolaczamy - wskazujesz folder w oknie.
 1. Rozpakuj, w terminalu w tym folderze: ./start.sh
 2. Wskaz folder pakietu produkcyjnego dla VX3 lub VX4, kliknij Start.
 Komputer musi byc w sieci produkcyjnej (urzadzenie, drukarki etykiet).
+
+Instalacja jako aplikacja (wpis w menu + ikona, do przypiecia do paska): ./install.sh   (usuniecie: ./install.sh --uninstall)
 """
 
 
@@ -96,12 +104,12 @@ def build(name, top, rels, extra):
 
 
 os.makedirs(OUT, exist_ok=True)
-build("dali-tool-linux.zip", "dali-tool", ["appwin.py", "tools/dali"],
+build("dali-tool-linux.zip", "dali-tool", ["appwin.py", "install.sh", "tools/dali"],
       [("start.sh", START_DALI, 0o755), ("README.txt", README_DALI, 0o644)])
-build("pomiar-baterii-linux.zip", "pomiar-baterii", ["appwin.py", "tools/battery", "wheels"],
+build("pomiar-baterii-linux.zip", "pomiar-baterii", ["appwin.py", "install.sh", "tools/battery", "wheels"],
       [("start.sh", START_BATTERY, 0o755), ("README.txt", README_BATTERY, 0o644)])
-build("flashowanie-linux.zip", "flashowanie", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "tools/flash"],
+build("flashowanie-linux.zip", "flashowanie", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "install.sh", "tools/flash"],
       [("start.sh", START_FLASH, 0o755), ("README.txt", README_FLASH, 0o644)])
-build("procedura-produkcyjna-linux.zip", "procedura-produkcyjna", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "tools/production"],
+build("procedura-produkcyjna-linux.zip", "procedura-produkcyjna", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "install.sh", "tools/production"],
       [("start.sh", START_PROD, 0o755), ("README.txt", README_PROD, 0o644)])
-build("krawwr-tools-linux.zip", "krawwr-tools", ["appwin.py", "hub.py", "hub", "start.sh", "tools", "wheels", "README.md"], [])
+build("krawwr-tools-linux.zip", "krawwr-tools", ["appwin.py", "hub.py", "hub", "start.sh", "install.sh", "tools", "wheels", "README.md"], [])
