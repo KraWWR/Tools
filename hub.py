@@ -106,6 +106,20 @@ def update_apply():
     return {"ok": True, "updated": True, "version": info["version"]}
 
 
+def close_window():
+    """Zamyka okno huba (proces Chromium z profilem 'hub'), potem konczy serwer. Szuka tylko procesu z naszym profilem."""
+    marker = "--user-data-dir=" + os.path.join(appwin.DATA, "profiles", "hub")
+    def go():
+        time.sleep(0.4)
+        for pid in filter(str.isdigit, os.listdir("/proc")):
+            try:
+                a = open(f"/proc/{pid}/cmdline", "rb").read().decode(errors="ignore").split("\0")
+                if marker in a and not any(x.startswith("--type=") for x in a): os.kill(int(pid), 15)
+            except OSError: pass
+        time.sleep(0.5); os._exit(0)
+    threading.Thread(target=go, daemon=True).start()
+
+
 def restart_later(srv):
     def go():
         time.sleep(0.8)
@@ -146,6 +160,8 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self._ok_req() or self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
+        if self.path == "/api/close":
+            close_window(); return self._json(200, {"ok": True})
         if self.path == "/api/update/apply":
             if UPD["busy"]: return self._json(409, {"error": "aktualizacja juz trwa"})
             UPD["busy"] = True

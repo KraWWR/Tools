@@ -29,7 +29,7 @@ h2{margin:0 0 14px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
 <header class="top"><div class="brand">
 <svg viewBox="0 0 256 256" class="logo"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><g fill="none" stroke="#fbfbfc" stroke-width="10"><rect x="84" y="84" width="38" height="38" rx="7"/><rect x="134" y="84" width="38" height="38" rx="7"/><rect x="84" y="134" width="38" height="38" rx="7"/></g><rect x="134" y="134" width="38" height="38" rx="7" fill="#fa9549"/></svg>
 <div><b>KraWWR Tools</b><span>Narzędzia testowe i produkcyjne</span></div></div>
-<div style="display:flex;gap:10px;align-items:center"><button class="upd" id="upd" title="Sprawdź i zainstaluj najnowszą wersję ze strony">⟳ Aktualizuj</button><span class="ver" id="ver"></span><div class="pill" id="pill"><i></i><span id="pt">gotowe</span></div></div></header>
+<div style="display:flex;gap:10px;align-items:center"><button class="upd" id="upd" title="Sprawdź i zainstaluj najnowszą wersję ze strony">⟳ Aktualizuj</button><label class="ver" title="Po uruchomieniu narzędzia zamknij to okno (otworzysz je ponownie z paska)" style="cursor:pointer"><input type="checkbox" id="autoclose" checked> ukryj po wyborze</label><span class="ver" id="ver"></span><div class="pill" id="pill"><i></i><span id="pt">gotowe</span></div></div></header>
 <main><h2>Narzędzia</h2><div class="grid" id="grid"></div></main>
 <div class="toast" id="toast" hidden></div>
 <script>
@@ -50,7 +50,7 @@ async function init(){
     const b=document.createElement('button'); b.className='card'; b.disabled=!t.ready;
     b.innerHTML=hex(t.icon)+`<div><b></b><span></span>${t.ready?'<div class="go">Uruchom →</div>':'<div class="tag">wkrótce</div>'}</div>`;
     b.querySelector('b').textContent=t.name; b.querySelector('span').textContent=t.desc;
-    if(t.ready) b.onclick=async()=>{try{await api('/api/launch',{id:t.id});toast('Uruchamiam: '+t.name+'…')}catch(e){toast('Błąd: '+e.message)}};
+    if(t.ready) b.onclick=async()=>{try{await api('/api/launch',{id:t.id});toast('Uruchamiam: '+t.name+'…'); if($('#autoclose').checked) setTimeout(()=>api('/api/close',{}).catch(()=>{}),1200);}catch(e){toast('Błąd: '+e.message)}};
     g.appendChild(b);
   }
 }
@@ -69,6 +69,8 @@ async function updApply(){const b=$('#upd');b.disabled=true;b.textContent='Pobie
     toast('Zamknij to okno i otwórz Tools ponownie');
   }catch(e){toast('Błąd: '+e.message);b.disabled=false;b.textContent='⟳ Aktualizuj';}}
 $('#upd').onclick=()=>updCheck(true); updCheck(false);
+try{ $('#autoclose').checked=localStorage.getItem('hub-autoclose')!=='0'; }catch{}
+$('#autoclose').onchange=()=>{ try{localStorage.setItem('hub-autoclose',$('#autoclose').checked?'1':'0');}catch{} };
 init().catch(e=>{$('#pill').className='pill bad';$('#pt').textContent='brak połączenia'});
 // sygnał „okno żyje” z workera (nie jest dławiony w tle)
 const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),5000)'],{type:'text/javascript'})));
