@@ -15,7 +15,8 @@ TOOLS='hub|KraWWR Tools|Menu narzędzi testowych i produkcyjnych|glamox-tools|hu
 dali|DALI Tool|Monitor magistrali DALI i sterowanie (Lunatone DALI USB)|dali-tool|tools/dali/icon.svg|0
 battery|Pomiar baterii|Ładowanie i rozładowanie akumulatora (2 multimetry SCPI)|krawwr-battery|tools/battery/icon.svg|1
 flash|Flashowanie VX3/VX4|Zapis obrazu systemu na płytkę CM przez USB|krawwr-flash|tools/flash/icon.svg|0
-production|Procedura produkcyjna|Procedura produkcyjna VX3/VX4|krawwr-production|tools/production/icon.svg|0'
+production|Procedura produkcyjna|Procedura produkcyjna VX3/VX4|krawwr-production|tools/production/icon.svg|0
+tablet|Sterowanie tabletem|Podgląd i zdalna obsługa tabletu Glamox|krawwr-tablet|tools/tablet/icon.svg|0'
 
 GUI=0; [ ! -t 0 ] && command -v zenity >/dev/null && GUI=1
 msg() { echo "$1"; [ $GUI = 1 ] && zenity --info --title="KraWWR Tools" --no-markup --text="$1" 2>/dev/null || true; }
@@ -53,6 +54,7 @@ WARN=""; APT=""
 python3 -c "import venv, ensurepip" 2>/dev/null || { WARN="$WARN\n- brak python3-venv"; APT="$APT python3-venv"; }
 command -v pkexec >/dev/null || command -v sudo >/dev/null || WARN="$WARN\n- brak pkexec/sudo (potrzebne do Flashowania)"
 if [ -x "$SRC/tools/flash/usbboot/rpiboot" ] && ldd "$SRC/tools/flash/usbboot/rpiboot" 2>/dev/null | grep -q "not found"; then WARN="$WARN\n- brak bibliotek dla rpiboot (libusb)"; APT="$APT libusb-1.0-0 libcap2"; fi
+[ -d "$SRC/tools/tablet" ] && ! command -v adb >/dev/null && { WARN="$WARN\n- brak adb (Sterowanie tabletem: bez niego tylko podgląd, bez dotyku)"; APT="$APT adb"; }
 command -v xz >/dev/null || { WARN="$WARN\n- brak xz (potrzebne tylko do obrazów .img.xz)"; APT="$APT xz-utils"; }
 find_browser() { for b in google-chrome google-chrome-stable microsoft-edge brave-browser chromium chromium-browser; do command -v $b >/dev/null && return 0; done; return 1; }
 find_browser || WARN="$WARN\n- brak Chrome/Edge/Brave: narzędzia otworzą się w zwykłej przeglądarce (działają, ale nie jako okno aplikacji)"

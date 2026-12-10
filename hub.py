@@ -19,6 +19,8 @@ TOOLS = [
      "cmd": [PY, os.path.join(HERE, "tools", "dali", "launch.py")], "icon": "dali", "os": "linux"},
     {"id": "battery", "name": "Pomiar baterii", "desc": "Ładowanie i rozładowanie akumulatora: napięcie, prąd, pojemność, wykresy, eksport CSV.",
      "cmd": [PY, os.path.join(HERE, "tools", "battery", "launch.py")], "icon": "battery"},
+    {"id": "tablet", "name": "Sterowanie tabletem", "desc": "Podgląd ekranu i zdalna obsługa tabletu Glamox (zrzuty z API + ADB), z instrukcją przygotowania tabletu.",
+     "cmd": [PY, os.path.join(HERE, "tools", "tablet", "launch.py")], "icon": "tablet", "os": "linux"},
     {"id": "flash", "name": "Flashowanie", "desc": "Zapis obrazu systemu na płytkę VX3 / VX4 (CM) przez USB. Obraz wskazuje użytkownik.",
      "cmd": [PY, os.path.join(HERE, "tools", "flash", "launch.py")], "icon": "flash", "os": "linux"},
     {"id": "production", "name": "Procedura produkcyjna", "desc": "Uruchamianie procedury produkcyjnej VX3 / VX4 z pakietu wskazanego przez użytkownika.",

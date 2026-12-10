@@ -1,5 +1,5 @@
 #!/bin/sh
-# KraWWR Tools (Linux): start.sh [hub|dali|battery|flash|production]   – domyślnie okno z listą narzędzi
+# KraWWR Tools (Linux): start.sh [hub|dali|battery|flash|production|tablet]   – domyślnie okno z listą narzędzi
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 V="$HOME/.glamox-tools/venv"
 if ! "$V/bin/python" -c "import serial" 2>/dev/null; then
@@ -10,5 +10,6 @@ case "${1:-hub}" in
   battery) exec "$V/bin/python" tools/battery/launch.py ;;
   flash)   exec "$V/bin/python" tools/flash/launch.py ;;
   production) exec "$V/bin/python" tools/production/launch.py ;;
+  tablet)  exec "$V/bin/python" tools/tablet/launch.py ;;
   *)       exec "$V/bin/python" hub.py ;;
 esac

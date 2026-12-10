@@ -79,6 +79,27 @@ Instalacja jako aplikacja (wpis w menu + ikona, do przypiecia do paska): ./insta
 """
 
 
+START_TABLET = """#!/bin/sh
+# Sterowanie tabletem (Linux). Wymaga python3, Chrome/Edge/Brave (opcjonalnie) i adb (sudo apt install adb) do dotyku i klawiszy.
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+exec python3 tools/tablet/launch.py "$@"
+"""
+README_TABLET = """# Sterowanie tabletem (Linux)
+
+Podglad ekranu tabletu Glamox (zrzuty z API panelu, port 8080) i zdalna obsluga: dotyk, przeciaganie, przewijanie, klawisze, tekst (przez ADB).
+
+1. Rozpakuj, w terminalu w tym folderze: ./start.sh
+2. Wpisz adres IP tabletu i haslo administratora panelu Glamox, kliknij Polacz. Lista kontrolna pokaze, co jeszcze trzeba ustawic na tablecie.
+3. Na komputerze: sudo apt install adb (bez niego dziala tylko podglad ekranu).
+
+Przygotowanie tabletu (jednorazowo) - ta sama instrukcja jest w oknie aplikacji:
+- tablet i komputer w tej samej sieci, aplikacja Glamox uruchomiona na tablecie (udostepnia podglad na porcie 8080),
+- Ustawienia > Informacje o tablecie > 7x "Numer kompilacji" > Opcje programisty > wlacz Debugowanie USB i Debugowanie ADB przez siec (port 5555);
+  bez takiej opcji: jednorazowo kablem USB: adb tcpip 5555,
+- przy pierwszym polaczeniu zaznacz na tablecie "Zawsze zezwalaj z tego komputera" i Zezwalaj.
+"""
+
+
 def files(base, rel):
     p = os.path.join(ROOT, rel)
     if os.path.isfile(p):
@@ -109,6 +130,8 @@ build("dali-tool-linux.zip", "dali-tool", ["appwin.py", "install.sh", "tools/dal
       [("start.sh", START_DALI, 0o755), ("README.txt", README_DALI, 0o644)])
 build("pomiar-baterii-linux.zip", "pomiar-baterii", ["appwin.py", "install.sh", "tools/battery", "wheels"],
       [("start.sh", START_BATTERY, 0o755), ("README.txt", README_BATTERY, 0o644)])
+build("sterowanie-tabletem-linux.zip", "sterowanie-tabletem", ["appwin.py", "install.sh", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "tools/tablet"],
+      [("start.sh", START_TABLET, 0o755), ("README.txt", README_TABLET, 0o644)])
 build("flashowanie-linux.zip", "flashowanie", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "install.sh", "tools/flash"],
       [("start.sh", START_FLASH, 0o755), ("README.txt", README_FLASH, 0o644)])
 build("procedura-produkcyjna-linux.zip", "procedura-produkcyjna", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "install.sh", "tools/production"],

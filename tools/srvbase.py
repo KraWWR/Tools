@@ -83,7 +83,13 @@ def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=Non
                 if u.path == "/api/ls":
                     return self._json(200, browse(q.get("path"), (q.get("exts") or "").split(",") if q.get("exts") else None,
                                                   q.get("dirs") == "1"))
-                self._json(200, fn(u.path, q, body))
+                r = fn(u.path, q, body)
+                if isinstance(r, tuple):                      # (kod, typ, bajty[, naglowki]) - odpowiedz binarna
+                    self.send_response(r[0]); self.send_header("Content-Type", r[1])
+                    self.send_header("Content-Length", str(len(r[2]))); self.send_header("Cache-Control", "no-store")
+                    for k, v in (r[3] if len(r) > 3 else {}).items(): self.send_header(k, str(v))
+                    self.end_headers(); self.wfile.write(r[2]); return
+                self._json(200, r)
             except ApiError as e: self._json(e.code, {"error": str(e)})
             except Exception as e: self._json(500, {"error": f"{type(e).__name__}: {e}"})
 

@@ -7,6 +7,7 @@ Narzędzia testowe i produkcyjne w jednej paczce. Wersja: **Linux** (Windows –
 | **DALI Tool** | monitor magistrali DALI i sterowanie, w tym oprawy awaryjne (Lunatone DALI USB) |
 | **Pomiar baterii** | ładowanie/rozładowanie akumulatora z dwóch multimetrów (SCPI): U, I, mAh, Wh, wykresy, CSV |
 | **Flashowanie** | zapis obrazu na płytkę VX3 / VX4 (CM) przez USB; obraz wskazuje użytkownik |
+| **Sterowanie tabletem** | podgląd ekranu i zdalna obsługa tabletu Glamox (API + ADB), z instrukcją przygotowania tabletu |
 | **Procedura produkcyjna** | uruchamia pakiet produkcyjny VX3 / VX4 wskazany przez użytkownika, przebieg w oknie |
 
 ## Uruchomienie
@@ -16,6 +17,7 @@ Narzędzia testowe i produkcyjne w jednej paczce. Wersja: **Linux** (Windows –
 ./start.sh battery    # od razu Pomiar baterii
 ./start.sh flash      # od razu Flashowanie
 ./start.sh production # od razu Procedura produkcyjna
+./start.sh tablet     # od razu Sterowanie tabletem
 ```
 Wymagania: Python 3, Chrome/Edge/Brave (okno aplikacji; bez nich otworzy się zwykła przeglądarka).
 Przy pierwszym uruchomieniu `pyserial` instaluje się sam (offline, z `wheels/`) do `~/.glamox-tools/venv`.
