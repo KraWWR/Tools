@@ -70,7 +70,9 @@ async function loop(){
     try{
       const r=await fetch('/api/frame?h='+hash,{headers:{'X-Token':TK}});
       if(r.status===200){hash=r.headers.get('X-Hash'); W=+r.headers.get('X-W'); H=+r.headers.get('X-H');
-        const u=URL.createObjectURL(await r.blob()); const old=img.src; img.src=u; img.hidden=false; $('#ph').hidden=true; if(old.startsWith('blob:'))URL.revokeObjectURL(old);}
+        const u=URL.createObjectURL(await r.blob()); const nx=new Image(); nx.src=u;
+        try{await nx.decode();}catch(e){URL.revokeObjectURL(u); continue;}
+        const old=img.src; img.src=u; img.hidden=false; $('#ph').hidden=true; if(old.startsWith('blob:'))URL.revokeObjectURL(old);}
       else await new Promise(s=>setTimeout(s,r.status===304?60:400));
     }catch(e){await new Promise(s=>setTimeout(s,1000));}
   }

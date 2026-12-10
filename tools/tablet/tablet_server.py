@@ -95,7 +95,7 @@ def poller(gen):
             ss = (d.get("runningState") or {}).get("screenshot")
             if ss:
                 png = base64.b64decode(ss); h = hashlib.md5(png).hexdigest()
-                if h != S["hash"]:
+                if len(png) > 2000 and h != S["hash"]:  # pomijaj puste/uciete klatki
                     w, hh = struct.unpack(">II", png[16:24])
                     with LOCK:
                         if S["gen"] != gen: return
