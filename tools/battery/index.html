@@ -66,9 +66,11 @@ a.btn{text-decoration:none;color:inherit;display:inline-block}
 .slot .act{grid-row:span 2}
 .field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;flex-wrap:wrap}
 .field label{color:var(--muted);font-size:13px}
+#interval,#baud{width:100%}
 select,input[type=number]{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 8px}
 .field.col{flex-direction:column;align-items:stretch;gap:6px}
-.chips{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:5px}
+.chips{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:5px}
+.chips.dense button{font-size:11px;letter-spacing:-.2px}
 .chips button{text-align:center;padding:5px 0;font-size:12px;min-width:0;white-space:nowrap}
 .chips button{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
 .chips button:hover{border-color:var(--orange)} .chips button.on,.chips button[aria-pressed=true]{background:rgba(250,149,73,.16);border:2px solid var(--orange);color:var(--orange);font-weight:600;padding:3px 0}
@@ -93,7 +95,7 @@ dialog::backdrop{background:#000a}
 .tile h2{font-size:11px}
 .tile .val{font:600 25px/1.15 var(--mono);margin-top:3px;white-space:nowrap}
 .tile .val small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
-.tile.v .val{color:var(--orange)} .tile.i .val{color:var(--blue)} .tile.c .val{color:var(--blue)}
+.tile.v .val{color:var(--orange)} .tile.i .val{color:var(--blue)} .tile.c .val{color:#8fd0ff}
 .mode{display:inline-block;padding:1px 10px;border-radius:999px;font:600 13px var(--sans);border:1px solid var(--line2);color:var(--muted)}
 .mode.chg{color:var(--green);border-color:var(--green)} .mode.dis{color:var(--orange);border-color:var(--orange)}
 
@@ -193,8 +195,8 @@ dialog::backdrop{background:#000a}
       <div class="card-h">
         <h2>Przebiegi</h2>
         <div style="display:flex;gap:14px;align-items:center">
-          <div class="legend"><span><i style="background:var(--orange)"></i>Napięcie</span><span id="lg-i"><i style="background:var(--blue)"></i>Prąd</span><span><i style="background:#8fd0ff;height:0;border-top:2px dashed #8fd0ff;background:none"></i>Pojemność</span></div>
-          <label class="chk" style="margin:0" title="Pokaż pojemność na osobnym wykresie"><input type="checkbox" id="split"> Rozdziel wykresy</label>
+          <div class="legend"><span><i style="background:var(--orange)"></i>Napięcie</span><span id="lg-i"><i style="background:var(--blue)"></i>Prąd</span><span><i style="background:#8fd0ff"></i>Pojemność</span></div>
+          <label class="chk" style="margin:0" title="Napięcie i prąd na osobnych wykresach (pojemność zawsze na ostatnim)"><input type="checkbox" id="split"> Rozdziel wykresy</label>
           <select id="win" title="Zakres osi czasu"><option value="0">cały pomiar</option><option value="600">ostatnie 10 min</option><option value="3600">ostatnia 1 h</option></select>
         </div>
       </div>
@@ -202,6 +204,7 @@ dialog::backdrop{background:#000a}
       <div class="charts">
         <div class="chart" id="ch1"><canvas></canvas><div class="empty" id="empty">Podłącz mierniki (albo uruchom tryb demo) i naciśnij Start.</div></div>
         <div class="chart" id="ch2"><canvas></canvas></div>
+        <div class="chart" id="ch3" hidden><canvas></canvas></div>
       </div>
     </section>
   </section>
@@ -521,7 +524,7 @@ function drawChart(canvas, series){
   const LT=document.documentElement.dataset.theme==='light', GRID=LT?'#e1e4ec':'#262a38', TXT=LT?'#5d6377':'#8c92a6', FRM=LT?'#c3c8d6':'#303546', ZERO=LT?'#aab0c0':'#3a4054';
   for(const s of series) s._d=(s.scale&&s.scale!==1)?S[s.key].map(x=>x*s.scale):S[s.key];
   const {c,W,H}=setup(canvas); const [xa,xb,i0,i1]=xWindow();
-  const rAx=[...new Set(series.map(s=>s.axis).filter(a=>a!=='L'))], P={l:58,r:rAx.length?58*rAx.length:14,t:10,b:26};
+  const rAx=[...new Set(series.map(s=>s.axis).filter(a=>a!=='L'))], P={l:58,r:58*Math.max(1,rAx.length),t:10,b:26};
   const pw=W-P.l-P.r, ph=H-P.t-P.b; if(pw<20||ph<20) return;
   const X=t=>P.l+(t-xa)/(xb-xa)*pw;
   c.font='11px '+getComputedStyle(document.body).getPropertyValue('--mono'); c.textBaseline='middle';
@@ -565,20 +568,24 @@ const SPLIT_KEY='battery-tool-split';
 try{ $('#split').checked=localStorage.getItem(SPLIT_KEY)==='1'; }catch{}
 $('#split').addEventListener('change',()=>{ try{localStorage.setItem(SPLIT_KEY,$('#split').checked?'1':'0');}catch{} draw(); });
 function draw(){
+  // pojemnosc ZAWSZE na wlasnym (ostatnim) wykresie; "Rozdziel wykresy" rozdziela V i A
   const split=$('#split').checked;
-  $('#ch2').hidden=!split; $('#lg-i').hidden=split;
-  const V={key:'v',axis:'L',color:'#fa9549',unit:uV().u,scale:uV().k,fill:!split?false:true}, A={key:'i',axis:'R',color:'#5aa9ff',unit:uI().u,scale:uI().k,zero:true};
+  $('#ch3').hidden=!split; $('#lg-i').hidden=false;
+  const V={key:'v',axis:'L',color:'#fa9549',unit:uV().u,scale:uV().k}, A={key:'i',axis:split?'L':'R',color:'#5aa9ff',unit:uI().u,scale:uI().k,zero:true};
+  const C={key:'cap',axis:'L',color:'#8fd0ff',unit:'mAh',zero:true,fill:true};
   if(split){
-    V.fill=true; drawChart($('#ch1 canvas'),[V]);   // rozdzielone: gora = tylko napiecie, dol = pojemnosc
-    drawChart($('#ch2 canvas'),[{key:'cap',axis:'L',color:'#5aa9ff',unit:'mAh',zero:true,fill:true}]);
+    drawChart($('#ch1 canvas'),[V]);
+    drawChart($('#ch2 canvas'),[A]);
+    drawChart($('#ch3 canvas'),[C]);
   } else {
-    drawChart($('#ch1 canvas'),[V,A,{key:'cap',axis:'C',color:'#8fd0ff',unit:'mAh',zero:true,dash:[6,4]}]);
+    drawChart($('#ch1 canvas'),[V,A]);
+    drawChart($('#ch2 canvas'),[C]);
   }
   const ro=$('#readout');
   const k=hoverIdx>=0&&hoverIdx<S.t.length?hoverIdx:-1;
   if(k<0){ ro.innerHTML='<span>Najedź na wykres, żeby odczytać wartości.</span>'; return; }
   const f=(x,d)=>isFinite(x)?fmtNum(x,d):'–';
-  ro.innerHTML=`<span>t = <b style="color:var(--text)">${fmtHMS(S.t[k])}</b></span><span>U = <b style="color:var(--orange)">${f(S.v[k]*uV().k,uV().d4)} ${uV().u}</b></span><span>I = <b style="color:var(--blue)">${f(S.i[k]*uI().k,uI().d4)} ${uI().u}</b></span><span>C = <b style="color:var(--blue)">${S.cap[k].toFixed(1)} mAh</b></span><span>E = <b style="color:var(--text)">${S.wh[k].toFixed(3)} Wh</b></span>`;
+  ro.innerHTML=`<span>t = <b style="color:var(--text)">${fmtHMS(S.t[k])}</b></span><span>U = <b style="color:var(--orange)">${f(S.v[k]*uV().k,uV().d4)} ${uV().u}</b></span><span>I = <b style="color:var(--blue)">${f(S.i[k]*uI().k,uI().d4)} ${uI().u}</b></span><span>C = <b style="color:#8fd0ff">${S.cap[k].toFixed(1)} mAh</b></span><span>E = <b style="color:var(--text)">${S.wh[k].toFixed(3)} Wh</b></span>`;
 }
 function hover(ev){
   const cv=ev.currentTarget.querySelector('canvas'), g=cv._geo; if(!g||!S.t.length) return;
@@ -588,7 +595,7 @@ function hover(ev){
   if(lo>0&&Math.abs(S.t[lo-1]-t)<Math.abs(S.t[lo]-t)) lo--;
   hoverIdx=lo; draw();
 }
-for(const id of ['#ch1','#ch2']){ const el=$(id); el.addEventListener('mousemove',hover); el.addEventListener('mouseleave',()=>{hoverIdx=-1;draw()}); new ResizeObserver(draw).observe(el); }
+for(const id of ['#ch1','#ch2','#ch3']){ const el=$(id); el.addEventListener('mousemove',hover); el.addEventListener('mouseleave',()=>{hoverIdx=-1;draw()}); new ResizeObserver(draw).observe(el); }
 $('#win').addEventListener('change',draw);
 
 /* ============================ zapis / eksport / import ============================ */
@@ -676,14 +683,7 @@ update();
 if(location.hash==='#demo'){ startDemo(); startRun(); }
 if(location.hash==='#demo-full'){ startDemo(); demo.mode='charge'; demo.soc=.05; for(let k=0;k<300;k++){ const r=demoRead(k?60:0); push(k*60,r.v,r.i); } hoverIdx=150; update(); }
 
-// listy rozwijane zastapione przyciskami (wszystkie opcje widoczne naraz); <select> zostaje ukryty jako zrodlo wartosci
-for(const id of ['interval','baud']){ const sel=document.getElementById(id); if(!sel) continue;
-  const box=document.createElement('div'); box.className='chips'; box.style.setProperty('--n',sel.options.length); sel.after(box); sel.hidden=true; sel.style.display='none';
-  const sync=()=>box.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===sel.value; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);});
-  [...sel.options].forEach(o=>{const b=document.createElement('button'); b.type='button'; b.textContent=o.textContent; b.dataset.v=o.value||o.textContent;
-    b.onclick=()=>{sel.value=b.dataset.v; sel.dispatchEvent(new Event('change',{bubbles:true})); sync();}; box.appendChild(b);});
-  sel.addEventListener('change',sync); sync(); }
-
+// czestotliwosc probkowania i predkosc portu: zwykle listy rozwijane (<select>)
 for(const [id,key] of [['#unV','v'],['#unI','i']]){ const box=$(id);
   const sync=()=>box.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===UN[key]; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);});
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{UN[key]=b.dataset.v; try{localStorage.setItem('battery-units',JSON.stringify(UN));}catch{} sync(); update();});

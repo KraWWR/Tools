@@ -87,7 +87,7 @@ class H(BaseHTTPRequestHandler):
         elif path == "/api/update/check":
             if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
             try:
-                c = update_check("hub"); c.pop("info"); self._json(200, c)
+                c = update_check(); c.pop("info"); self._json(200, c)
             except Exception as ex: self._json(200, {"error": f"Nie mozna sprawdzic: {ex}", "current": local_version()})
         elif path == "/api/tools":
             if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
@@ -107,7 +107,7 @@ class H(BaseHTTPRequestHandler):
             if UPD["busy"]: return self._json(409, {"error": "aktualizacja juz trwa"})
             UPD["busy"] = True
             try:
-                r = update_apply("hub")
+                r = update_apply()
                 if r.get("updated"): restart_later(self.server)
                 UPD["busy"] = False; return self._json(200, r)
             except Exception as ex:
