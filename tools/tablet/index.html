@@ -53,7 +53,7 @@ code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--lin
    <label class="small"><input type="checkbox" id="oTcp" checked> włącz ADB przez sieć (port 5555) i podaj adres IP</label><br>
    <label class="small"><input type="checkbox" id="oAw" checked> ekran nie gaśnie na zasilaniu</label><br>
    <label class="small"><input type="checkbox" id="oLa" checked> uruchom aplikację Glamox po instalacji</label>
-   <div class="row"><button class="btn p" id="usbgo">Skonfiguruj tablet</button></div>
+   <div class="row"><button class="btn" id="usbadb">Tylko włącz ADB przez sieć</button><button class="btn p" id="usbgo">Zainstaluj APK i skonfiguruj</button></div>
    <pre id="usblog" class="small" style="white-space:pre-wrap;max-height:180px;overflow:auto;margin:6px 0 0"></pre>
    <p class="muted small" style="margin:6px 0 0">Pliki APK nie są dołączone do narzędzia – wskaż własne. Instalacja z uprawnieniami (-g), z nadpisaniem istniejącej wersji.</p></details></div>
   <div class="card"><div class="card-h"><h2>2. Sterowanie</h2></div>
@@ -100,7 +100,9 @@ const renderApks=()=>{$('#apks').innerHTML=apks.length?apks.map((a,i)=>`<div>${i
 async function usbRefresh(){try{const r=await api('/api/usb'); const sel=$('#usbdev');
   sel.innerHTML=r.adb?(r.devices.length?r.devices.map(d=>`<option value="${esc(d.serial)}" ${d.state!=='device'?'disabled':''}>${esc(d.model||d.serial)} · ${esc(d.serial)} · ${d.state==='device'?'gotowy':d.state==='unauthorized'?'czeka na zgodę na tablecie':d.state}</option>`).join(''):'<option>nie wykryto tabletu – sprawdź kabel i debugowanie USB</option>'):'<option>brak programu adb: sudo apt install adb</option>';}catch(e){}}
 $('#usbref').onclick=usbRefresh; $('#apkadd').onclick=async()=>{const p=await pick({title:'Wybierz plik APK',exts:['.apk']}); if(p&&!apks.includes(p)){apks.push(p);renderApks();}};
-$('#usbgo').onclick=async()=>{try{$('#usblog').textContent='';await api('/api/usb/setup',{serial:$('#usbdev').value,apks,tcpip:$('#oTcp').checked,awake:$('#oAw').checked,launch:$('#oLa').checked});
+$('#usbadb').onclick=()=>usbRun({serial:$('#usbdev').value,apks:[],tcpip:true,awake:false,launch:false});
+$('#usbgo').onclick=()=>usbRun({serial:$('#usbdev').value,apks,tcpip:$('#oTcp').checked,awake:$('#oAw').checked,launch:$('#oLa').checked});
+async function usbRun(body){try{$('#usblog').textContent='';await api('/api/usb/setup',body);
   let n=0; for(;;){const r=await api('/api/usb/log?from='+n); n=r.n; if(r.log.length){$('#usblog').textContent+=r.log.join('\n')+'\n';$('#usblog').scrollTop=1e9;} if(!r.running)break; await new Promise(s=>setTimeout(s,700));}}
   catch(e){$('#usblog').textContent=e.message;}};
 renderApks(); usbRefresh();

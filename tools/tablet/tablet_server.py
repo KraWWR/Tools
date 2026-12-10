@@ -212,7 +212,7 @@ def usb_setup(d):
     with LOCK:
         if U["running"]: raise ApiError("Trwa juz konfiguracja")
         U.update(running=True, log=[])
-    srvbase.save_cfg("tablet", {**srvbase.load_cfg("tablet"), "apks": apks})
+    if apks: srvbase.save_cfg("tablet", {**srvbase.load_cfg("tablet"), "apks": apks})
     threading.Thread(target=usb_setup_run, args=(serial, apks, bool(d.get("tcpip", True)), bool(d.get("awake", True)), bool(d.get("launch", True))), daemon=True).start()
     return {"ok": True}
 
