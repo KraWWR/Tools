@@ -193,7 +193,7 @@ dialog::backdrop{background:#000a}
       <div class="card-h">
         <h2>Przebiegi</h2>
         <div style="display:flex;gap:14px;align-items:center">
-          <div class="legend"><span><i style="background:var(--orange)"></i>Napięcie</span><span><i style="background:var(--blue)"></i>Prąd</span><span><i style="background:#8fd0ff;height:0;border-top:2px dashed #8fd0ff;background:none"></i>Pojemność</span></div>
+          <div class="legend"><span><i style="background:var(--orange)"></i>Napięcie</span><span id="lg-i"><i style="background:var(--blue)"></i>Prąd</span><span><i style="background:#8fd0ff;height:0;border-top:2px dashed #8fd0ff;background:none"></i>Pojemność</span></div>
           <label class="chk" style="margin:0" title="Pokaż pojemność na osobnym wykresie"><input type="checkbox" id="split"> Rozdziel wykresy</label>
           <select id="win" title="Zakres osi czasu"><option value="0">cały pomiar</option><option value="600">ostatnie 10 min</option><option value="3600">ostatnia 1 h</option></select>
         </div>
@@ -566,10 +566,10 @@ try{ $('#split').checked=localStorage.getItem(SPLIT_KEY)==='1'; }catch{}
 $('#split').addEventListener('change',()=>{ try{localStorage.setItem(SPLIT_KEY,$('#split').checked?'1':'0');}catch{} draw(); });
 function draw(){
   const split=$('#split').checked;
-  $('#ch2').hidden=!split;
+  $('#ch2').hidden=!split; $('#lg-i').hidden=split;
   const V={key:'v',axis:'L',color:'#fa9549',unit:uV().u,scale:uV().k,fill:!split?false:true}, A={key:'i',axis:'R',color:'#5aa9ff',unit:uI().u,scale:uI().k,zero:true};
   if(split){
-    drawChart($('#ch1 canvas'),[V,A]);
+    V.fill=true; drawChart($('#ch1 canvas'),[V]);   // rozdzielone: gora = tylko napiecie, dol = pojemnosc
     drawChart($('#ch2 canvas'),[{key:'cap',axis:'L',color:'#5aa9ff',unit:'mAh',zero:true,fill:true}]);
   } else {
     drawChart($('#ch1 canvas'),[V,A,{key:'cap',axis:'C',color:'#8fd0ff',unit:'mAh',zero:true,dash:[6,4]}]);
