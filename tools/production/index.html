@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pl" data-token="__TOKEN__">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Procedura produkcyjna – VX3 / VX4</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpolygon points='128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71' fill='%231e212c' stroke='%23fa9549' stroke-width='14'/%3E%3Crect x='90' y='78' width='76' height='100' rx='9' fill='none' stroke='%23fbfbfc' stroke-width='10'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/shared.css">
+</head>
+<body>
+<header class="top">
+ <div class="brand"><svg class="logo" viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><rect x="90" y="78" width="76" height="100" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M106 108h44M106 130h44M106 152h26" stroke="#fa9549" stroke-width="9" stroke-linecap="round"/></svg>
+ <div><b>Procedura produkcyjna</b><span>VX3 / VX4 – testy i konfiguracja na linii</span></div></div>
+ <div class="pill" id="st"><i></i><span>gotowa</span></div>
+</header>
+<main>
+ <div class="col left">
+  <div class="card"><div class="card-h"><h2>1. Pakiet produkcyjny</h2></div>
+   <div class="row"><div class="path" id="dir">nie wybrano</div></div>
+   <div class="row"><button class="btn" id="pickDir">Wskaż folder pakietu…</button></div>
+   <div class="kv small" id="info" style="margin-top:6px"></div><div id="msg"></div>
+   <p class="muted small" style="margin:8px 0 0">Folder z <code>test_vertex.py</code>, plikiem <code>.swu</code> i środowiskiem <code>venv</code> (dla VX3 lub VX4). Pakietu nie dołączamy do narzędzia – wskazuje go użytkownik.</p></div>
+  <div class="card"><div class="card-h"><h2>2. Uruchom</h2></div>
+   <div class="row"><button class="btn p" id="go" disabled>▶ Start procedury</button><button class="btn d" id="stop" hidden>■ Przerwij</button></div>
+   <div class="muted small" id="why"></div><div class="small muted" id="el" style="margin-top:6px"></div></div>
+  <div class="card"><div class="card-h"><h2>Odpowiedzi</h2></div>
+   <div class="row"><button class="btn" data-a="">⏎ Enter</button><button class="btn" data-a="1">1 – TAK</button><button class="btn" data-a="0">0 – NIE</button></div>
+   <div class="row"><input type="text" id="txt" placeholder="inna odpowiedź" style="flex:1"><button class="btn" id="send">Wyślij</button></div></div>
+ </div>
+ <div class="col"><div class="card grow"><div class="card-h"><h2>Przebieg</h2><button class="btn sm" id="clr">Wyczyść widok</button></div><div class="log" id="log">Wskaż pakiet i uruchom procedurę.</div></div></div>
+</main>
+<script src="/shared.js"></script>
+<script>
+let S=null, info=null, n=0, timer=null;
+const strip=s=>s.replace(/\x1b\[[0-9;?]*[A-Za-z]/g,'').replace(/\r(?!\n)/g,'');
+async function setDir(p){
+  $('#msg').innerHTML=''; info=null;
+  try{info=await api('/api/inspect?dir='+encodeURIComponent(p)); $('#dir').textContent=info.dir;
+    $('#info').innerHTML=`<span>Płytka</span><b>${info.board||'?'}</b><span>Wersja procedury</span><b>${esc(info.proc_version||'?')}</b><span>Aktualizacja</span><b>${esc(info.swu||'?')}${info.swu_ok?' ('+fmtSize(info.swu_size)+')':''}</b><span>Urządzenie</span><b>${esc(info.ssh_ip||'?')}</b><span>Drukarki</span><b>${esc(info.printers.join(', ')||'-')}</b>`;
+    let m=''; if(!info.swu_ok) m+=`<div class="msg bad small">Brak pliku ${esc(info.swu)} w folderze.</div>`; if(!info.venv) m+='<div class="msg warn small">Brak <code>venv</code> – użyję systemowego Pythona; może brakować modułów.</div>';
+    $('#msg').innerHTML=m;
+  }catch(e){ $('#dir').textContent=p; $('#info').innerHTML=''; $('#msg').innerHTML=`<div class="msg bad small">${esc(e.message)}</div>`; }
+  upd();
+}
+$('#pickDir').onclick=async()=>{const p=await pick({title:'Wskaż folder pakietu produkcyjnego',dirs:true,start:(S&&S.cfg.dir)||''}); if(p) setDir(p);};
+function upd(){
+  const run=S&&S.state==='running'; let why='';
+  if(!info) why='Wskaż folder pakietu.'; else if(!info.swu_ok) why='Brak pliku aktualizacji.'; else if(run) why='Procedura trwa.';
+  $('#go').disabled=!!why; $('#why').textContent=why; $('#stop').hidden=!run;
+  const p=$('#st'); p.className='pill '+(run?'run':S&&S.state==='done'?'ok':S&&S.state==='error'?'bad':''); p.lastElementChild.textContent=run?'trwa '+Math.floor(S.elapsed/60)+':'+String(S.elapsed%60).padStart(2,'0'):S&&S.state==='done'?'zakończona':S&&S.state==='error'?'błąd / przerwana':'gotowa';
+}
+$('#go').onclick=async()=>{
+  if(!confirm('Uruchomić procedurę produkcyjną?\n\n'+info.dir+'\n\nUpewnij się, że płytka jest podłączona do sieci produkcyjnej.')) return;
+  try{await api('/api/start',{dir:info.dir}); n=0; $('#log').textContent=''; poll(); tick();}catch(e){$('#msg').innerHTML=`<div class="msg bad small">${esc(e.message)}</div>`;}
+};
+$('#stop').onclick=()=>{ if(confirm('Przerwać procedurę?')) api('/api/stop',{}); };
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>api('/api/send',{text:b.dataset.a}).catch(e=>alert(e.message)));
+$('#send').onclick=()=>{api('/api/send',{text:$('#txt').value}).catch(e=>alert(e.message)); $('#txt').value='';};
+$('#txt').onkeydown=e=>{if(e.key==='Enter')$('#send').click();};
+$('#clr').onclick=()=>{$('#log').textContent='';};
+async function poll(){
+  clearTimeout(timer);
+  try{const j=await api('/api/log?since='+n); n=j.n; if(j.text){const L=$('#log'); const bottom=L.scrollHeight-L.scrollTop-L.clientHeight<40; L.textContent+=strip(j.text); if(bottom)L.scrollTop=1e9;}}catch(e){}
+  timer=setTimeout(poll,500);
+}
+async function tick(){ try{S=await api('/api/state'); if(!info&&S.cfg.dir&&!window._init){window._init=1; setDir(S.cfg.dir);} upd();}catch(e){} }
+tick(); setInterval(tick,1500); poll();
+</script>
+</body></html>

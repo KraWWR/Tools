@@ -39,6 +39,20 @@ details{margin-top:12px;color:#cfd3e0;font-size:13.5px}summary{cursor:pointer;co
     <li>Rozpakuj ZIP, w terminalu w tym folderze: <code>./start.sh</code> (pierwszy raz doinstaluje się pyserial z dołączonego folderu).</li>
     <li>Jeden miernik ustaw na V DC, drugi na A DC; w oknie kliknij „Podłącz” przy każdym.</li>
     <li>Wymagane: Python 3 oraz Chrome, Edge lub Brave. Zamknięcie okna kończy program.</li></ol></details></div></div>
+ <div class="card tool"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/><path d="M138 70 100 134h26l-8 52 40-68h-27z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/></svg>
+  <div><b>Flashowanie VX3 / VX4</b><p>Zapis obrazu systemu na płytkę CM przez USB (rpiboot). Obraz wskazujesz sam przed flashowaniem.</p>
+   <a class="btn p" href="downloads/flashowanie-linux.zip" download>⭳ Pobierz dla Linuxa</a><span class="tag">Windows – wkrótce</span>
+   <details><summary>Jak uruchomić</summary><ol>
+    <li>Rozpakuj ZIP, w terminalu w tym folderze: <code>./start.sh</code></li>
+    <li>Wymagane: Python 3, Chrome, Edge lub Brave, <code>rpiboot</code> (usbboot) w <code>~/usbboot</code> oraz <code>pkexec</code> lub <code>sudo</code>.</li>
+    <li>Wybierz płytkę i plik obrazu <code>.img</code> / <code>.img.xz</code>, załóż jumper EMMC_DISABLE, podłącz USB-OTG i zasilanie, kliknij „Flashuj”.</li></ol></details></div></div>
+ <div class="card tool"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/><rect x="90" y="78" width="76" height="100" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M106 108h44M106 130h44M106 152h26" stroke="#fa9549" stroke-width="9" stroke-linecap="round"/></svg>
+  <div><b>Procedura produkcyjna</b><p>Uruchamia procedurę produkcyjną VX3 / VX4 z pakietu, który wskazujesz w oknie. Przebieg w logu, odpowiedzi 1/0 przyciskami.</p>
+   <a class="btn p" href="downloads/procedura-produkcyjna-linux.zip" download>⭳ Pobierz dla Linuxa</a><span class="tag">Windows – wkrótce</span>
+   <details><summary>Jak uruchomić</summary><ol>
+    <li>Rozpakuj ZIP, w terminalu w tym folderze: <code>./start.sh</code></li>
+    <li>Wskaż folder pakietu produkcyjnego (z <code>test_vertex.py</code>, plikiem <code>.swu</code> i <code>venv</code>) i kliknij „Start”.</li>
+    <li>Komputer musi być w sieci produkcyjnej. Wymagane: Python 3 oraz Chrome, Edge lub Brave.</li></ol></details></div></div>
 </div>
-<p class="lead" style="margin-top:26px;font-size:13px">Chcesz wszystko naraz, z menu „Tools” (w przyszłości także flashowanie i procedura produkcyjna)? <a href="downloads/krawwr-tools-linux.zip" style="color:var(--orange)">Pełna paczka dla Linuxa</a>.</p>
+<p class="lead" style="margin-top:26px;font-size:13px">Chcesz wszystko naraz, z menu „Tools” ? <a href="downloads/krawwr-tools-linux.zip" style="color:var(--orange)">Pełna paczka dla Linuxa</a>.</p>
 </main></body></html>

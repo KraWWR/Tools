@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pl" data-token="__TOKEN__">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Flashowanie – VX3 / VX4</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpolygon points='128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71' fill='%231e212c' stroke='%23fa9549' stroke-width='14'/%3E%3Cpath d='M138 70 100 134h26l-8 52 40-68h-27z' fill='none' stroke='%23fbfbfc' stroke-width='10'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/shared.css">
+</head>
+<body>
+<header class="top">
+ <div class="brand"><svg class="logo" viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><path d="M138 70 100 134h26l-8 52 40-68h-27z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/></svg>
+ <div><b>Flashowanie</b><span>VX3 / VX4 – zapis obrazu na eMMC przez USB</span></div></div>
+ <div class="pill" id="usb"><i></i><span>sprawdzam USB…</span></div>
+</header>
+<main>
+ <div class="col left">
+  <div class="card"><div class="card-h"><h2>1. Płytka</h2></div>
+   <div class="seg"><button class="btn" data-b="VX3">VX3</button><button class="btn" data-b="VX4">VX4</button></div></div>
+  <div class="card"><div class="card-h"><h2>2. Obraz systemu</h2></div>
+   <div class="row"><div class="path" id="img">nie wybrano</div></div>
+   <div class="row"><button class="btn" id="pickImg">Wybierz plik .img / .img.xz…</button></div>
+   <div class="kv small" id="imgInfo"></div>
+   <p class="muted small" style="margin:8px 0 0">Obrazów nie dołączamy do narzędzia – wskaż plik, który ma trafić na płytkę.</p></div>
+  <div class="card"><div class="card-h"><h2>3. Przygotuj CM</h2></div>
+   <ol class="small muted" style="margin:0;padding-left:18px">
+    <li>Załóż jumper EMMC_DISABLE (BOOT).</li><li>Kabel USB do portu USB-OTG (nie Ethernet).</li><li>Podaj zasilanie na CM.</li></ol>
+   <div id="envMsg"></div></div>
+  <div class="card"><button class="btn p" id="go" disabled>⚡ Flashuj</button><div id="why" class="muted small" style="margin-top:8px"></div></div>
+ </div>
+ <div class="col"><div class="card grow">
+  <div class="card-h"><h2 id="stepName">Postęp</h2><span class="small muted" id="pct"></span></div>
+  <div class="bar"><i id="barI"></i></div>
+  <div class="log" id="log">Gotowy. Wybierz płytkę i obraz.</div>
+  <div id="done"></div>
+ </div></div>
+</main>
+<script src="/shared.js"></script>
+<script>
+const STEPS={start:'Start','stop-udisks':'Zatrzymuję automontowanie',rpiboot:'rpiboot – uruchamiam CM','wait-dev':'Czekam na urządzenie',write:'Zapis obrazu',sync:'Synchronizacja'};
+let S=null, board=null, img=null, n=0, ptimer=null;
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{board=b.dataset.b;upd();});
+$('#pickImg').onclick=async()=>{
+  const p=await pick({title:'Wybierz obraz systemu',exts:['.img','.img.xz'],start:(S&&S.cfg&&S.cfg.dir)||''}); if(!p) return;
+  img=p; $('#img').textContent=p; $('#imgInfo').innerHTML='';
+  try{const i=await api('/api/inspect?img='+encodeURIComponent(p));
+    $('#imgInfo').innerHTML=`<span>Plik</span><b>${fmtSize(i.size)}</b><span>Po rozpakowaniu</span><b>${fmtSize(i.total)}</b>`;
+    const g=p.split('/').pop().toUpperCase(); if(!board){ if(g.includes('OS4')||g.includes('VX4')) board='VX4'; else if(g.includes('YOUNGTEEN')||g.includes('VX3')) board='VX3'; }
+  }catch(e){$('#imgInfo').textContent=e.message;}
+  upd();
+};
+function upd(){
+  document.querySelectorAll('[data-b]').forEach(b=>b.classList.toggle('on',b.dataset.b===board));
+  const run=S&&S.job.state==='running'; let why='';
+  if(!board) why='Wybierz płytkę.'; else if(!img) why='Wybierz obraz.'; else if(!S) why='';
+  else if(!S.rpiboot) why='Brak rpiboot (folder ~/usbboot).'; else if(!S.elevate) why='Brak pkexec/sudo.'
+  else if(S.usb==='none') why='Nie wykryto CM na USB.'; else if(run) why='Trwa zapis…';
+  $('#why').textContent=why; $('#go').disabled=!!why;
+}
+function usbPill(){
+  const p=$('#usb'), m={none:['','Brak CM na USB'],boot:['ok','CM wykryty (tryb boot)'],msd:['ok','CM gotowy (mass-storage)']}[S.usb];
+  p.className='pill '+m[0]; p.lastElementChild.textContent=m[1];
+  if(S.job.state==='running'){p.className='pill run';p.lastElementChild.textContent='Zapis trwa…';}
+  let e=''; if(!S.rpiboot) e+='<div class="msg bad small">Nie znaleziono <code>rpiboot</code>. Zainstaluj usbboot do <code>~/usbboot</code> (z folderem mass-storage-gadget64).</div>';
+  if(!S.elevate) e+='<div class="msg bad small">Brak pkexec/sudo – zapis wymaga uprawnień roota.</div>';
+  $('#envMsg').innerHTML=e;
+}
+$('#go').onclick=async()=>{
+  const i=await api('/api/inspect?img='+encodeURIComponent(img)).catch(()=>({total:0}));
+  if(!confirm(`Zapisać obraz na CM (${board})?\n\n${img.split('/').pop()}\n\nZawartość eMMC zostanie NADPISANA. Zapis może potrwać 5–10 min – nie odłączaj USB.`)) return;
+  try{await api('/api/flash',{img,board}); n=0; $('#log').textContent=''; $('#done').innerHTML=''; poll();}catch(e){$('#done').innerHTML=`<div class="msg bad">${esc(e.message)}</div>`;}
+};
+async function poll(){
+  clearTimeout(ptimer);
+  try{
+    const j=await api('/api/log?since='+n); n=j.n;
+    if(j.lines.length){const L=$('#log'); L.textContent+=j.lines.map(x=>x.replace(/^»dd /,'')).join('\n')+'\n'; L.scrollTop=1e9;}
+    $('#stepName').textContent=STEPS[j.step]||'Postęp'; $('#barI').style.width=(j.pct||0)+'%'; $('#pct').textContent=j.state==='running'&&j.step==='write'?j.pct+'%':'';
+    if(j.state==='done') $('#done').innerHTML='<div class="msg ok">GOTOWE. Odłącz zasilanie, zdejmij jumper EMMC_DISABLE i uruchom CM normalnie.</div>';
+    if(j.state==='error') $('#done').innerHTML='<div class="msg bad">Zapis nie powiódł się – szczegóły w logu powyżej.</div>';
+    if(j.state==='running'){ptimer=setTimeout(poll,500);}
+  }catch(e){ptimer=setTimeout(poll,1500);}
+}
+async function tick(){ try{S=await api('/api/state'); usbPill(); if(!board&&S.cfg.board){board=S.cfg.board;} upd(); if(S.job.state==='running'&&!ptimer) poll();}catch(e){} }
+tick(); setInterval(tick,2000);
+</script>
+</body></html>

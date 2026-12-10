@@ -39,6 +39,37 @@ Ladowanie/rozladowanie akumulatora z dwoch multimetrow (SCPI): napiecie, prad, p
 """
 
 
+START_FLASH = """#!/bin/sh
+# Flashowanie VX3/VX4 (Linux). Wymaga python3, Chrome/Edge/Brave, rpiboot (~/usbboot), pkexec lub sudo.
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+exec python3 tools/flash/launch.py "$@"
+"""
+START_PROD = """#!/bin/sh
+# Procedura produkcyjna VX3/VX4 (Linux). Wymaga python3 i Chrome/Edge/Brave; pakiet produkcyjny wskazujesz w oknie.
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+exec python3 tools/production/launch.py "$@"
+"""
+README_FLASH = """# Flashowanie VX3 / VX4 (Linux)
+
+Zapis obrazu systemu na eMMC modulu CM przez USB (rpiboot). Obrazow nie dolaczamy - wskazujesz plik .img lub .img.xz.
+
+Wymagania: python3, Chrome/Edge/Brave, rpiboot z folderem mass-storage-gadget64 w ~/usbboot, pkexec (lub sudo), xz (dla .img.xz).
+1. Rozpakuj, w terminalu w tym folderze: ./start.sh
+2. Wybierz plytke i obraz, zaloz jumper EMMC_DISABLE, kabel w USB-OTG, podaj zasilanie.
+3. Kliknij Flashuj (zapytanie o haslo administratora). Po zakonczeniu odlacz zasilanie i zdejmij jumper.
+Zapis idzie wylacznie na urzadzenie USB 0a5c:0104 (CM w trybie mass-storage).
+"""
+README_PROD = """# Procedura produkcyjna VX3 / VX4 (Linux)
+
+Uruchamia pakiet produkcyjny (test_vertex.py) i pokazuje jego przebieg w oknie; odpowiedzi 1/0/Enter wysylasz przyciskami.
+Pakietu (skrypty, plik .swu, venv) nie dolaczamy - wskazujesz folder w oknie.
+
+1. Rozpakuj, w terminalu w tym folderze: ./start.sh
+2. Wskaz folder pakietu produkcyjnego dla VX3 lub VX4, kliknij Start.
+Komputer musi byc w sieci produkcyjnej (urzadzenie, drukarki etykiet).
+"""
+
+
 def files(base, rel):
     p = os.path.join(ROOT, rel)
     if os.path.isfile(p):
@@ -69,4 +100,8 @@ build("dali-tool-linux.zip", "dali-tool", ["appwin.py", "tools/dali"],
       [("start.sh", START_DALI, 0o755), ("README.txt", README_DALI, 0o644)])
 build("pomiar-baterii-linux.zip", "pomiar-baterii", ["appwin.py", "tools/battery", "wheels"],
       [("start.sh", START_BATTERY, 0o755), ("README.txt", README_BATTERY, 0o644)])
+build("flashowanie-linux.zip", "flashowanie", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "tools/flash"],
+      [("start.sh", START_FLASH, 0o755), ("README.txt", README_FLASH, 0o644)])
+build("procedura-produkcyjna-linux.zip", "procedura-produkcyjna", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "tools/production"],
+      [("start.sh", START_PROD, 0o755), ("README.txt", README_PROD, 0o644)])
 build("krawwr-tools-linux.zip", "krawwr-tools", ["appwin.py", "hub.py", "hub", "start.sh", "tools", "wheels", "README.md"], [])
