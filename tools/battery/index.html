@@ -136,10 +136,6 @@ dialog::backdrop{background:#000a}
       <div class="card-h"><h2>Mierniki</h2><span class="muted small">SCPI · port szeregowy</span></div>
       <div class="slot v" id="slot-V"><div class="r">V</div><div class="t">Napięcie</div><button class="btn sm act" data-conn="V">Podłącz</button><div class="s">— brak miernika —</div></div>
       <div class="slot i" id="slot-I"><div class="r">A</div><div class="t">Prąd</div><button class="btn sm act" data-conn="I">Podłącz</button><div class="s">— brak miernika —</div></div>
-      <div class="btns">
-        <button class="btn sm" id="swap">⇄ Zamień role</button>
-        <button class="btn sm" id="demo">Tryb demo</button>
-      </div>
       <p class="muted small" id="support" style="margin:10px 0 0"></p>
     </section>
 
@@ -151,8 +147,8 @@ dialog::backdrop{background:#000a}
         <select id="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div>
       <div class="field col"><label>Jednostka napięcia</label><div class="chips" id="unV" style="--n:2"><button type="button" data-v="V">V</button><button type="button" data-v="mV">mV</button></div></div>
       <div class="field col"><label>Jednostka prądu</label><div class="chips" id="unI" style="--n:2"><button type="button" data-v="A">A</button><button type="button" data-v="mA">mA</button></div></div>
-      <label class="chk"><input type="checkbox" id="flipV"> Odwróć znak napięcia (V)</label>
-      <label class="chk"><input type="checkbox" id="flip"> Odwróć znak prądu (A)</label>
+      <label class="chk"><input type="checkbox" id="absV"> Napięcie zawsze dodatnie (V)</label>
+      <label class="chk"><input type="checkbox" id="absI"> Prąd zawsze dodatni (A)</label>
       <div class="btns">
         <button class="btn primary wide" id="start">▶ Start</button>
         <button class="btn" id="stop" disabled>■ Stop</button>
@@ -163,6 +159,8 @@ dialog::backdrop{background:#000a}
 
     <section class="card">
       <div class="card-h"><h2>Dane</h2></div>
+      <div class="field col" style="margin-top:0"><label>Folder zapisu (CSV i wykres)</label>
+        <div style="display:flex;gap:8px;align-items:center"><span id="savedir" class="small" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono)" title=""></span><button class="btn sm" id="pickdir">Zmień…</button></div></div>
       <div class="btns" style="margin-top:0">
         <button class="btn" id="exp-csv">⭳ CSV</button>
         <button class="btn" id="exp-png">⭳ Wykres PNG</button>
@@ -208,6 +206,7 @@ dialog::backdrop{background:#000a}
     </section>
   </section>
 </main>
+<dialog id="dirdlg"><h2>Wybierz folder zapisu</h2><div class="small muted" id="dd-path" style="font-family:var(--mono);word-break:break-all"></div><div class="pl" id="dd-list"></div><div style="display:flex;justify-content:space-between"><button class="btn sm" id="dd-x">Anuluj</button><button class="btn sm primary" id="dd-ok">Wybierz ten folder</button></div></dialog>
 <dialog id="portdlg"><h2>Wybierz port miernika</h2><div class="pl" id="pl"></div><div style="display:flex;justify-content:space-between"><button class="btn sm" id="pl-ref">Odśwież</button><button class="btn sm" id="pl-x">Anuluj</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 
@@ -374,9 +373,8 @@ function startDemo(){
   demo.mode = (S.t.length===0 && Math.random()<0.5) || demo.mode==='charge' ? 'charge' : 'discharge';
   demo.soc = demo.mode==='charge' ? 0.05 : 1;
   renderSlots(); setPill(); log(`Tryb demo: symulacja ${demo.mode==='charge'?'ładowania':'rozładowania'} (czas przyspieszony).`,'o');
-  $('#demo').textContent='Wyłącz demo';
 }
-function stopDemo(){ S.demo=false; $('#demo').textContent='Tryb demo'; renderSlots(); setPill(); }
+function stopDemo(){ S.demo=false; renderSlots(); setPill(); }
 
 /* ============================ pomiar ============================ */
 let ticker=null, lastTick=0, t0=0;
@@ -422,8 +420,8 @@ async function onTick(){
       S.errs=0;
       if(S.t.length && t<=S.t[S.t.length-1]) t=S.t[S.t.length-1]+1;
     }
-    if($('#flipV').checked && isFinite(v)) v=-v;
-    if($('#flip').checked && isFinite(i)) i=-i;
+    if($('#absV').checked && isFinite(v)) v=Math.abs(v);
+    if($('#absI').checked && isFinite(i)) i=Math.abs(i);
     push(t,v,i);
   } finally { S.busy=false; }
 }
@@ -602,7 +600,7 @@ function load(){
 async function download(name,blob){
   if(BACKEND){ try{
     const b64=await new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(blob);});
-    const j=await api('/api/save',{name,b64}); toast('Zapisano: '+j.path); return; }catch(e){ toast('Nie udało się zapisać: '+e.message,true); return; } }
+    const j=await api('/api/save',{name,b64,dir:SAVEDIR}); toast('Zapisano: '+j.path); return; }catch(e){ toast('Nie udało się zapisać: '+e.message,true); return; } }
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 function baseName(){ const d=new Date(S.startedAt||Date.now()); return `${pad(d.getDate())}_${pad(d.getMonth()+1)}_${String(d.getFullYear()).slice(2)}_${pad(d.getHours())}_${pad(d.getMinutes())}_${pad(d.getSeconds())}_${sessionMode()}`; }
 function exportCSV(){
@@ -644,8 +642,6 @@ function pickFile(f){ if(!f) return; const r=new FileReader(); r.onload=()=>impo
 document.querySelectorAll('[data-conn]').forEach(b=>b.addEventListener('click',()=>{
   const role=b.dataset.conn; if(b.dataset.act==='d') disconnect(role); else connect(role);
 }));
-$('#swap').addEventListener('click',()=>{ if(S.running){toast('Zatrzymaj pomiar przed zamianą.',true);return;} [S.meters.V,S.meters.I]=[S.meters.I,S.meters.V]; renderSlots(); log('Zamieniono role mierników.'); });
-$('#demo').addEventListener('click',()=>{ if(S.demo){ if(S.running) stopRun(); stopDemo(); } else startDemo(); });
 $('#start').addEventListener('click',startRun);
 $('#stop').addEventListener('click',()=>stopRun());
 $('#clear').addEventListener('click',()=>{
@@ -666,7 +662,7 @@ if('serial' in navigator) navigator.serial.addEventListener('disconnect',ev=>{ f
 if(BACKEND){
   $('#support').textContent='Tryb z lokalnym serwerem – działa w każdej przeglądarce. Ustaw jeden miernik na V DC, drugi na A DC. Rolę wykrywam sam.';
 } else if(!('serial' in navigator)){
-  $('#support').innerHTML='⚠ Ta przeglądarka nie obsługuje portu szeregowego. Do łączenia z miernikami użyj <b>Chrome</b> lub <b>Edge</b> (komputer). Tryb demo i podgląd plików CSV działają wszędzie.';
+  $('#support').innerHTML='⚠ Ta przeglądarka nie obsługuje portu szeregowego. Do łączenia z miernikami użyj <b>Chrome</b> lub <b>Edge</b> (komputer). Podgląd plików CSV działa wszędzie.';
   $('#support').style.color='var(--yellow)';
 } else $('#support').textContent='Ustaw jeden miernik na V DC, drugi na A DC. Rolę wykrywam sam.';
 if(!BACKEND) $('#dl').hidden=false;
@@ -715,6 +711,26 @@ for(const [id,key] of [['#unV','v'],['#unI','i']]){ const box=$(id);
     catch(e){ b.disabled=false; b.textContent='⟳ Aktualizuj'; v.textContent='Błąd: '+e.message; } };
   check(false);
 })();
+
+/* folder zapisu CSV / wykresu: wybor w oknie, zapamietany */
+let SAVEDIR=''; try{ SAVEDIR=localStorage.getItem('battery-savedir')||''; }catch{}
+function showSaveDir(){ const e=$('#savedir'); if(!e) return; e.textContent=SAVEDIR||'~/Downloads (domyślny)'; e.title=SAVEDIR||''; }
+async function chooseDir(){
+  if(!BACKEND){ toast('Wybór folderu działa w trybie z lokalnym serwerem.',true); return; }
+  const dlg=$('#dirdlg'); let cur=SAVEDIR||'';
+  async function go(p){ try{ const j=await api('/api/dirs',{path:p}); cur=j.path; $('#dd-path').textContent=j.path;
+      const box=$('#dd-list'); box.innerHTML='';
+      const add=(label,fn)=>{ const b=document.createElement('button'); b.textContent=label; b.onclick=fn; box.appendChild(b); };
+      if(j.parent) add('⬆ ..',()=>go(j.parent));
+      j.entries.filter(e=>e.dir).forEach(e=>add('📁 '+e.name,()=>go(j.path+'/'+e.name)));
+    }catch(e){ toast('Błąd: '+e.message,true); } }
+  await go(cur); dlg.showModal();
+  await new Promise(res=>{ $('#dd-x').onclick=()=>{dlg.close();res();}; $('#dd-ok').onclick=()=>{ SAVEDIR=cur; try{localStorage.setItem('battery-savedir',SAVEDIR);}catch{} showSaveDir(); dlg.close(); res(); }; });
+}
+$('#pickdir').addEventListener('click',chooseDir); showSaveDir();
+/* znak: zawsze dodatnie (wartosc bezwzgledna) - zapamietane */
+try{ const A=JSON.parse(localStorage.getItem('battery-abs')||'{}'); $('#absV').checked=!!A.v; $('#absI').checked=!!A.i; }catch{}
+for(const id of ['#absV','#absI']) $(id).addEventListener('change',()=>{ try{localStorage.setItem('battery-abs',JSON.stringify({v:$('#absV').checked,i:$('#absI').checked}));}catch{} });
 </script>
 <script src="/i18n.js"></script>
 <script>addEventListener("uitheme",()=>{try{draw();}catch(e){}});</script>

@@ -28,6 +28,7 @@ NEXT_ID = [1]
 def list_ports():
     out = []
     for p in sorted(serial.tools.list_ports.comports(), key=lambda x: x.device):
+        if (p.hwid or "n/a") == "n/a": continue          # wbudowane /dev/ttyS* bez urzadzenia - nie sa miernikami
         out.append({"device": p.device, "desc": p.description or "", "hwid": p.hwid or ""})
     return out
 
@@ -85,7 +86,12 @@ def api_save(d):
     if ext not in (".csv", ".png") or not name: raise ValueError("niedozwolona nazwa/rozszerzenie")
     data = base64.b64decode(d["b64"]) if "b64" in d else str(d.get("text", "")).encode("utf-8")
     if len(data) > 50 * 1024 * 1024: raise ValueError("plik za duzy")
-    folder = os.path.join(os.path.expanduser("~"), "Downloads"); os.makedirs(folder, exist_ok=True)
+    folder = str(d.get("dir") or "") or os.path.join(os.path.expanduser("~"), "Downloads")
+    folder = os.path.realpath(os.path.expanduser(folder))
+    if not os.path.isdir(folder):
+        if d.get("dir"): raise ValueError("Folder nie istnieje: " + folder)
+        os.makedirs(folder, exist_ok=True)
+    if not os.access(folder, os.W_OK): raise ValueError("Brak prawa zapisu do folderu: " + folder)
     base, k, path = os.path.splitext(name)[0], 1, os.path.join(folder, name)
     while os.path.exists(path): k += 1; path = os.path.join(folder, f"{base}_{k}{ext}")
     with open(path, "wb") as f: f.write(data)
@@ -111,7 +117,12 @@ try:
 except Exception:
     _load_ui = lambda: {"lang": "pl", "theme": "dark"}
 
-ROUTES = {"/api/ui": lambda d: _load_ui(), "/api/update/check": lambda d: _uc(), "/api/update/apply": api_update_apply, "/api/save": api_save, "/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close}
+def api_dirs(d):
+    """Lista folderow do wyboru miejsca zapisu (tylko katalogi)."""
+    return _sb.browse(d.get("path") or os.path.join(os.path.expanduser("~"), "Downloads"), None, True)
+
+
+ROUTES = {"/api/dirs": api_dirs, "/api/ui": lambda d: _load_ui(), "/api/update/check": lambda d: _uc(), "/api/update/apply": api_update_apply, "/api/save": api_save, "/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close}
 
 
 class H(BaseHTTPRequestHandler):

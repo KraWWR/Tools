@@ -16,7 +16,7 @@ const EN={
 '⭳ Pobierz aplikację':'⭳ Download the app','Mierniki':'Meters','SCPI · port szeregowy':'SCPI · serial port',
 '— brak miernika —':'— no meter —','⇄ Zamień role':'⇄ Swap roles','Tryb demo':'Demo mode','Wyłącz demo':'Turn demo off',
 'Co ile próbkować':'Sampling interval','Prędkość portu':'Port speed','Jednostka napięcia':'Voltage unit','Jednostka prądu':'Current unit',
-'Odwróć znak napięcia (V)':'Invert voltage sign (V)','Odwróć znak prądu (A)':'Invert current sign (A)','▶ Start':'▶ Start','■ Stop':'■ Stop','▶ Wznów':'▶ Resume',
+'Napięcie zawsze dodatnie (V)':'Voltage always positive (V)','Prąd zawsze dodatni (A)':'Current always positive (A)','Folder zapisu (CSV i wykres)':'Save folder (CSV and chart)','Zmień…':'Change…','Wybierz folder zapisu':'Select the save folder','Wybierz ten folder':'Select this folder','~/Downloads (domyślny)':'~/Downloads (default)','▶ Start':'▶ Start','■ Stop':'■ Stop','▶ Wznów':'▶ Resume',
 'Zostaw tę kartę widoczną i nie usypiaj komputera na czas pomiaru. Dane zapisują się na bieżąco w przeglądarce.':'Keep this window visible and do not let the computer sleep during the measurement. Data is saved continuously in the browser.',
 '⭳ CSV':'⭳ CSV','⭳ Wykres PNG':'⭳ Chart PNG','Otwórz zapisany plik CSV…':'Open a saved CSV file…',
 'Format CSV jest taki sam jak w starym measure.py (średniki,':'The CSV format is the same as in the old measure.py (semicolons,',
