@@ -3,6 +3,15 @@
 # Użycie: ./install.sh [narzędzie ...]   (dali battery flash production hub; domyślnie wszystkie obecne w paczce)
 #         ./install.sh --uninstall       (usuwa wpisy, ikony i skopiowane pliki)
 set -e
+# Uruchomione z menedzera plikow ("Uruchom jako program") nie ma terminala - wynik pokazujemy w okienku.
+msg() {
+  echo "$1"
+  if [ ! -t 1 ]; then
+    if command -v zenity >/dev/null; then zenity --info --title="KraWWR Tools" --no-markup --text="$1" 2>/dev/null || true
+    elif command -v notify-send >/dev/null; then notify-send "KraWWR Tools" "$1" || true; fi
+  fi
+}
+LIST=""
 SRC="$(dirname "$(readlink -f "$0")")"
 DEST="$HOME/.local/share/krawwr-tools"
 APPS="$HOME/.local/share/applications"
@@ -17,7 +26,7 @@ production|Procedura produkcyjna|Procedura produkcyjna VX3/VX4|krawwr-production
 if [ "$1" = "--uninstall" ]; then
   echo "$TOOLS" | while IFS='|' read -r id _; do rm -f "$APPS/krawwr-$id.desktop" "$ICONS/krawwr-$id.svg"; done
   rm -rf "$DEST"; update-desktop-database "$APPS" 2>/dev/null || true
-  echo "Usunięto. (Dane i profile okien: ~/.glamox-tools – do ręcznego usunięcia.)"; exit 0
+  msg "Usunięto. (Dane i profile okien: ~/.glamox-tools – do ręcznego usunięcia.)"; exit 0
 fi
 command -v python3 >/dev/null || { echo "Brak python3"; exit 1; }
 
@@ -29,7 +38,7 @@ while IFS='|' read -r id name desc wmc icon ser; do
   [ -z "$id" ] && continue
   [ "$WANT" != "  " ] && [[ "$WANT" != *" $id "* ]] && continue
   case $id in hub) entry="hub.py" ;; *) entry="tools/$id/launch.py" ;; esac
-  [ -f "$DEST/$entry" ] && [ -f "$DEST/$icon" ] || continue
+  [ -f "$SRC/$entry" ] && [ -f "$SRC/$icon" ] || continue
   cp "$DEST/$icon" "$ICONS/krawwr-$id.svg"
   if [ "$ser" = 1 ]; then
     cat > "$DEST/bin/krawwr-$id" <<W
@@ -56,9 +65,9 @@ Terminal=false
 Categories=Utility;Electronics;
 StartupWMClass=$wmc
 D
-  echo "Zainstalowano: $name"; n=$((n+1))
+  echo "Zainstalowano: $name"; LIST="$LIST\n - $name"; n=$((n+1))
 done <<< "$TOOLS"
-[ $n -gt 0 ] || { echo "Nie znaleziono narzędzi do instalacji"; exit 1; }
+[ $n -gt 0 ] || { msg "Nie znaleziono narzędzi do instalacji"; exit 1; }
 update-desktop-database "$APPS" 2>/dev/null || true
 gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
-echo "Gotowe. Znajdź aplikacje w menu (Aktywności → wpisz nazwę), kliknij prawym → „Dodaj do ulubionych”, żeby przypiąć do paska."
+msg "$(printf "Zainstalowano:$LIST\n\nZnajdź w menu (Aktywności → wpisz nazwę), prawy klik → Dodaj do ulubionych, żeby przypiąć do paska.\nJeśli nie widać wpisu, wyloguj się i zaloguj ponownie.")"
