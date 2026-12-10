@@ -9,6 +9,13 @@ from urllib.parse import parse_qs, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import appwin  # noqa: E402
+sys.path.insert(0, HERE)
+try:
+    import updater  # noqa: E402
+except ImportError:  # samodzielna paczka narzedzia: bez aktualizacji
+    class updater:  # noqa: N801
+        api_check = staticmethod(lambda: {"unsupported": True})
+        api_apply = staticmethod(lambda: (_ for _ in ()).throw(RuntimeError("niedostepne")))
 
 TOKEN = secrets.token_urlsafe(24)
 LAST_PING = [time.time()]
@@ -83,6 +90,10 @@ def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=Non
                 if u.path == "/api/ls":
                     return self._json(200, browse(q.get("path"), (q.get("exts") or "").split(",") if q.get("exts") else None,
                                                   q.get("dirs") == "1"))
+                if u.path == "/api/update/check": return self._json(200, updater.api_check())
+                if u.path == "/api/update/apply":
+                    try: return self._json(200, updater.api_apply())
+                    except Exception as e: return self._json(500, {"error": str(e)})
                 r = fn(u.path, q, body)
                 if isinstance(r, tuple):                      # (kod, typ, bajty[, naglowki]) - odpowiedz binarna
                     self.send_response(r[0]); self.send_header("Content-Type", r[1])

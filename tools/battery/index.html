@@ -606,10 +606,10 @@ async function download(name,blob){
 function baseName(){ const d=new Date(S.startedAt||Date.now()); return `${pad(d.getDate())}_${pad(d.getMonth()+1)}_${String(d.getFullYear()).slice(2)}_${pad(d.getHours())}_${pad(d.getMinutes())}_${pad(d.getSeconds())}_${sessionMode()}`; }
 function exportCSV(){
   if(!S.t.length){ toast('Brak danych do zapisania.',true); return; }
-  const f=x=>isFinite(x)?String(x):'';
-  const rows=['Time (s);Voltage (V);Current (A)'];
-  for(let k=0;k<S.t.length;k++) rows.push(`${S.t[k]}s;${f(S.v[k])};${f(S.i[k])}`);
-  download(baseName()+'.csv',new Blob(['﻿'+rows.join('\r\n')+'\r\n'],{type:'text/csv'}));
+  const V=uV(), I=uI(), f=(x,k)=>isFinite(x)?String(k===1?x:+(x*k).toFixed(4)):'';
+  const rows=[`Time (s);Voltage (${V.u});Current (${I.u})`];
+  for(let k=0;k<S.t.length;k++) rows.push(`${S.t[k]}s;${f(S.v[k],V.k)};${f(S.i[k],I.k)}`);
+  download(baseName()+'.csv',new Blob(['\ufeff'+rows.join('\r\n')+'\r\n'],{type:'text/csv'}));
 }
 function exportPNG(){
   if(!S.t.length){ toast('Brak danych do zapisania.',true); return; }
@@ -623,12 +623,13 @@ function exportPNG(){
 }
 function importText(txt,name){
   const t=[],v=[],i=[];
+  const hd=txt.slice(0,400), kv=/Voltage\s*\(mV\)/i.test(hd)?1e-3:1, ki=/Current\s*\(mA\)/i.test(hd)?1e-3:1;
   for(const line of txt.replace(/^﻿/,'').split(/\r?\n/)){
     const p=line.split(/[;\t]/).length>1?line.split(/[;\t]/):line.split(',');
     if(p.length<2) continue;
     const num=s=>{const x=parseFloat((s||'').replace(',','.').replace(/[^\d.eE+-]/g,'')); return isFinite(x)?x:NaN;};
     const tt=num(p[0]); if(!isFinite(tt)) continue;
-    t.push(tt); v.push(num(p[1])); i.push(p.length>2?num(p[2]):NaN);
+    t.push(tt); v.push(num(p[1])*kv); i.push(p.length>2?num(p[2])*ki:NaN);
   }
   if(t.length<1){ toast('Nie rozpoznano danych w pliku.',true); return; }
   if(S.running) stopRun();
@@ -690,6 +691,29 @@ for(const [id,key] of [['#unV','v'],['#unI','i']]){ const box=$(id);
   const sync=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===UN[key]));
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{UN[key]=b.dataset.v; try{localStorage.setItem('battery-units',JSON.stringify(UN));}catch{} sync(); update();});
   sync(); }
+
+/* przycisk aktualizacji w naglowku narzedzia (widoczny tylko w pelnej paczce z hubem) */
+(function(){
+  const top=document.querySelector('header.top'); if(!top||typeof TK==='undefined') return;
+  const call=async p=>{const r=await fetch(p,{method:'POST',headers:{'X-Token':TK,'Content-Type':'application/json'},body:'{}'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j;};
+  const b=document.createElement('button'); b.className='btn'; b.textContent='⟳ Aktualizuj'; b.hidden=true; b.style.cssText='font-size:12px;padding:5px 12px';
+  const v=document.createElement('span'); v.style.cssText='font:11px monospace;color:var(--muted)';
+  const pill=top.querySelector('.pill'); const wrap=document.createElement('div'); wrap.style.cssText='display:flex;gap:10px;align-items:center';
+  if(pill){ pill.replaceWith(wrap); wrap.append(b,v,pill); } else { top.append(wrap); wrap.append(b,v); }
+  let has=false;
+  async function check(manual){
+    try{ const c=await call('/api/update/check'); if(c.unsupported||c.error&&!manual) return; b.hidden=false;
+      if(c.error){ v.textContent=c.error; return; }
+      v.textContent='wersja '+c.current; has=c.available;
+      b.style.borderColor=has?'var(--orange)':''; b.style.color=has?'var(--orange)':''; b.textContent=has?'⟳ Nowa wersja – aktualizuj':'⟳ Aktualizuj';
+      if(manual&&!has) v.textContent='wersja '+c.current+' – najnowsza';
+    }catch(e){ if(manual) v.textContent=e.message; } }
+  b.onclick=async()=>{ if(!has){ await check(true); if(!has) return; }
+    b.disabled=true; b.textContent='Pobieram…';
+    try{ const r=await call('/api/update/apply'); b.textContent='Zaktualizowano – zamknij i otwórz to narzędzie ponownie'; v.textContent='wersja '+(r.version||''); }
+    catch(e){ b.disabled=false; b.textContent='⟳ Aktualizuj'; v.textContent='Błąd: '+e.message; } };
+  check(false);
+})();
 </script>
 </body>
 </html>

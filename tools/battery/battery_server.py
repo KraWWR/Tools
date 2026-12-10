@@ -92,7 +92,20 @@ def api_save(d):
     return {"path": path}
 
 
-ROUTES = {"/api/save": api_save, "/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close}
+sys.path.insert(0, os.path.dirname(HERE))
+try:
+    import updater
+    _uc, _ua = updater.api_check, updater.api_apply
+except ImportError:
+    _uc, _ua = (lambda: {"unsupported": True}), None
+
+
+def api_update_apply(d):
+    if not _ua: raise ValueError("Aktualizacja niedostepna")
+    return _ua()
+
+
+ROUTES = {"/api/update/check": lambda d: _uc(), "/api/update/apply": api_update_apply, "/api/save": api_save, "/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close}
 
 
 class H(BaseHTTPRequestHandler):

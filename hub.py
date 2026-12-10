@@ -8,7 +8,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "tools"))
 import appwin  # noqa: E402
+from updater import update_check, update_apply, local_version, UPD  # noqa: E402,F401
 
 TOKEN = secrets.token_urlsafe(24)
 LAST_PING = [time.time()]
@@ -31,79 +33,6 @@ BY_ID = {t["id"]: t for t in TOOLS}
 
 def public():
     return [{k: v for k, v in t.items() if k != "cmd"} | {"ready": "cmd" in t} for t in TOOLS]
-
-
-# ---- aktualizacja: porownanie z downloads/version.json na stronie, pobranie paczki, weryfikacja sha256, podmiana plikow ----
-BASE = "https://krawwr.github.io/Tools/downloads/"
-SWAP = ["hub.py", "appwin.py", "hub", "tools", "wheels", "start.sh", "install.sh", "README.md", "VERSION"]
-UPD = {"busy": False}
-
-
-def local_version():
-    try: return open(os.path.join(HERE, "VERSION")).read().split()[0]
-    except Exception: return "dev"
-
-
-def _get(url, limit):
-    req = urllib.request.Request(url + ("&" if "?" in url else "?") + "t=" + str(int(time.time())), headers={"User-Agent": "krawwr-tools-updater"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        b = r.read(limit + 1)
-    if len(b) > limit: raise RuntimeError("odpowiedz za duza")
-    return b
-
-
-def update_check():
-    info = json.loads(_get(BASE + "version.json", 100000))
-    if not re.fullmatch(r"[0-9a-f]{6,64}", str(info.get("version", ""))) or not re.fullmatch(r"[A-Za-z0-9._-]+\.zip", str(info.get("file", ""))):
-        raise RuntimeError("niepoprawny version.json")
-    cur = local_version()
-    return {"current": cur, "latest": info["version"], "built": info.get("built", ""), "available": info["version"] != cur,
-            "dev": os.path.isdir(os.path.join(HERE, ".git")), "info": info}
-
-
-def update_apply():
-    c = update_check()
-    if c["dev"]: raise RuntimeError("To kopia deweloperska (jest .git) - aktualizacja wylaczona")
-    if not c["available"]: return {"ok": True, "updated": False}
-    info = c["info"]
-    if not os.access(HERE, os.W_OK): raise RuntimeError("Brak prawa zapisu do " + HERE)
-    stage = tempfile.mkdtemp(prefix=".update-", dir=HERE); backup = os.path.join(HERE, ".update-backup")
-    try:
-        data = _get(BASE + info["file"], 300 * 1024 * 1024)
-        if hashlib.sha256(data).hexdigest() != info.get("sha256") or len(data) != info.get("size"):
-            raise RuntimeError("Suma kontrolna pobranej paczki sie nie zgadza - przerwano, nic nie zmieniono")
-        zp = os.path.join(stage, "pkg.zip"); open(zp, "wb").write(data)
-        new = os.path.join(stage, "new")
-        with zipfile.ZipFile(zp) as z:
-            for m in z.infolist():
-                n = m.filename
-                if m.is_dir(): continue
-                if not n.startswith("krawwr-tools/") or ".." in n.split("/") or n.startswith("/"): raise RuntimeError("Niebezpieczna sciezka w paczce: " + n)
-                dst = os.path.join(new, n[len("krawwr-tools/"):]); os.makedirs(os.path.dirname(dst), exist_ok=True)
-                open(dst, "wb").write(z.read(m)); os.chmod(dst, (m.external_attr >> 16) & 0o777 or 0o644)
-        for need in ("hub.py", "appwin.py", "VERSION", "hub/index.html"):
-            if not os.path.isfile(os.path.join(new, need)): raise RuntimeError("Paczka niekompletna: brak " + need)
-        if open(os.path.join(new, "VERSION")).read().split()[0] != info["version"]: raise RuntimeError("Wersja w paczce nie zgadza sie z version.json")
-        r = subprocess.run([PY, "-m", "py_compile", os.path.join(new, "hub.py")], capture_output=True)
-        if r.returncode: raise RuntimeError("Nowy hub.py nie przechodzi kontroli skladni")
-        shutil.rmtree(backup, ignore_errors=True); os.makedirs(backup)
-        moved = []
-        try:
-            for it in SWAP:
-                src = os.path.join(new, it)
-                if not os.path.exists(src): continue
-                cur = os.path.join(HERE, it)
-                if os.path.exists(cur): os.replace(cur, os.path.join(backup, it)); moved.append((it, True))
-                else: moved.append((it, False))
-                os.replace(src, cur)
-        except Exception:
-            for it, had in reversed(moved):  # cofniecie
-                cur = os.path.join(HERE, it); shutil.rmtree(cur, ignore_errors=True) if os.path.isdir(cur) else (os.path.exists(cur) and os.remove(cur))
-                if had: os.replace(os.path.join(backup, it), cur)
-            raise
-    finally:
-        shutil.rmtree(stage, ignore_errors=True)
-    return {"ok": True, "updated": True, "version": info["version"]}
 
 
 def close_window():
