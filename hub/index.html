@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark"><title>KraWWR Tools</title>
+<meta name="color-scheme" content="dark light"><title>KraWWR Tools</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpolygon points='128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71' fill='%231e212c' stroke='%23fa9549' stroke-width='14'/%3E%3Cg fill='none' stroke='%23fbfbfc' stroke-width='10'%3E%3Crect x='84' y='84' width='38' height='38' rx='7'/%3E%3Crect x='134' y='84' width='38' height='38' rx='7'/%3E%3Crect x='84' y='134' width='38' height='38' rx='7'/%3E%3C/g%3E%3Crect x='134' y='134' width='38' height='38' rx='7' fill='%23fa9549'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#14161e;--panel:#1b1e28;--panel2:#232735;--line:#303546;--line2:#3a4054;--text:#f3f4f8;--muted:#8c92a6;--orange:#fa9549;--green:#3ddc84;--sans:Inter,"Segoe UI","Noto Sans",system-ui,sans-serif;--mono:"JetBrains Mono","DejaVu Sans Mono",monospace;color-scheme:dark}
@@ -23,14 +23,31 @@ h2{margin:0 0 14px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
 .go{margin-top:10px;color:var(--orange);font-weight:600;font-size:13px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 16px}
 [hidden]{display:none!important}
+:root{--hexfill:#1e212c;--ink:#fbfbfc}
+:root[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--panel2:#eef0f5;--line:#d9dce6;--line2:#c3c8d6;--text:#1b1e28;--muted:#5d6377;--hexfill:#fff3e8;--ink:#1b1e28;color-scheme:light}
+polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)}
+.gear{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;width:32px;height:30px;font-size:16px;cursor:pointer}.gear:hover{border-color:var(--orange)}
+.setwrap{position:relative}
+.setpop{position:absolute;right:0;top:38px;z-index:20;width:270px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:14px;box-shadow:0 10px 30px #0006}
+.setpop h3{margin:0 0 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.setpop .grp{margin-bottom:14px}.setpop .grp:last-child{margin-bottom:0}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 0;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}
+.setpop label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.setpop input{accent-color:var(--orange);margin-top:3px}
 .upd{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.upd:hover{border-color:var(--orange)}.upd.new{border-color:var(--orange);color:var(--orange)}.upd:disabled{opacity:.6;cursor:wait}
 .ver{font-size:11px;color:var(--muted);font-family:monospace}
 </style></head><body>
 <header class="top"><div class="brand">
 <svg viewBox="0 0 256 256" class="logo"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><g fill="none" stroke="#fbfbfc" stroke-width="10"><rect x="84" y="84" width="38" height="38" rx="7"/><rect x="134" y="84" width="38" height="38" rx="7"/><rect x="84" y="134" width="38" height="38" rx="7"/></g><rect x="134" y="134" width="38" height="38" rx="7" fill="#fa9549"/></svg>
-<div><b>KraWWR Tools</b><span>Narzędzia testowe i produkcyjne</span></div></div>
-<div style="display:flex;gap:10px;align-items:center"><button class="upd" id="upd" title="Sprawdź i zainstaluj najnowszą wersję ze strony">⟳ Aktualizuj</button><label class="ver" title="Po uruchomieniu narzędzia zamknij to okno (otworzysz je ponownie z paska)" style="cursor:pointer"><input type="checkbox" id="autoclose" checked> ukryj po wyborze</label><span class="ver" id="ver"></span><div class="pill" id="pill"><i></i><span id="pt">gotowe</span></div></div></header>
-<main><h2>Narzędzia</h2><div class="grid" id="grid"></div></main>
+<div><b>KraWWR Tools</b><span data-i="sub">Narzędzia testowe i produkcyjne</span></div></div>
+<div style="display:flex;gap:10px;align-items:center"><button class="upd" id="upd" data-it="updtip">⟳ Aktualizuj</button><span class="ver" id="ver"></span><div class="pill" id="pill"><i></i><span id="pt" data-i="ready">gotowe</span></div>
+<div class="setwrap"><button class="gear" id="gear" aria-label="Settings" data-it="settings">⚙</button>
+<div class="setpop" id="setpop" hidden>
+ <div class="grp"><h3 data-i="theme">Motyw</h3><div class="seg" id="seg-theme"><button data-v="dark" data-i="dark">Ciemny</button><button data-v="light" data-i="light">Jasny</button></div></div>
+ <div class="grp"><h3 data-i="lang">Język</h3><div class="seg" id="seg-lang"><button data-v="pl">Polski</button><button data-v="en">English</button></div></div>
+ <div class="grp"><label><input type="checkbox" id="autoclose" checked><span data-i="autoclose">Ukryj to okno po wybraniu narzędzia (otworzysz je ponownie z paska)</span></label></div>
+</div></div></div></header>
+<main><h2 data-i="tools">Narzędzia</h2><div class="grid" id="grid"></div></main>
 <div class="toast" id="toast" hidden></div>
 <script>
 const TK='__TOKEN__';
@@ -42,37 +59,66 @@ const ICONS={
  flash:'<path d="M138 70 100 134h26l-8 52 40-68h-27z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/>',
  prod:'<rect x="90" y="78" width="76" height="100" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M106 108h44M106 130h44M106 152h26" stroke="#fa9549" stroke-width="9" stroke-linecap="round"/>'};
 const hex=i=>`<svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/>${ICONS[i]||''}</svg>`;
+
+const I18N={pl:{ready:'gotowe',theme:'Motyw',dark:'Ciemny',light:'Jasny',lang:'Język',autoclose:'Ukryj to okno po wybraniu narzędzia (otworzysz je ponownie z paska)',sub:'Narzędzia testowe i produkcyjne',tools:'Narzędzia',
+ settings:'Ustawienia',updtip:'Sprawdź i zainstaluj najnowszą wersję ze strony',upd:'⟳ Aktualizuj',updnew:'⟳ Nowa wersja – aktualizuj',run:'Uruchom →',soon:'wkrótce',starting:'Uruchamiam: ',err:'Błąd: ',ver:'wersja ',
+ dev:'Kopia deweloperska – aktualizacja wyłączona',latest:'Masz najnowszą wersję',downloading:'Pobieram…',restarting:'Restartuję…',updated:'Zaktualizowano do ',refreshing:' – odświeżam',reopen:'Zamknij to okno i otwórz Tools ponownie',nocon:'brak połączenia'},
+ en:{ready:'ready',theme:'Theme',dark:'Dark',light:'Light',lang:'Language',autoclose:'Hide this window after choosing a tool (reopen it from the dock)',sub:'Test and production tools',tools:'Tools',
+ settings:'Settings',updtip:'Check for and install the latest version from the site',upd:'⟳ Update',updnew:'⟳ New version – update',run:'Launch →',soon:'coming soon',starting:'Launching: ',err:'Error: ',ver:'version ',
+ dev:'Developer copy – updating is disabled',latest:'You have the latest version',downloading:'Downloading…',restarting:'Restarting…',updated:'Updated to ',refreshing:' – refreshing',reopen:'Close this window and open Tools again',nocon:'no connection'}};
+let SET={theme:'dark',lang:'pl',close:true};
+try{ Object.assign(SET,JSON.parse(localStorage.getItem('hub-set')||'{}')); if(localStorage.getItem('hub-autoclose')==='0'&&!localStorage.getItem('hub-set')) SET.close=false; }catch{}
+const L=k=>(I18N[SET.lang]||I18N.pl)[k]||k;
+let TOOLS_CACHE=[], UPD_NEW=false;
+function saveSet(){ try{localStorage.setItem('hub-set',JSON.stringify(SET));}catch{} }
+function applySet(){
+  document.documentElement.dataset.theme=SET.theme; document.documentElement.lang=SET.lang;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=L(e.dataset.i));
+  document.querySelectorAll('[data-it]').forEach(e=>e.title=L(e.dataset.it));
+  const b=$('#upd'); if(!b.disabled) b.textContent=UPD_NEW?L('updnew'):L('upd');
+  document.querySelectorAll('#seg-theme button').forEach(x=>x.classList.toggle('on',x.dataset.v===SET.theme));
+  document.querySelectorAll('#seg-lang button').forEach(x=>x.classList.toggle('on',x.dataset.v===SET.lang));
+  $('#autoclose').checked=SET.close; renderTools();
+  const v=$('#ver'); if(v.dataset.v) v.textContent=L('ver')+v.dataset.v;
+}
 async function api(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{'X-Token':TK,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2500)}
-async function init(){
-  const {tools}=await api('/api/tools'); const g=$('#grid');
-  for(const t of tools){
+const tn=t=>SET.lang==='en'&&t.name_en?t.name_en:t.name, td=t=>SET.lang==='en'&&t.desc_en?t.desc_en:t.desc;
+function renderTools(){
+  const g=$('#grid'); g.innerHTML='';
+  for(const t of TOOLS_CACHE){
     const b=document.createElement('button'); b.className='card'; b.disabled=!t.ready;
-    b.innerHTML=hex(t.icon)+`<div><b></b><span></span>${t.ready?'<div class="go">Uruchom →</div>':'<div class="tag">wkrótce</div>'}</div>`;
-    b.querySelector('b').textContent=t.name; b.querySelector('span').textContent=t.desc;
-    if(t.ready) b.onclick=async()=>{try{await api('/api/launch',{id:t.id});toast('Uruchamiam: '+t.name+'…'); if($('#autoclose').checked) setTimeout(()=>api('/api/close',{}).catch(()=>{}),1200);}catch(e){toast('Błąd: '+e.message)}};
+    b.innerHTML=hex(t.icon)+`<div><b></b><span></span>${t.ready?'<div class="go"></div>':'<div class="tag"></div>'}</div>`;
+    b.querySelector('b').textContent=tn(t); b.querySelector('span').textContent=td(t);
+    (b.querySelector('.go')||b.querySelector('.tag')).textContent=t.ready?L('run'):L('soon');
+    if(t.ready) b.onclick=async()=>{try{await api('/api/launch',{id:t.id});toast(L('starting')+tn(t)+'…'); if(SET.close) setTimeout(()=>api('/api/close',{}).catch(()=>{}),1200);}catch(e){toast(L('err')+e.message)}};
     g.appendChild(b);
   }
 }
+async function init(){ TOOLS_CACHE=(await api('/api/tools')).tools; renderTools(); }
 
 async function updCheck(manual){const b=$('#upd');
-  try{const c=await api('/api/update/check'); $('#ver').textContent='wersja '+c.current;
+  try{const c=await api('/api/update/check'); $('#ver').dataset.v=c.current; $('#ver').textContent=L('ver')+c.current;
     if(c.error){if(manual)toast(c.error);return;}
-    if(c.dev){if(manual)toast('Kopia deweloperska – aktualizacja wyłączona');return;}
-    if(c.available){b.classList.add('new');b.textContent='⟳ Nowa wersja – aktualizuj';b.dataset.has='1';if(manual)return updApply();}
-    else if(manual)toast('Masz najnowszą wersję ('+c.current+')');
-  }catch(e){if(manual)toast('Błąd: '+e.message);}}
-async function updApply(){const b=$('#upd');b.disabled=true;b.textContent='Pobieram…';
-  try{const r=await api('/api/update/apply',{}); if(!r.updated){toast('Masz najnowszą wersję');b.disabled=false;b.textContent='⟳ Aktualizuj';return;}
-    b.textContent='Restartuję…'; toast('Zaktualizowano do '+r.version+' – odświeżam');
+    if(c.dev){if(manual)toast(L('dev'));return;}
+    if(c.available){UPD_NEW=true;b.classList.add('new');b.textContent=L('updnew');if(manual)return updApply();}
+    else if(manual)toast(L('latest')+' ('+c.current+')');
+  }catch(e){if(manual)toast(L('err')+e.message);}}
+async function updApply(){const b=$('#upd');b.disabled=true;b.textContent=L('downloading');
+  try{const r=await api('/api/update/apply',{}); if(!r.updated){toast(L('latest'));b.disabled=false;b.textContent=L('upd');return;}
+    b.textContent=L('restarting'); toast(L('updated')+r.version+L('refreshing'));
     for(let i=0;i<40;i++){await new Promise(s=>setTimeout(s,700)); try{const x=await fetch('/',{cache:'no-store'}); if(x.ok&&(await x.text()).includes('KraWWR Tools')){location.reload();return;}}catch(e){}}
-    toast('Zamknij to okno i otwórz Tools ponownie');
-  }catch(e){toast('Błąd: '+e.message);b.disabled=false;b.textContent='⟳ Aktualizuj';}}
+    toast(L('reopen'));
+  }catch(e){toast(L('err')+e.message);b.disabled=false;b.textContent=L('upd');}}
 $('#upd').onclick=()=>updCheck(true); updCheck(false);
-try{ $('#autoclose').checked=localStorage.getItem('hub-autoclose')!=='0'; }catch{}
-$('#autoclose').onchange=()=>{ try{localStorage.setItem('hub-autoclose',$('#autoclose').checked?'1':'0');}catch{} };
-init().catch(e=>{$('#pill').className='pill bad';$('#pt').textContent='brak połączenia'});
+$('#gear').onclick=e=>{e.stopPropagation(); $('#setpop').hidden=!$('#setpop').hidden;};
+document.addEventListener('click',e=>{ if(!e.target.closest('#setpop')) $('#setpop').hidden=true; });
+document.querySelectorAll('#seg-theme button').forEach(b=>b.onclick=()=>{SET.theme=b.dataset.v;saveSet();applySet();});
+document.querySelectorAll('#seg-lang button').forEach(b=>b.onclick=()=>{SET.lang=b.dataset.v;saveSet();applySet();});
+$('#autoclose').onchange=()=>{SET.close=$('#autoclose').checked;saveSet();};
+applySet();
+init().catch(e=>{$('#pill').className='pill bad';$('#pt').textContent=L('nocon')});
 // sygnał „okno żyje” z workera (nie jest dławiony w tle)
 const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),5000)'],{type:'text/javascript'})));
-w.onmessage=()=>api('/api/tools').catch(()=>{$('#pill').className='pill bad';$('#pt').textContent='brak połączenia'});
+w.onmessage=()=>api('/api/tools').catch(()=>{$('#pill').className='pill bad';$('#pt').textContent=L('nocon')});
 </script></body></html>

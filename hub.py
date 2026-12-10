@@ -15,15 +15,15 @@ LAST_PING = [time.time()]
 PY = sys.executable
 
 TOOLS = [
-    {"id": "dali", "name": "DALI Tool", "desc": "Monitor magistrali DALI i sterowanie, w tym oprawy awaryjne (Lunatone DALI USB).",
+    {"id": "dali", "name_en": 'DALI Tool', "desc_en": 'DALI bus monitor and control, including emergency luminaires (Lunatone DALI USB).', "name": "DALI Tool", "desc": "Monitor magistrali DALI i sterowanie, w tym oprawy awaryjne (Lunatone DALI USB).",
      "cmd": [PY, os.path.join(HERE, "tools", "dali", "launch.py")], "icon": "dali", "os": "linux"},
-    {"id": "battery", "name": "Pomiar baterii", "desc": "Ładowanie i rozładowanie akumulatora: napięcie, prąd, pojemność, wykresy, eksport CSV.",
+    {"id": "battery", "name_en": 'Battery measurement', "desc_en": 'Battery charge and discharge: voltage, current, capacity, charts, CSV export.', "name": "Pomiar baterii", "desc": "Ładowanie i rozładowanie akumulatora: napięcie, prąd, pojemność, wykresy, eksport CSV.",
      "cmd": [PY, os.path.join(HERE, "tools", "battery", "launch.py")], "icon": "battery"},
-    {"id": "tablet", "name": "Sterowanie tabletem", "desc": "Podgląd ekranu i zdalna obsługa tabletu Glamox (zrzuty z API + ADB), z instrukcją przygotowania tabletu.",
+    {"id": "tablet", "name_en": 'Tablet control', "desc_en": 'Screen preview and remote control of a Glamox tablet (API screenshots + ADB), with tablet setup instructions.', "name": "Sterowanie tabletem", "desc": "Podgląd ekranu i zdalna obsługa tabletu Glamox (zrzuty z API + ADB), z instrukcją przygotowania tabletu.",
      "cmd": [PY, os.path.join(HERE, "tools", "tablet", "launch.py")], "icon": "tablet", "os": "linux"},
-    {"id": "flash", "name": "Flashowanie", "desc": "Zapis obrazu systemu na płytkę VX3 / VX4 (CM) przez USB. Obraz wskazuje użytkownik.",
+    {"id": "flash", "name_en": 'Flashing', "desc_en": 'Write the system image to a VX3 / VX4 (CM) board over USB. The user selects the image.', "name": "Flashowanie", "desc": "Zapis obrazu systemu na płytkę VX3 / VX4 (CM) przez USB. Obraz wskazuje użytkownik.",
      "cmd": [PY, os.path.join(HERE, "tools", "flash", "launch.py")], "icon": "flash", "os": "linux"},
-    {"id": "production", "name": "Procedura produkcyjna", "desc": "Uruchamianie procedury produkcyjnej VX3 / VX4 z pakietu wskazanego przez użytkownika.",
+    {"id": "production", "name_en": 'Production procedure', "desc_en": 'Run the VX3 / VX4 production procedure from a package selected by the user.', "name": "Procedura produkcyjna", "desc": "Uruchamianie procedury produkcyjnej VX3 / VX4 z pakietu wskazanego przez użytkownika.",
      "cmd": [PY, os.path.join(HERE, "tools", "production", "launch.py")], "icon": "prod", "os": "linux"},
 ]
 BY_ID = {t["id"]: t for t in TOOLS}
