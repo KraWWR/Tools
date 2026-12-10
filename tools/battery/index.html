@@ -71,7 +71,7 @@ select,input[type=number]{background:var(--panel2);border:1px solid var(--line2)
 .chips{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:5px}
 .chips button{text-align:center;padding:5px 0;font-size:12px;min-width:0;white-space:nowrap}
 .chips button{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
-.chips button:hover{border-color:var(--orange)} .chips button.on{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}
+.chips button:hover{border-color:var(--orange)} .chips button.on,.chips button[aria-pressed=true]{background:rgba(250,149,73,.16);border:2px solid var(--orange);color:var(--orange);font-weight:600;padding:3px 0}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--muted);font-size:13px;cursor:pointer}
 .chk input{accent-color:var(--orange)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -520,7 +520,7 @@ function xWindow(){
   return [a,b,i0,n-1];
 }
 function drawChart(canvas, series){
-  const LT=document.documentElement.dataset.theme==='light', GRID=LT?'#e1e4ec':GRID, TXT=LT?'#5d6377':'#8c92a6', FRM=LT?'#c3c8d6':FRM, ZERO=LT?'#aab0c0':ZERO;
+  const LT=document.documentElement.dataset.theme==='light', GRID=LT?'#e1e4ec':'#262a38', TXT=LT?'#5d6377':'#8c92a6', FRM=LT?'#c3c8d6':'#303546', ZERO=LT?'#aab0c0':'#3a4054';
   for(const s of series) s._d=(s.scale&&s.scale!==1)?S[s.key].map(x=>x*s.scale):S[s.key];
   const {c,W,H}=setup(canvas); const [xa,xb,i0,i1]=xWindow();
   const rAx=[...new Set(series.map(s=>s.axis).filter(a=>a!=='L'))], P={l:58,r:rAx.length?58*rAx.length:14,t:10,b:26};
@@ -683,13 +683,13 @@ if(location.hash==='#demo-full'){ startDemo(); demo.mode='charge'; demo.soc=.05;
 // listy rozwijane zastapione przyciskami (wszystkie opcje widoczne naraz); <select> zostaje ukryty jako zrodlo wartosci
 for(const id of ['interval','baud']){ const sel=document.getElementById(id); if(!sel) continue;
   const box=document.createElement('div'); box.className='chips'; box.style.setProperty('--n',sel.options.length); sel.after(box); sel.hidden=true; sel.style.display='none';
-  const sync=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===sel.value));
+  const sync=()=>box.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===sel.value; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);});
   [...sel.options].forEach(o=>{const b=document.createElement('button'); b.type='button'; b.textContent=o.textContent; b.dataset.v=o.value||o.textContent;
     b.onclick=()=>{sel.value=b.dataset.v; sel.dispatchEvent(new Event('change',{bubbles:true})); sync();}; box.appendChild(b);});
   sel.addEventListener('change',sync); sync(); }
 
 for(const [id,key] of [['#unV','v'],['#unI','i']]){ const box=$(id);
-  const sync=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===UN[key]));
+  const sync=()=>box.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===UN[key]; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);});
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{UN[key]=b.dataset.v; try{localStorage.setItem('battery-units',JSON.stringify(UN));}catch{} sync(); update();});
   sync(); }
 

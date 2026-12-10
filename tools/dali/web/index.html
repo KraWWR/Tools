@@ -18,6 +18,7 @@
   <div class="pill" id="conn" title="Stan połączenia z interfejsem"><i></i><span>łączenie…</span></div>
 </header>
 
+<div class="banner err" id="nodev" hidden><b>Brak podłączonego interfejsu Lunatone DALI USB.</b> Podłącz go i uruchom narzędzie ponownie. Do tego czasu możesz wczytać zapisany log przyciskiem „Otwórz log…” (albo przeciągnąć plik na okno).</div>
 <main>
   <!-- LEWA: magistrala i cel -->
   <aside class="col">
@@ -91,6 +92,7 @@
         <button class="btn sm" id="pause">Pauza</button>
         <button class="btn sm" id="clear">Wyczyść</button>
         <button class="btn sm" id="export">Eksport</button>
+        <button class="btn sm" id="import">Otwórz log…</button><input type="file" id="impfile" accept=".txt,.tsv,.log" hidden>
       </div>
       <div class="log" id="log"></div>
     </section>

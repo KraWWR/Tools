@@ -178,3 +178,8 @@ input:focus{border-color:var(--orange)}
 
 @media (max-width:1180px){ main{grid-template-columns:260px 1fr 1fr} .hexbig{font-size:32px} }
 @media (max-width:900px){ body{overflow:auto} main{grid-template-columns:1fr} }
+
+.banner{flex:none;margin:10px 20px 0;padding:10px 14px;border-radius:12px;font-size:13px;background:#2a2414;border:1px solid #6b5a2a;color:var(--yellow)}
+.banner.err{background:#2d1a1a;border-color:#a33;color:#ffb4b4}
+:root[data-theme=light] .banner.err{background:#fde8e8;color:#8a1f1f}
+.banner[hidden]{display:none}

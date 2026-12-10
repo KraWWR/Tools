@@ -303,18 +303,32 @@ function appendRows(evs) {
   while (log.children.length > 900) log.removeChild(log.firstChild);
   if (S.stick) log.scrollTop = log.scrollHeight;
 }
-function exportLog() {
+async function exportLog() {
   const lines = S.rows.filter(passes).map(e => [timeStr(e.t), e.kind, e.hex, e.bin, e.text].join('\t'));
-  const blob = new Blob([lines.join('\n') + '\n'], {type: 'text/plain'});
-  const a = document.createElement('a');
   const d = new Date();
-  a.href = URL.createObjectURL(blob);
-  a.download = `dali-log-${d.toISOString().slice(0, 19).replace(/[:T]/g, '-')}.txt`;
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const name = `dali-log-${d.toISOString().slice(0, 19).replace(/[:T]/g, '-')}.txt`;
+  const r = await api('/api/save', {name, text: lines.join('\n') + '\n'});   // zapis po stronie serwera (okno aplikacji nie pokazuje pobierania)
+  if (r.path) toast('Zapisano: ' + r.path); else toast(r.error || 'Nie udało się zapisać', true);
 }
+function importLog(txt, name) {
+  const base = new Date(); base.setHours(0, 0, 0, 0);
+  const evs = []; let id = 1e9;
+  for (const line of txt.split(/\r?\n/)) {
+    const p = line.split('\t'); if (p.length < 5) continue;
+    const m = /^(\d+):(\d+):(\d+)(?:\.(\d+))?$/.exec(p[0].trim()); if (!m) continue;
+    const t = base.getTime() + ((+m[1] * 60 + +m[2]) * 60 + +m[3]) * 1000 + (m[4] ? +m[4].padEnd(3, '0').slice(0, 3) : 0);
+    evs.push({id: id++, t, kind: p[1], hex: p[2], bin: p[3], text: p.slice(4).join('\t')});
+  }
+  if (!evs.length) { toast('Nie rozpoznano danych w pliku.', true); return; }
+  S.rows = evs; S.last = S.last || 0; rerenderLog();
+  toast(`Wczytano ${evs.length} zdarzeń z pliku „${name}”.`);
+}
+function pickLog(f) { if (!f) return; const r = new FileReader(); r.onload = () => importLog(String(r.result), f.name); r.readAsText(f); }
 
 function setConn(device, err, offline) {
   const p = $('#conn');
+  $('#nodev').hidden = device !== 'brak interfejsu';
+  if (device === 'brak interfejsu') { p.className = 'pill bad'; p.lastElementChild.textContent = 'Brak interfejsu Lunatone DALI USB'; return; }
   if (offline) { p.className = 'pill bad'; p.lastElementChild.textContent = offline; return; }
   if (err) { p.className = 'pill bad'; p.lastElementChild.textContent = 'Błąd interfejsu: ' + err; return; }
   p.className = 'pill ok';
@@ -405,6 +419,10 @@ function bind() {
   });
   $('#clear').addEventListener('click', () => { S.clearedBefore = S.last; rerenderLog(); });
   $('#export').addEventListener('click', exportLog);
+  $('#import').addEventListener('click', () => $('#impfile').click());
+  $('#impfile').addEventListener('change', e => { pickLog(e.target.files[0]); e.target.value = ''; });
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', e => { e.preventDefault(); pickLog(e.dataTransfer.files[0]); });
   const log = $('#log');
   log.addEventListener('scroll', () => { S.stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40; });
   new ResizeObserver(() => { if (S.stick) log.scrollTop = log.scrollHeight; }).observe(log);

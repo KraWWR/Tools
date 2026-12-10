@@ -574,6 +574,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return 409, {"needs_confirm": True, "level": level, "message": message, "frames": [hexs([f["ad"], f["cm"]]) for f in frames]}
 
     def route(self, path, body):
+        if path == "/api/save":
+            import re as _re
+            name = _re.sub(r"[^A-Za-z0-9._ -]", "_", os.path.basename(str(body.get("name", ""))))
+            if os.path.splitext(name)[1].lower() not in (".txt", ".csv") or not name: return 400, {"error": "niedozwolona nazwa"}
+            data = str(body.get("text", "")).encode("utf-8")
+            if len(data) > 20 * 1024 * 1024: return 400, {"error": "plik za duzy"}
+            folder = os.path.join(os.path.expanduser("~"), "Downloads"); os.makedirs(folder, exist_ok=True)
+            base, ext = os.path.splitext(name); k, path_ = 1, os.path.join(folder, name)
+            while os.path.exists(path_): k += 1; path_ = os.path.join(folder, f"{base}_{k}{ext}")
+            with open(path_, "wb") as f: f.write(data)
+            return 200, {"path": path_}
         if path == "/api/ui":
             try:
                 import srvbase
