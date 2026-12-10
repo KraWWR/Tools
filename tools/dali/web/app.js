@@ -426,3 +426,25 @@ async function init() {
   poll();
 }
 init();
+/* przycisk aktualizacji w naglowku narzedzia (widoczny tylko w pelnej paczce z hubem) */
+(function(){
+  const top=document.querySelector('header.top'); const TKN=(typeof TK!=='undefined')?TK:(typeof TOKEN!=='undefined'?TOKEN:null); if(!top||!TKN) return;
+  const call=async p=>{const r=await fetch(p,{method:'POST',headers:{'X-Token':TKN,'Content-Type':'application/json'},body:'{}'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j;};
+  const b=document.createElement('button'); b.className='btn'; b.textContent='⟳ Aktualizuj'; b.hidden=true; b.style.cssText='font-size:12px;padding:5px 12px';
+  const v=document.createElement('span'); v.style.cssText='font:11px monospace;color:var(--muted)';
+  const pill=top.querySelector('.pill'); const wrap=document.createElement('div'); wrap.style.cssText='display:flex;gap:10px;align-items:center';
+  if(pill){ pill.replaceWith(wrap); wrap.append(b,v,pill); } else { top.append(wrap); wrap.append(b,v); }
+  let has=false;
+  async function check(manual){
+    try{ const c=await call('/api/update/check'); if(c.unsupported||c.error&&!manual) return; b.hidden=false;
+      if(c.error){ v.textContent=c.error; return; }
+      v.textContent='wersja '+c.current; has=c.available;
+      b.style.borderColor=has?'var(--orange)':''; b.style.color=has?'var(--orange)':''; b.textContent=has?'⟳ Nowa wersja – aktualizuj':'⟳ Aktualizuj';
+      if(manual&&!has) v.textContent='wersja '+c.current+' – najnowsza';
+    }catch(e){ if(manual) v.textContent=e.message; } }
+  b.onclick=async()=>{ if(!has){ await check(true); if(!has) return; }
+    b.disabled=true; b.textContent='Pobieram…';
+    try{ const r=await call('/api/update/apply'); b.textContent='Zaktualizowano – zamknij i otwórz to narzędzie ponownie'; v.textContent='wersja '+(r.version||''); }
+    catch(e){ b.disabled=false; b.textContent='⟳ Aktualizuj'; v.textContent='Błąd: '+e.message; } };
+  check(false);
+})();

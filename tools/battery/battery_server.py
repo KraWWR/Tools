@@ -95,7 +95,7 @@ def api_save(d):
 sys.path.insert(0, os.path.dirname(HERE))
 try:
     import updater
-    _uc, _ua = updater.api_check, updater.api_apply
+    _uc, _ua = (lambda: updater.api_check("battery")), (lambda: updater.api_apply("battery"))
 except ImportError:
     _uc, _ua = (lambda: {"unsupported": True}), None
 
@@ -105,7 +105,13 @@ def api_update_apply(d):
     return _ua()
 
 
-ROUTES = {"/api/update/check": lambda d: _uc(), "/api/update/apply": api_update_apply, "/api/save": api_save, "/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close}
+try:
+    sys.path.insert(0, os.path.dirname(HERE)); import srvbase as _sb
+    _load_ui = _sb.load_ui
+except Exception:
+    _load_ui = lambda: {"lang": "pl", "theme": "dark"}
+
+ROUTES = {"/api/ui": lambda d: _load_ui(), "/api/update/check": lambda d: _uc(), "/api/update/apply": api_update_apply, "/api/save": api_save, "/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close}
 
 
 class H(BaseHTTPRequestHandler):
@@ -130,6 +136,10 @@ class H(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(html))); self.send_header("Cache-Control", "no-store")
             self.end_headers(); self.wfile.write(html)
+        elif path == "/i18n.js":
+            b = open(os.path.join(os.path.dirname(HERE), "i18n.js"), "rb").read()
+            self.send_response(200); self.send_header("Content-Type", "application/javascript")
+            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
         elif path == "/api/ping":
             if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
             LAST_PING[0] = time.time(); self._json(200, {})

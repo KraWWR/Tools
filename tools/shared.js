@@ -32,8 +32,8 @@ function pick(opts){
 
 /* przycisk aktualizacji w naglowku narzedzia (widoczny tylko w pelnej paczce z hubem) */
 (function(){
-  const top=document.querySelector('header.top'); if(!top||typeof TK==='undefined') return;
-  const call=async p=>{const r=await fetch(p,{method:'POST',headers:{'X-Token':TK,'Content-Type':'application/json'},body:'{}'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j;};
+  const top=document.querySelector('header.top'); const TKN=(typeof TK!=='undefined')?TK:(typeof TOKEN!=='undefined'?TOKEN:null); if(!top||!TKN) return;
+  const call=async p=>{const r=await fetch(p,{method:'POST',headers:{'X-Token':TKN,'Content-Type':'application/json'},body:'{}'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j;};
   const b=document.createElement('button'); b.className='btn'; b.textContent='⟳ Aktualizuj'; b.hidden=true; b.style.cssText='font-size:12px;padding:5px 12px';
   const v=document.createElement('span'); v.style.cssText='font:11px monospace;color:var(--muted)';
   const pill=top.querySelector('.pill'); const wrap=document.createElement('div'); wrap.style.cssText='display:flex;gap:10px;align-items:center';

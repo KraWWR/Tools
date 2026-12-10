@@ -148,7 +148,9 @@ _z = os.path.join(OUT, "krawwr-tools-linux.zip")
 _old = {}
 try: _old = json.load(open(os.path.join(OUT, "version.json")))
 except Exception: pass
-json.dump({"version": VERSION, "file": "krawwr-tools-linux.zip", "sha256": hashlib.sha256(open(_z, "rb").read()).hexdigest(),
+import sys as _sys; _sys.path.insert(0, os.path.join(ROOT, "tools")); import updater as _u
+_comps = {c: _u.comp_hash(ROOT, c) for c in ("hub",) + _u.TOOL_IDS}
+json.dump({"version": VERSION, "components": _comps, "file": "krawwr-tools-linux.zip", "sha256": hashlib.sha256(open(_z, "rb").read()).hexdigest(),
            "size": os.path.getsize(_z), "built": _old.get("built") if _old.get("version") == VERSION else time.strftime("%Y-%m-%d")},
           open(os.path.join(OUT, "version.json"), "w"), indent=1)
 print("wersja", VERSION)

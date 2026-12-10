@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import appwin  # noqa: E402
+import srvbase  # noqa: E402
 from updater import update_check, update_apply, local_version, UPD  # noqa: E402,F401
 
 TOKEN = secrets.token_urlsafe(24)
@@ -76,10 +77,13 @@ class H(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(html))); self.send_header("Cache-Control", "no-store")
             self.end_headers(); self.wfile.write(html)
+        elif path == "/api/ui":
+            if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
+            self._json(200, srvbase.load_ui())
         elif path == "/api/update/check":
             if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
             try:
-                c = update_check(); c.pop("info"); self._json(200, c)
+                c = update_check("hub"); c.pop("info"); self._json(200, c)
             except Exception as ex: self._json(200, {"error": f"Nie mozna sprawdzic: {ex}", "current": local_version()})
         elif path == "/api/tools":
             if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
@@ -89,13 +93,17 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self._ok_req() or self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
+        if self.path == "/api/ui":
+            try: srvbase.save_ui(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}"))
+            except Exception as ex: return self._json(400, {"error": str(ex)})
+            return self._json(200, srvbase.load_ui())
         if self.path == "/api/close":
             close_window(); return self._json(200, {"ok": True})
         if self.path == "/api/update/apply":
             if UPD["busy"]: return self._json(409, {"error": "aktualizacja juz trwa"})
             UPD["busy"] = True
             try:
-                r = update_apply()
+                r = update_apply("hub")
                 if r.get("updated"): restart_later(self.server)
                 UPD["busy"] = False; return self._json(200, r)
             except Exception as ex:

@@ -520,6 +520,7 @@ function xWindow(){
   return [a,b,i0,n-1];
 }
 function drawChart(canvas, series){
+  const LT=document.documentElement.dataset.theme==='light', GRID=LT?'#e1e4ec':GRID, TXT=LT?'#5d6377':'#8c92a6', FRM=LT?'#c3c8d6':FRM, ZERO=LT?'#aab0c0':ZERO;
   for(const s of series) s._d=(s.scale&&s.scale!==1)?S[s.key].map(x=>x*s.scale):S[s.key];
   const {c,W,H}=setup(canvas); const [xa,xb,i0,i1]=xWindow();
   const rAx=[...new Set(series.map(s=>s.axis).filter(a=>a!=='L'))], P={l:58,r:rAx.length?58*rAx.length:14,t:10,b:26};
@@ -527,7 +528,7 @@ function drawChart(canvas, series){
   const X=t=>P.l+(t-xa)/(xb-xa)*pw;
   c.font='11px '+getComputedStyle(document.body).getPropertyValue('--mono'); c.textBaseline='middle';
   // siatka czasu
-  c.strokeStyle='#262a38'; c.lineWidth=1; c.fillStyle='#8c92a6'; c.textAlign='center';
+  c.strokeStyle=GRID; c.lineWidth=1; c.fillStyle=TXT; c.textAlign='center';
   for(const t of timeTicks(xa,xb)){ const x=Math.round(X(t))+.5; c.beginPath();c.moveTo(x,P.t);c.lineTo(x,P.t+ph);c.stroke(); c.fillText(fmtAx(t),x,H-P.b+14); }
   // osie Y
   const axes={};
@@ -537,13 +538,13 @@ function drawChart(canvas, series){
     const tk=niceTicks(A.lo,A.hi,5);
     const rx=ax==='L'?0:P.l+pw+rAx.indexOf(ax)*58; c.fillStyle=A.s.color; c.textAlign=ax==='L'?'right':'left';
     for(const y of tk.ticks){ const yy=Math.round(Y(y))+.5; if(yy<P.t-1||yy>P.t+ph+1) continue;
-      if(ax==='L'){ c.strokeStyle='#262a38'; c.beginPath();c.moveTo(P.l,yy);c.lineTo(P.l+pw,yy);c.stroke(); }
+      if(ax==='L'){ c.strokeStyle=GRID; c.beginPath();c.moveTo(P.l,yy);c.lineTo(P.l+pw,yy);c.stroke(); }
       const dec=Math.max(0,-Math.floor(Math.log10(tk.step))+(tk.step<1?0:0));
       c.fillText(y.toFixed(Math.min(4,dec)), ax==='L'?P.l-6:rx+6, yy); }
     c.save(); c.translate(ax==='L'?10:rx+50,P.t+ph/2); c.rotate(-Math.PI/2); c.textAlign='center'; c.fillText(A.s.unit,0,0); c.restore();
   }
   // linie zerowe prądu
-  for(const s of series){ if(s.zero){ const A=axes[s.axis]; if(A.lo<0&&A.hi>0){ const y=Math.round(A.Y(0))+.5; c.strokeStyle='#3a4054'; c.setLineDash([4,4]); c.beginPath();c.moveTo(P.l,y);c.lineTo(P.l+pw,y);c.stroke(); c.setLineDash([]); } } }
+  for(const s of series){ if(s.zero){ const A=axes[s.axis]; if(A.lo<0&&A.hi>0){ const y=Math.round(A.Y(0))+.5; c.strokeStyle=ZERO; c.setLineDash([4,4]); c.beginPath();c.moveTo(P.l,y);c.lineTo(P.l+pw,y);c.stroke(); c.setLineDash([]); } } }
   // dane
   c.save(); c.beginPath(); c.rect(P.l,P.t,pw,ph); c.clip();
   for(const s of series){
@@ -555,7 +556,7 @@ function drawChart(canvas, series){
   }
   c.restore();
   // ramka + kursor
-  c.strokeStyle='#303546'; c.strokeRect(P.l+.5,P.t+.5,pw,ph);
+  c.strokeStyle=FRM; c.strokeRect(P.l+.5,P.t+.5,pw,ph);
   if(hoverIdx>=0&&hoverIdx<S.t.length&&S.t[hoverIdx]>=xa){
     const x=Math.round(X(S.t[hoverIdx]))+.5; c.strokeStyle='#8c92a688'; c.beginPath();c.moveTo(x,P.t);c.lineTo(x,P.t+ph);c.stroke();
     for(const s of series){ const y=s._d[hoverIdx]; if(!isFinite(y)) continue; c.fillStyle=s.color; c.beginPath(); c.arc(x,axes[s.axis].Y(y),3.5,0,7); c.fill(); }
@@ -616,8 +617,8 @@ function exportPNG(){
   const cs=[...document.querySelectorAll('.chart')].filter(e=>!e.hidden).map(e=>e.querySelector('canvas')), pad_=70;
   const W=Math.max(...cs.map(c=>c.width)), H=cs.reduce((a,c)=>a+c.height,0)+pad_;
   const o=document.createElement('canvas'); o.width=W; o.height=H; const c=o.getContext('2d');
-  c.fillStyle='#1b1e28'; c.fillRect(0,0,W,H);
-  c.fillStyle='#f3f4f8'; c.font='600 22px Inter,Segoe UI,sans-serif'; c.fillText(`${sessionMode()==='charge'?'Ładowanie':'Rozładowanie'} akumulatora – ${fmtHMS(S.t[S.t.length-1])}, ${S.cap[S.cap.length-1].toFixed(0)} mAh, ${S.wh[S.wh.length-1].toFixed(2)} Wh`,20,38);
+  const LT=document.documentElement.dataset.theme==='light'; c.fillStyle=LT?'#ffffff':'#1b1e28'; c.fillRect(0,0,W,H);
+  c.fillStyle=LT?'#1b1e28':'#f3f4f8'; c.font='600 22px Inter,Segoe UI,sans-serif'; c.fillText(`${sessionMode()==='charge'?'Ładowanie':'Rozładowanie'} akumulatora – ${fmtHMS(S.t[S.t.length-1])}, ${S.cap[S.cap.length-1].toFixed(0)} mAh, ${S.wh[S.wh.length-1].toFixed(2)} Wh`,20,38);
   let y=pad_; for(const cv of cs){ c.drawImage(cv,0,y); y+=cv.height; }
   o.toBlob(b=>download(baseName()+'.png',b));
 }
@@ -694,8 +695,8 @@ for(const [id,key] of [['#unV','v'],['#unI','i']]){ const box=$(id);
 
 /* przycisk aktualizacji w naglowku narzedzia (widoczny tylko w pelnej paczce z hubem) */
 (function(){
-  const top=document.querySelector('header.top'); if(!top||typeof TK==='undefined') return;
-  const call=async p=>{const r=await fetch(p,{method:'POST',headers:{'X-Token':TK,'Content-Type':'application/json'},body:'{}'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j;};
+  const top=document.querySelector('header.top'); const TKN=(typeof TK!=='undefined')?TK:(typeof TOKEN!=='undefined'?TOKEN:null); if(!top||!TKN) return;
+  const call=async p=>{const r=await fetch(p,{method:'POST',headers:{'X-Token':TKN,'Content-Type':'application/json'},body:'{}'});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j;};
   const b=document.createElement('button'); b.className='btn'; b.textContent='⟳ Aktualizuj'; b.hidden=true; b.style.cssText='font-size:12px;padding:5px 12px';
   const v=document.createElement('span'); v.style.cssText='font:11px monospace;color:var(--muted)';
   const pill=top.querySelector('.pill'); const wrap=document.createElement('div'); wrap.style.cssText='display:flex;gap:10px;align-items:center';
@@ -715,5 +716,7 @@ for(const [id,key] of [['#unV','v'],['#unI','i']]){ const box=$(id);
   check(false);
 })();
 </script>
+<script src="/i18n.js"></script>
+<script>addEventListener("uitheme",()=>{try{draw();}catch(e){}});</script>
 </body>
 </html>

@@ -1,0 +1,135 @@
+/* Wspolne ustawienia wygladu narzedzi: motyw (ciemny/jasny) i jezyk (PL/EN) ustawiane w hubie (kolo zebate).
+   Odczyt: POST /api/ui -> {lang, theme}. Jezyk EN tlumaczy tekst interfejsu slownikiem (dokladne dopasowanie
+   napisu); komunikaty zlozone z wartosci i bledy z serwera zostaja po polsku. */
+(function(){
+const TKN=(typeof TK!=='undefined')?TK:(typeof TOKEN!=='undefined'?TOKEN:((document.querySelector('meta[name=token]')||{}).content||null));
+if(!TKN) return;
+const EN={
+/* --- wspolne --- */
+'Napięcie':'Voltage','Prąd':'Current','Moc':'Power','Tryb':'Mode','Pojemność':'Capacity','Energia':'Energy','Czas':'Time','Próbki':'Samples',
+'Odśwież':'Refresh','Anuluj':'Cancel','Wyślij':'Send','Wyczyść':'Clear','Stop':'Stop','Start':'Start','Błąd:':'Error:','Rozłącz':'Disconnect','Podłącz':'Connect',
+'Dziennik':'Log','Dane':'Data','Pomiar':'Measurement','Postęp':'Progress','Przebieg':'Run','Odpowiedzi':'Answers','Potwierdź':'Confirm',
+'nie wybrano':'not selected','gotowy':'ready','gotowa':'ready','rozłączony':'disconnected','łączenie…':'connecting…',
+/* --- Battery --- */
+'Battery Tool – pomiar ładowania i rozładowania':'Battery Tool – charge and discharge measurement',
+'Pomiar ładowania i rozładowania akumulatora':'Battery charge and discharge measurement',
+'⭳ Pobierz aplikację':'⭳ Download the app','Mierniki':'Meters','SCPI · port szeregowy':'SCPI · serial port',
+'— brak miernika —':'— no meter —','⇄ Zamień role':'⇄ Swap roles','Tryb demo':'Demo mode','Wyłącz demo':'Turn demo off',
+'Co ile próbkować':'Sampling interval','Prędkość portu':'Port speed','Jednostka napięcia':'Voltage unit','Jednostka prądu':'Current unit',
+'Odwróć znak napięcia (V)':'Invert voltage sign (V)','Odwróć znak prądu (A)':'Invert current sign (A)','▶ Start':'▶ Start','■ Stop':'■ Stop','▶ Wznów':'▶ Resume',
+'Zostaw tę kartę widoczną i nie usypiaj komputera na czas pomiaru. Dane zapisują się na bieżąco w przeglądarce.':'Keep this window visible and do not let the computer sleep during the measurement. Data is saved continuously in the browser.',
+'⭳ CSV':'⭳ CSV','⭳ Wykres PNG':'⭳ Chart PNG','Otwórz zapisany plik CSV…':'Open a saved CSV file…',
+'Format CSV jest taki sam jak w starym measure.py (średniki,':'The CSV format is the same as in the old measure.py (semicolons,',
+'). Można też przeciągnąć plik na okno.':'). You can also drag a file onto the window.',
+'brak danych':'no data','Przebiegi':'Charts','Rozdziel wykresy':'Split charts','cały pomiar':'whole measurement','ostatnie 10 min':'last 10 min','ostatnia 1 h':'last 1 h',
+'Najedź na wykres, żeby odczytać wartości.':'Hover over the chart to read values.',
+'Podłącz mierniki (albo uruchom tryb demo) i naciśnij Start.':'Connect the meters (or start demo mode) and press Start.',
+'Wybierz port miernika':'Select the meter port','Pokaż pojemność na osobnym wykresie':'Show capacity on a separate chart','Zakres osi czasu':'Time axis range',
+'oba mierniki połączone':'both meters connected','1 miernik połączony':'1 meter connected','brak mierników':'no meters',
+'Brak portów szeregowych – sprawdź kabel USB i naciśnij Odśwież.':'No serial ports – check the USB cable and press Refresh.',
+'Utracono połączenie z miernikiem.':'Connection to the meter was lost.','Podłącz przynajmniej jeden miernik albo włącz tryb demo.':'Connect at least one meter or turn on demo mode.',
+'Start pomiaru.':'Measurement started.','Stop pomiaru.':'Measurement stopped.','Błąd odczytu – pomijam próbkę.':'Read error – skipping the sample.',
+'⚡ ładowanie':'⚡ charging','▼ rozładowanie':'▼ discharging','brak prądu':'no current','Brak danych do zapisania.':'No data to save.',
+'Zatrzymaj pomiar przed zamianą.':'Stop the measurement before swapping.','Zamieniono role mierników.':'Meter roles swapped.',
+'Tryb z lokalnym serwerem – działa w każdej przeglądarce. Ustaw jeden miernik na V DC, drugi na A DC. Rolę wykrywam sam.':'Local server mode – works in any browser. Set one meter to V DC and the other to A DC. The role is detected automatically.',
+'Ustaw jeden miernik na V DC, drugi na A DC. Rolę wykrywam sam.':'Set one meter to V DC and the other to A DC. The role is detected automatically.',
+'szukam portów…':'looking for ports…','Pięć błędów odczytu z rzędu – sprawdź kable i mierniki.':'Five read errors in a row – check the cables and meters.',
+'Brak odpowiedzi na *IDN? – sprawdź prędkość portu i kabel.':'No response to *IDN? – check the port speed and cable.',
+/* --- Flash --- */
+'Flashowanie – VX3 / VX4':'Flashing – VX3 / VX4','Flashowanie':'Flashing','VX3 / VX4 – zapis obrazu na eMMC przez USB':'VX3 / VX4 – write an image to eMMC over USB',
+'sprawdzam USB…':'checking USB…','1. Płytka':'1. Board','2. Obraz systemu':'2. System image','Wybierz plik .img / .img.xz…':'Select an .img / .img.xz file…',
+'Obrazów nie dołączamy do narzędzia – wskaż plik, który ma trafić na płytkę.':'Images are not bundled with the tool – select the file to write to the board.',
+'3. Przygotuj CM':'3. Prepare the CM','Załóż jumper EMMC_DISABLE (BOOT).':'Fit the EMMC_DISABLE (BOOT) jumper.','Kabel USB do portu USB-OTG (nie Ethernet).':'USB cable to the USB-OTG port (not Ethernet).',
+'Podaj zasilanie na CM.':'Power up the CM.','⚡ Flashuj':'⚡ Flash','Gotowy. Wybierz płytkę i obraz.':'Ready. Select a board and an image.',
+'Zatrzymuję automontowanie':'Stopping automount','Czekam na urządzenie':'Waiting for the device','Wybierz obraz systemu':'Select the system image',
+'Wybierz płytkę.':'Select a board.','Wybierz obraz.':'Select an image.','Brak rpiboot.':'rpiboot not found.','Brakuje bibliotek systemowych.':'System libraries are missing.',
+'Brak pkexec/sudo.':'pkexec/sudo not found.','Brak CM na USB':'No CM on USB',
+/* --- Production --- */
+'Procedura produkcyjna – VX3 / VX4':'Production procedure – VX3 / VX4','Procedura produkcyjna':'Production procedure','VX3 / VX4 – testy i konfiguracja na linii':'VX3 / VX4 – tests and configuration on the line',
+'1. Pakiet produkcyjny':'1. Production package','Wskaż folder pakietu…':'Select the package folder…','Folder z':'Folder with',', plikiem':', the file','i środowiskiem':'and the environment',
+'(dla VX3 lub VX4). Pakietu nie dołączamy do narzędzia – wskazuje go użytkownik.':'(for VX3 or VX4). The package is not bundled with the tool – the user selects it.',
+'2. Uruchom':'2. Run','▶ Start procedury':'▶ Start procedure','■ Przerwij':'■ Abort','⏎ Enter':'⏎ Enter','1 – TAK':'1 – YES','0 – NIE':'0 – NO','Wyczyść widok':'Clear view',
+'Wskaż pakiet i uruchom procedurę.':'Select a package and run the procedure.','inna odpowiedź':'other answer','Wskaż folder pakietu produkcyjnego':'Select the production package folder',
+'Wskaż folder pakietu.':'Select the package folder.','Brak pliku aktualizacji.':'No update file.','przygotowanie środowiska…':'preparing the environment…','zakończona':'finished','błąd / przerwana':'error / aborted',
+'Przerwać procedurę?':'Abort the procedure?',
+/* --- Tablet --- */
+'Sterowanie tabletem':'Tablet control','Podgląd ekranu i zdalna obsługa tabletu Glamox':'Screen preview and remote control of a Glamox tablet','1. Połączenie':'1. Connection','Połącz':'Connect',
+'Hasło nie jest zapisywane (tylko w pamięci na czas pracy).':'The password is not stored (kept in memory only while running).','Co zrobić na tablecie':'What to do on the tablet',
+'Instrukcja przygotowania tabletu (jednorazowo)':'Tablet preparation instructions (one-time)','Sieć.':'Network.',
+'Tablet i ten komputer muszą być w tej samej sieci (np.':'The tablet and this computer must be on the same network (e.g.',
+'), bez izolacji klientów Wi-Fi. Adres IP tabletu: Ustawienia → Sieć, albo w panelu Glamox.':', without Wi-Fi client isolation). Tablet IP address: Settings → Network, or in the Glamox panel.',
+'Aplikacja Glamox.':'Glamox app.','Musi działać na tablecie (otwarta na ekranie) – to ona udostępnia podgląd ekranu na porcie':'It must be running on the tablet (open on screen) – it provides the screen preview on port',
+'. Potrzebne jest hasło administratora panelu tabletu.':'. The tablet panel administrator password is required.','Debugowanie ADB przez sieć.':'ADB debugging over the network.',
+'Ustawienia → Informacje o tablecie → dotknij 7 razy „Numer kompilacji” → wróć do Ustawień → Opcje programisty → włącz':'Settings → About tablet → tap “Build number” 7 times → back to Settings → Developer options → enable',
+'Debugowanie USB':'USB debugging','oraz':'and','Debugowanie ADB przez sieć':'ADB debugging over the network','(port':'(port',
+'). Jeśli takiej opcji nie ma, jednorazowo podłącz tablet kablem USB do komputera i wykonaj':'). If there is no such option, connect the tablet to the computer with a USB cable once and run',
+'Zgoda na komputerze.':'Computer authorization.','Przy pierwszym połączeniu na tablecie pojawi się okno „Zezwolić na debugowanie USB?” – zaznacz':'On first connection the tablet shows “Allow USB debugging?” – tick',
+'Zawsze zezwalaj z tego komputera':'Always allow from this computer','i dotknij':'and tap','Zezwalaj':'Allow','Komputer.':'Computer.','Wymagany program':'Required program',
+'. Podgląd ekranu działa bez niego, ale dotyk i klawisze – nie.':'. Screen preview works without it, but touch and keys do not.','Kliknij':'Click',
+'. Lista kontrolna powyżej pokaże, który krok jeszcze nie działa i co poprawić.':'. The checklist above shows which step is not working yet and what to fix.',
+'Nazwy pozycji w menu mogą się różnić w zależności od wersji Androida na tablecie.':'Menu item names may differ depending on the Android version on the tablet.',
+'Świeży tablet – kabel USB':'Fresh tablet – USB cable','Konfiguracja nowego tabletu przez kabel (instalacja aplikacji)':'Set up a new tablet over a cable (app installation)',
+'Na tablecie: Ustawienia → Informacje o tablecie → 7× „Numer kompilacji” → Opcje programisty → włącz':'On the tablet: Settings → About tablet → 7× “Build number” → Developer options → enable',
+'Podłącz tablet kablem USB do komputera i zaakceptuj na tablecie „Zezwolić na debugowanie USB?” (':'Connect the tablet to the computer with a USB cable and accept “Allow USB debugging?” on the tablet (',
+'Zawsze zezwalaj':'Always allow',', wybierz tablet, dodaj pliki APK (np.':', select the tablet, add APK files (e.g.',') w kolejności instalacji i kliknij':') in installation order and click',
+'Skonfiguruj tablet':'Set up the tablet','+ Dodaj APK…':'+ Add APK…','włącz ADB przez sieć (port 5555) i podaj adres IP':'enable ADB over the network (port 5555) and show the IP address',
+'ekran nie gaśnie na zasilaniu':'keep the screen on while powered','uruchom aplikację Glamox po instalacji':'launch the Glamox app after installation',
+'Tylko włącz ADB przez sieć':'Only enable ADB over the network','Zainstaluj APK i skonfiguruj':'Install APKs and configure',
+'Pliki APK nie są dołączone do narzędzia – wskaż własne. Instalacja z uprawnieniami (-g), z nadpisaniem istniejącej wersji.':'APK files are not bundled with the tool – select your own. Installed with permissions (-g), overwriting any existing version.',
+'2. Sterowanie':'2. Control','◀ Wstecz':'◀ Back','⌂ Home':'⌂ Home','▭ Ostatnie':'▭ Recent','☀ Obudź':'☀ Wake','Głośniej':'Volume up','Ciszej':'Volume down',
+'Kliknięcie w ekran = dotyk, przeciągnięcie = swipe, kółko myszy = przewijanie. Po kliknięciu w ekran klawiatura komputera wpisuje na tablecie (Enter, Backspace, strzałki, Tab).':'Click on the screen = tap, drag = swipe, mouse wheel = scroll. After clicking the screen, the computer keyboard types on the tablet (Enter, Backspace, arrows, Tab).',
+'Ekran tabletu':'Tablet screen','Wpisz adres IP i kliknij Połącz.':'Enter the IP address and click Connect.','adres IP tabletu, np. 10.21.220.130':'tablet IP address, e.g. 10.21.220.130',
+'hasło panelu Glamox':'Glamox panel password','wpisz tekst do pola na tablecie':'type text for the tablet input field','Sprawdzam połączenie…':'Checking the connection…',
+'połączony:':'connected:','· brak adb – tylko podgląd':'· no adb – preview only','usuń':'remove','Wybierz plik APK':'Select an APK file',
+'brak wybranych APK':'no APKs selected','czeka na zgodę na tablecie':'waiting for approval on the tablet','Panel Glamox na tablecie (port 8080)':'Glamox panel on the tablet (port 8080)',
+'Logowanie do panelu Glamox':'Logging in to the Glamox panel','Sterowanie przez ADB (dotyk, klawisze)':'Control over ADB (touch, keys)',
+/* --- DALI --- */
+'Monitor i sterowanie magistralą DALI':'DALI bus monitor and control','Magistrala':'Bus','Skanuj':'Scan',
+'„Skanuj” odpytuje adresy 0–63 poleceniem QUERY STATUS (tylko odczyt, tak jak robi to Vertex) i pokazuje znalezione urządzenia.':'“Scan” queries addresses 0–63 with QUERY STATUS (read-only, as Vertex does) and shows the devices found.',
+'Cel polecenia':'Command target','Adres':'Address','Grupa':'Group','Numer':'Number','Oprawa awaryjna':'Emergency luminaire','Odczytaj stan':'Read state','Identyfikuj':'Identify',
+'Polecenie':'Command','Własna ramka (HEX)':'Custom frame (HEX)','Ostatnia odpowiedź':'Last response','Wyślij zapytanie — tutaj pojawi się odpowiedź w HEX, binarnie i opisana słowami.':'Send a query — the response will appear here in HEX, binary and in words.',
+'Stan oprawy awaryjnej':'Emergency luminaire state','Moje':'Mine','Pauza':'Pause','Eksport':'Export','Aby kontynuować wpisz':'To continue type','Stan połączenia z interfejsem':'Interface connection status',
+'Czego szukasz?  np. function test, battery, FD, dapc…   ( / )':'What are you looking for?  e.g. function test, battery, FD, dapc…   ( / )','np. FF 90   (x2 = wyślij dwa razy)':'e.g. FF 90   (x2 = send twice)',
+'Zwiń':'Collapse','Moje ramki i odpowiedzi':'My frames and responses','Ruch innych masterów (np. Vertex), 16-bit':'Traffic from other masters (e.g. Vertex), 16-bit','Ramki 24-bit DALI-2':'24-bit DALI-2 frames',
+'filtruj dziennik…':'filter the log…','Nie znaleziono urządzeń na adresach 0–63.':'No devices found at addresses 0–63.','Skanuję…':'Scanning…','Odpytuję adresy 0–63…':'Querying addresses 0–63…',
+'Brak usterek':'No faults','⚠ Brak odpowiedzi':'⚠ No response','(urządzenie nie odpowiedziało w oknie 22 ms)':'(the device did not respond within the 22 ms window)',
+'Brak zdarzeń dla wybranych filtrów.':'No events for the selected filters.','Stan':'State','Tryb pracy':'Operating mode','Usterki':'Faults','Cechy':'Features','Status oprawy':'Luminaire status',
+'brak odpowiedzi na odczyt stanu':'no response to the state query','✔ Inhibit aktywny (15 min) — komenda zadziałała':'✔ Inhibit active (15 min) — the command worked','✖ Bit Inhibit nie jest ustawiony':'✖ The Inhibit bit is not set',
+'✔ Inhibit wyłączony':'✔ Inhibit cleared','✖ Inhibit nadal aktywny':'✖ Inhibit is still active','Naładowanie akumulatora':'Battery charge level',
+'⚠ Brak odpowiedzi na zapytania DT1 — to urządzenie może nie być oprawą awaryjną.':'⚠ No response to DT1 queries — this device may not be an emergency luminaire.',
+/* --- przycisk aktualizacji --- */
+'⟳ Aktualizuj':'⟳ Update','⟳ Nowa wersja – aktualizuj':'⟳ New version – update','Pobieram…':'Downloading…','Zaktualizowano – zamknij i otwórz to narzędzie ponownie':'Updated – close and reopen this tool'
+};
+const PH=[[/^(\d+) poleceń$/,'$1 commands'],[/Awaryjne/g,'Emergency'],[/Żarówki/g,'Lamps'],[/Konwertery DC/g,'DC converters'],[/Kolor \/ CCT/g,'Colour / CCT'],
+ [/Adresowanie i specjalne/g,'Addressing and special'],[/Konfiguracja/g,'Configuration'],[/Sterowanie/g,'Control'],[/Testy i tryby/g,'Tests and modes'],[/Zapytania/g,'Queries'],
+ [/^Adres (\d+)$/,'Address $1'],[/^Pojedyncze urządzenie \(short address 0–63\)\.$/,'Single device (short address 0–63).'],[/^bajt adresu /,'address byte '],
+ [/^Brak poleceń pasujących do „(.*)”\.$/,'No commands matching “$1”.'],[/^Short (\d+) · typ nieznany$/,'Short $1 · unknown type']];
+let lang='pl';
+function tr(s){ const t=s.trim(); if(!t) return s; const e=EN[t]; if(e!==undefined) return s.replace(t,e); let o=t; for(const [re,r] of PH) o=o.replace(re,r); return o===t?s:s.replace(t,o); }
+function trNode(n){
+  if(n.nodeType===3){ const p=n.parentNode&&n.parentNode.nodeName; if(p==='SCRIPT'||p==='STYLE') return; const v=tr(n.nodeValue); if(v!==n.nodeValue) n.nodeValue=v; }
+  else if(n.nodeType===1){ for(const a of ['placeholder','title','aria-label']){ const v=n.getAttribute&&n.getAttribute(a); if(v){ const t=tr(v); if(t!==v) n.setAttribute(a,t); } } }
+}
+function trTree(root){
+  trNode(root); if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())) trNode(n);
+}
+function startEN(){
+  document.documentElement.lang='en'; document.title=tr(document.title); trTree(document.body);
+  new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='childList') m.addedNodes.forEach(n=>trTree(n)); else trNode(m.target); } })
+   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
+}
+const LIGHT=`:root[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--panel2:#eef0f5;--line:#d9dce6;--line2:#c3c8d6;--text:#1b1e28;--muted:#5d6377;color-scheme:light}
+:root[data-theme=light] details ol{color:var(--text)!important}:root[data-theme=light] .log,:root[data-theme=light] .ents,:root[data-theme=light] pre{background:var(--panel2)!important}
+:root[data-theme=light] polygon[fill="#1e212c"]{fill:#fff3e8}:root[data-theme=light] [stroke="#fbfbfc"]{stroke:#1b1e28}
+input[type=checkbox]{accent-color:var(--orange)}`;
+async function init(){
+  let ui={};
+  try{ const r=await fetch('/api/ui',{method:'POST',headers:{'X-Token':TKN,'Content-Type':'application/json'},body:'{}'}); if(r.ok) ui=await r.json(); }catch(e){}
+  const st=document.createElement('style'); st.textContent=LIGHT; document.head.appendChild(st);
+  document.documentElement.dataset.theme=ui.theme==='light'?'light':'dark'; window.UI_THEME=document.documentElement.dataset.theme;
+  window.dispatchEvent(new Event('uitheme'));
+  lang=ui.lang==='en'?'en':'pl'; if(lang==='en') startEN();
+}
+init();
+})();

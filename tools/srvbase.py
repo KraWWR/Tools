@@ -14,8 +14,8 @@ try:
     import updater  # noqa: E402
 except ImportError:  # samodzielna paczka narzedzia: bez aktualizacji
     class updater:  # noqa: N801
-        api_check = staticmethod(lambda: {"unsupported": True})
-        api_apply = staticmethod(lambda: (_ for _ in ()).throw(RuntimeError("niedostepne")))
+        api_check = staticmethod(lambda c=None: {"unsupported": True})
+        api_apply = staticmethod(lambda c=None: (_ for _ in ()).throw(RuntimeError("niedostepne")))
 
 TOKEN = secrets.token_urlsafe(24)
 LAST_PING = [time.time()]
@@ -32,6 +32,16 @@ def load_cfg(name):
         with open(os.path.join(DATA, name + ".json")) as f: return json.load(f)
     except Exception:
         return {}
+
+
+def load_ui():
+    """Ustawienia wygladu z huba (motyw, jezyk): ~/.glamox-tools/ui.json."""
+    d = load_cfg("ui")
+    return {"lang": "en" if d.get("lang") == "en" else "pl", "theme": "light" if d.get("theme") == "light" else "dark"}
+
+
+def save_ui(d):
+    save_cfg("ui", {"lang": "en" if d.get("lang") == "en" else "pl", "theme": "light" if d.get("theme") == "light" else "dark"})
 
 
 def save_cfg(name, cfg):
@@ -65,8 +75,10 @@ def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=Non
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
     page = open(html_file, "rb").read()
+    COMP = os.path.basename(os.path.dirname(os.path.abspath(html_file)))  # id narzedzia = nazwa katalogu
     shared = {"/shared.css": ("text/css", open(os.path.join(HERE, "shared.css"), "rb").read()),
-              "/shared.js": ("application/javascript", open(os.path.join(HERE, "shared.js"), "rb").read())}
+              "/shared.js": ("application/javascript", open(os.path.join(HERE, "shared.js"), "rb").read()),
+              "/i18n.js": ("application/javascript", open(os.path.join(HERE, "i18n.js"), "rb").read())}
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *x): pass
@@ -90,9 +102,10 @@ def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=Non
                 if u.path == "/api/ls":
                     return self._json(200, browse(q.get("path"), (q.get("exts") or "").split(",") if q.get("exts") else None,
                                                   q.get("dirs") == "1"))
-                if u.path == "/api/update/check": return self._json(200, updater.api_check())
+                if u.path == "/api/ui": return self._json(200, load_ui())
+                if u.path == "/api/update/check": return self._json(200, updater.api_check(COMP))
                 if u.path == "/api/update/apply":
-                    try: return self._json(200, updater.api_apply())
+                    try: return self._json(200, updater.api_apply(COMP))
                     except Exception as e: return self._json(500, {"error": str(e)})
                 r = fn(u.path, q, body)
                 if isinstance(r, tuple):                      # (kod, typ, bajty[, naglowki]) - odpowiedz binarna

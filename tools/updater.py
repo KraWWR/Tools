@@ -26,21 +26,55 @@ def _get(url, limit):
     return b
 
 
+HUB_PATHS = ["hub.py", "appwin.py", "hub", "start.sh", "install.sh", "README.md", "wheels"]
+SHARED = ["tools/srvbase.py", "tools/shared.css", "tools/shared.js"]
+TOOL_IDS = ("dali", "battery", "tablet", "flash", "production")
+
+
+def comp_paths(c):
+    """Pliki nalezace do skladnika: 'hub' albo id narzedzia. Narzedzia na srvbase biora tez pliki wspolne."""
+    if c == "hub": return list(HUB_PATHS)
+    if c not in TOOL_IDS: raise ValueError("nieznany skladnik: " + str(c))
+    return ["tools/" + c, "tools/updater.py", "tools/i18n.js", "tools/srvbase.py"] + [x for x in SHARED if x != "tools/srvbase.py"]
+
+
+def _walk(root, rel):
+    p = os.path.join(root, rel)
+    if os.path.isfile(p): yield p, rel; return
+    for d, ds, fs in os.walk(p):
+        ds[:] = [x for x in ds if x not in ("__pycache__", "logs")]
+        for f in fs:
+            if not f.endswith((".pyc", ".log")):
+                fp = os.path.join(d, f); yield fp, os.path.relpath(fp, root).replace(os.sep, "/")
+
+
+def comp_hash(root, c):
+    h = hashlib.sha256()
+    for fp, arc in sorted((x for r in comp_paths(c) for x in _walk(root, r)), key=lambda x: x[1]):
+        h.update(arc.encode() + b"\0" + open(fp, "rb").read() + b"\0")
+    return h.hexdigest()[:10]
+
+
 def supported():
     return os.path.isfile(os.path.join(HERE, "hub.py")) and not os.path.isdir(os.path.join(HERE, ".git"))
 
 
-def update_check():
+def update_check(component=None):
     info = json.loads(_get(BASE + "version.json", 100000))
     if not re.fullmatch(r"[0-9a-f]{6,64}", str(info.get("version", ""))) or not re.fullmatch(r"[A-Za-z0-9._-]+\.zip", str(info.get("file", ""))):
         raise RuntimeError("niepoprawny version.json")
     cur = local_version()
-    return {"current": cur, "latest": info["version"], "built": info.get("built", ""), "available": info["version"] != cur,
+    avail = info["version"] != cur
+    if component:  # tylko gdy zmienily sie pliki tego skladnika (hash liczony z plikow na dysku i porownywany z version.json)
+        want = (info.get("components") or {}).get(component)
+        cur = comp_hash(HERE, component); avail = bool(want) and want != cur
+        info = {**info, "version_c": want}
+    return {"current": cur, "latest": (info.get("version_c") if component else info["version"]), "built": info.get("built", ""), "available": avail,
             "dev": os.path.isdir(os.path.join(HERE, ".git")), "info": info}
 
 
-def update_apply():
-    c = update_check()
+def update_apply(component=None):
+    c = update_check(component)
     if c["dev"]: raise RuntimeError("To kopia deweloperska (jest .git) - aktualizacja wylaczona")
     if not c["available"]: return {"ok": True, "updated": False}
     info = c["info"]
@@ -61,19 +95,20 @@ def update_apply():
                 open(dst, "wb").write(z.read(m)); os.chmod(dst, (m.external_attr >> 16) & 0o777 or 0o644)
         for need in ("hub.py", "appwin.py", "VERSION", "hub/index.html"):
             if not os.path.isfile(os.path.join(new, need)): raise RuntimeError("Paczka niekompletna: brak " + need)
+        if component and comp_hash(new, component) != info["components"][component]: raise RuntimeError("Skladnik w paczce nie zgadza sie z version.json")
         if open(os.path.join(new, "VERSION")).read().split()[0] != info["version"]: raise RuntimeError("Wersja w paczce nie zgadza sie z version.json")
         r = subprocess.run([PY, "-m", "py_compile", os.path.join(new, "hub.py")], capture_output=True)
         if r.returncode: raise RuntimeError("Nowy hub.py nie przechodzi kontroli skladni")
         shutil.rmtree(backup, ignore_errors=True); os.makedirs(backup)
         moved = []
         try:
-            for it in SWAP:
+            for it in (comp_paths(component) if component else SWAP):
                 src = os.path.join(new, it)
                 if not os.path.exists(src): continue
                 cur = os.path.join(HERE, it)
-                if os.path.exists(cur): os.replace(cur, os.path.join(backup, it)); moved.append((it, True))
+                if os.path.exists(cur): os.makedirs(os.path.dirname(os.path.join(backup, it)), exist_ok=True); os.replace(cur, os.path.join(backup, it)); moved.append((it, True))
                 else: moved.append((it, False))
-                os.replace(src, cur)
+                os.makedirs(os.path.dirname(cur), exist_ok=True); os.replace(src, cur)
         except Exception:
             for it, had in reversed(moved):  # cofniecie
                 cur = os.path.join(HERE, it); shutil.rmtree(cur, ignore_errors=True) if os.path.isdir(cur) else (os.path.exists(cur) and os.remove(cur))
@@ -81,22 +116,22 @@ def update_apply():
             raise
     finally:
         shutil.rmtree(stage, ignore_errors=True)
-    return {"ok": True, "updated": True, "version": info["version"]}
+    return {"ok": True, "updated": True, "version": info["version"], "component": component}
 
 
-def api_check():
+def api_check(component=None):
     """Dla narzedzi: bezpieczna odpowiedz JSON (bez wyjatkow)."""
     if not supported(): return {"unsupported": True}
     try:
-        c = update_check(); c.pop("info", None); return c
+        c = update_check(component); c.pop("info", None); return c
     except Exception as ex:
         return {"error": f"Nie mozna sprawdzic: {ex}", "current": local_version()}
 
 
-def api_apply():
+def api_apply(component=None):
     """Podmienia pliki paczki, ale NIE restartuje narzedzia (nie przerywamy trwajacego pomiaru) - uzytkownik zamyka i otwiera narzedzie."""
     if not supported(): raise RuntimeError("Aktualizacja niedostepna w tej kopii")
     if UPD["busy"]: raise RuntimeError("Aktualizacja juz trwa")
     UPD["busy"] = True
-    try: return update_apply()
+    try: return update_apply(component)
     finally: UPD["busy"] = False

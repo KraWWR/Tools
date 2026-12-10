@@ -73,7 +73,7 @@ let SET={theme:'dark',lang:'pl',close:true,order:[]};
 try{ Object.assign(SET,JSON.parse(localStorage.getItem('hub-set')||'{}')); if(localStorage.getItem('hub-autoclose')==='0'&&!localStorage.getItem('hub-set')) SET.close=false; }catch{}
 const L=k=>(I18N[SET.lang]||I18N.pl)[k]||k;
 let TOOLS_CACHE=[], UPD_NEW=false;
-function saveSet(){ try{localStorage.setItem('hub-set',JSON.stringify(SET));}catch{} }
+function saveSet(){ try{localStorage.setItem('hub-set',JSON.stringify(SET));}catch{} api('/api/ui',{lang:SET.lang,theme:SET.theme}).catch(()=>{}); }
 function applySet(){
   document.documentElement.dataset.theme=SET.theme; document.documentElement.lang=SET.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=L(e.dataset.i));
@@ -130,6 +130,7 @@ document.querySelectorAll('#seg-lang button').forEach(b=>b.onclick=()=>{SET.lang
 $('#resetorder').onclick=()=>{SET.order=[];saveSet();renderTools();};
 $('#autoclose').onchange=()=>{SET.close=$('#autoclose').checked;saveSet();};
 applySet();
+(async()=>{ try{ if(!localStorage.getItem('hub-set')){ const u=await api('/api/ui'); SET.lang=u.lang; SET.theme=u.theme; applySet(); } else api('/api/ui',{lang:SET.lang,theme:SET.theme}); }catch{} })();
 init().catch(e=>{$('#pill').className='pill bad';$('#pt').textContent=L('nocon')});
 // sygnał „okno żyje” z workera (nie jest dławiony w tle)
 const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),5000)'],{type:'text/javascript'})));

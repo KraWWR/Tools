@@ -28,6 +28,11 @@ from dali_tables import DT_CMDS, DT_TITLES  # noqa: E402
 
 WEB = os.path.join(HERE, "web")
 TOKEN = secrets.token_urlsafe(24)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    import updater
+except ImportError:  # samodzielna paczka: bez aktualizacji
+    updater = None
 
 # ----------------------------------------------------------------------------
 # Katalog komend (jedno zrodlo prawdy dla UI i dla kontroli bezpieczenstwa)
@@ -460,7 +465,7 @@ class Bus:
 # HTTP
 # ----------------------------------------------------------------------------
 BUS = None
-STATIC = {"/style.css": ("style.css", "text/css; charset=utf-8"), "/app.js": ("app.js", "application/javascript; charset=utf-8"),
+STATIC = {"/i18n.js": ("../../i18n.js", "application/javascript; charset=utf-8"), "/style.css": ("style.css", "text/css; charset=utf-8"), "/app.js": ("app.js", "application/javascript; charset=utf-8"),
           "/icon.svg": ("icon.svg", "image/svg+xml")}
 
 
@@ -552,6 +557,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return 409, {"needs_confirm": True, "level": level, "message": message, "frames": [hexs([f["ad"], f["cm"]]) for f in frames]}
 
     def route(self, path, body):
+        if path == "/api/ui":
+            try:
+                import srvbase
+                return 200, srvbase.load_ui()
+            except Exception: return 200, {"lang": "pl", "theme": "dark"}
+        if path == "/api/update/check":
+            return 200, (updater.api_check("dali") if updater else {"unsupported": True})
+        if path == "/api/update/apply":
+            if not updater: return 400, {"error": "niedostepne"}
+            try: return 200, updater.api_apply("dali")
+            except Exception as e: return 500, {"error": str(e)}
         if path == "/api/send":
             cmd = BY_ID[body["cmd"]]
             target = body.get("target") or {"type": "B", "n": 0}
