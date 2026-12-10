@@ -149,6 +149,8 @@ dialog::backdrop{background:#000a}
         <select id="interval"><option value="1">1 s</option><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option></select></div>
       <div class="field col"><label for="baud">Prędkość portu</label>
         <select id="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div>
+      <div class="field col"><label>Jednostka napięcia</label><div class="chips" id="unV" style="--n:2"><button type="button" data-v="V">V</button><button type="button" data-v="mV">mV</button></div></div>
+      <div class="field col"><label>Jednostka prądu</label><div class="chips" id="unI" style="--n:2"><button type="button" data-v="A">A</button><button type="button" data-v="mA">mA</button></div></div>
       <label class="chk"><input type="checkbox" id="flipV"> Odwróć znak napięcia (V)</label>
       <label class="chk"><input type="checkbox" id="flip"> Odwróć znak prądu (A)</label>
       <div class="btns">
@@ -222,6 +224,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const pad = n => String(n).padStart(2,'0');
 function fmtHMS(s){ s=Math.round(s); return `${Math.floor(s/3600)}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`; }
 function fmtAx(s){ if(s>=3600){const h=Math.floor(s/3600),m=Math.round(s%3600/60);return m?`${h}h ${m}m`:`${h}h`} if(s>=60) return `${Math.round(s/60)}m`; return `${Math.round(s)}s`; }
+const UN={v:'V',i:'A'};
+try{ Object.assign(UN,JSON.parse(localStorage.getItem('battery-units')||'{}')); }catch{}
+const uV=()=>UN.v==='mV'?{k:1000,d:1,d4:1,u:'mV'}:{k:1,d:3,d4:4,u:'V'}, uI=()=>UN.i==='mA'?{k:1000,d:1,d4:1,u:'mA'}:{k:1,d:3,d4:4,u:'A'};
 function fmtNum(x,d){ return (x<0?'−':'')+Math.abs(x).toFixed(d); }
 function log(msg, cls){ const el=$('#log'); const d=document.createElement('div'); if(cls) d.className=cls; d.textContent=`${new Date().toLocaleTimeString()}  ${msg}`; el.appendChild(d); el.scrollTop=el.scrollHeight; }
 let toastTimer; function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className='toast'+(err?' err':''); t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true, err?6000:5000); }
@@ -466,8 +471,9 @@ function update(){
   const has=n>0;
   $('#empty').hidden=has;
   const v=has?S.v[last]:NaN, i=has?S.i[last]:NaN;
-  $('#t-v').innerHTML=isFinite(v)?`${fmtNum(v,3)}<small>V</small>`:'–<small>V</small>';
-  $('#t-i').innerHTML=isFinite(i)?`${fmtNum(i,3)}<small>A</small>`:'–<small>A</small>';
+  const _V=uV(), _I=uI();
+  $('#t-v').innerHTML=isFinite(v)?`${fmtNum(v*_V.k,_V.d)}<small>${_V.u}</small>`:`–<small>${_V.u}</small>`;
+  $('#t-i').innerHTML=isFinite(i)?`${fmtNum(i*_I.k,_I.d)}<small>${_I.u}</small>`:`–<small>${_I.u}</small>`;
   $('#t-p').innerHTML=isFinite(v)&&isFinite(i)?`${fmtNum(Math.abs(v*i),2)}<small>W</small>`:'–<small>W</small>';
   $('#t-c').innerHTML=has?`${S.cap[last].toFixed(1)}<small>mAh</small>`:'–<small>mAh</small>';
   $('#t-e').innerHTML=has?`${S.wh[last].toFixed(3)}<small>Wh</small>`:'–<small>Wh</small>';
@@ -514,6 +520,7 @@ function xWindow(){
   return [a,b,i0,n-1];
 }
 function drawChart(canvas, series){
+  for(const s of series) s._d=(s.scale&&s.scale!==1)?S[s.key].map(x=>x*s.scale):S[s.key];
   const {c,W,H}=setup(canvas); const [xa,xb,i0,i1]=xWindow();
   const rAx=[...new Set(series.map(s=>s.axis).filter(a=>a!=='L'))], P={l:58,r:rAx.length?58*rAx.length:14,t:10,b:26};
   const pw=W-P.l-P.r, ph=H-P.t-P.b; if(pw<20||ph<20) return;
@@ -524,7 +531,7 @@ function drawChart(canvas, series){
   for(const t of timeTicks(xa,xb)){ const x=Math.round(X(t))+.5; c.beginPath();c.moveTo(x,P.t);c.lineTo(x,P.t+ph);c.stroke(); c.fillText(fmtAx(t),x,H-P.b+14); }
   // osie Y
   const axes={};
-  for(const s of series){ if(!axes[s.axis]){ const [lo,hi]=range(S[s.key],i0,i1,s.zero); axes[s.axis]={lo,hi,s}; } }
+  for(const s of series){ if(!axes[s.axis]){ const [lo,hi]=range(s._d,i0,i1,s.zero); axes[s.axis]={lo,hi,s}; } }
   for(const [ax,A] of Object.entries(axes)){
     const Y=y=>P.t+ph-(y-A.lo)/(A.hi-A.lo)*ph; A.Y=Y;
     const tk=niceTicks(A.lo,A.hi,5);
@@ -540,7 +547,7 @@ function drawChart(canvas, series){
   // dane
   c.save(); c.beginPath(); c.rect(P.l,P.t,pw,ph); c.clip();
   for(const s of series){
-    const A=axes[s.axis], arr=S[s.key]; c.strokeStyle=s.color; c.lineWidth=1.8; c.setLineDash(s.dash||[]); c.lineJoin='round'; c.beginPath(); let started=false;
+    const A=axes[s.axis], arr=s._d; c.strokeStyle=s.color; c.lineWidth=1.8; c.setLineDash(s.dash||[]); c.lineJoin='round'; c.beginPath(); let started=false;
     const from=Math.max(0,i0-1);
     for(let k=from;k<=i1;k++){ const y=arr[k]; if(!isFinite(y)){started=false;continue;} const x=X(S.t[k]), yy=A.Y(y); if(!started){c.moveTo(x,yy);started=true}else c.lineTo(x,yy); }
     c.stroke(); c.setLineDash([]);
@@ -551,7 +558,7 @@ function drawChart(canvas, series){
   c.strokeStyle='#303546'; c.strokeRect(P.l+.5,P.t+.5,pw,ph);
   if(hoverIdx>=0&&hoverIdx<S.t.length&&S.t[hoverIdx]>=xa){
     const x=Math.round(X(S.t[hoverIdx]))+.5; c.strokeStyle='#8c92a688'; c.beginPath();c.moveTo(x,P.t);c.lineTo(x,P.t+ph);c.stroke();
-    for(const s of series){ const y=S[s.key][hoverIdx]; if(!isFinite(y)) continue; c.fillStyle=s.color; c.beginPath(); c.arc(x,axes[s.axis].Y(y),3.5,0,7); c.fill(); }
+    for(const s of series){ const y=s._d[hoverIdx]; if(!isFinite(y)) continue; c.fillStyle=s.color; c.beginPath(); c.arc(x,axes[s.axis].Y(y),3.5,0,7); c.fill(); }
   }
   canvas._geo={P,xa,xb,pw};
 }
@@ -561,7 +568,7 @@ $('#split').addEventListener('change',()=>{ try{localStorage.setItem(SPLIT_KEY,$
 function draw(){
   const split=$('#split').checked;
   $('#ch2').hidden=!split;
-  const V={key:'v',axis:'L',color:'#fa9549',unit:'V',fill:!split?false:true}, A={key:'i',axis:'R',color:'#5aa9ff',unit:'A',zero:true};
+  const V={key:'v',axis:'L',color:'#fa9549',unit:uV().u,scale:uV().k,fill:!split?false:true}, A={key:'i',axis:'R',color:'#5aa9ff',unit:uI().u,scale:uI().k,zero:true};
   if(split){
     drawChart($('#ch1 canvas'),[V,A]);
     drawChart($('#ch2 canvas'),[{key:'cap',axis:'L',color:'#5aa9ff',unit:'mAh',zero:true,fill:true}]);
@@ -572,7 +579,7 @@ function draw(){
   const k=hoverIdx>=0&&hoverIdx<S.t.length?hoverIdx:-1;
   if(k<0){ ro.innerHTML='<span>Najedź na wykres, żeby odczytać wartości.</span>'; return; }
   const f=(x,d)=>isFinite(x)?fmtNum(x,d):'–';
-  ro.innerHTML=`<span>t = <b style="color:var(--text)">${fmtHMS(S.t[k])}</b></span><span>U = <b style="color:var(--orange)">${f(S.v[k],4)} V</b></span><span>I = <b style="color:var(--blue)">${f(S.i[k],4)} A</b></span><span>C = <b style="color:var(--blue)">${S.cap[k].toFixed(1)} mAh</b></span><span>E = <b style="color:var(--text)">${S.wh[k].toFixed(3)} Wh</b></span>`;
+  ro.innerHTML=`<span>t = <b style="color:var(--text)">${fmtHMS(S.t[k])}</b></span><span>U = <b style="color:var(--orange)">${f(S.v[k]*uV().k,uV().d4)} ${uV().u}</b></span><span>I = <b style="color:var(--blue)">${f(S.i[k]*uI().k,uI().d4)} ${uI().u}</b></span><span>C = <b style="color:var(--blue)">${S.cap[k].toFixed(1)} mAh</b></span><span>E = <b style="color:var(--text)">${S.wh[k].toFixed(3)} Wh</b></span>`;
 }
 function hover(ev){
   const cv=ev.currentTarget.querySelector('canvas'), g=cv._geo; if(!g||!S.t.length) return;
@@ -678,6 +685,11 @@ for(const id of ['interval','baud']){ const sel=document.getElementById(id); if(
   [...sel.options].forEach(o=>{const b=document.createElement('button'); b.type='button'; b.textContent=o.textContent; b.dataset.v=o.value||o.textContent;
     b.onclick=()=>{sel.value=b.dataset.v; sel.dispatchEvent(new Event('change',{bubbles:true})); sync();}; box.appendChild(b);});
   sel.addEventListener('change',sync); sync(); }
+
+for(const [id,key] of [['#unV','v'],['#unI','i']]){ const box=$(id);
+  const sync=()=>box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===UN[key]));
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{UN[key]=b.dataset.v; try{localStorage.setItem('battery-units',JSON.stringify(UN));}catch{} sync(); update();});
+  sync(); }
 </script>
 </body>
 </html>

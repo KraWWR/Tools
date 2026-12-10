@@ -33,6 +33,7 @@ polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)
 .setpop .grp{margin-bottom:14px}.setpop .grp:last-child{margin-bottom:0}
 .seg{display:flex;gap:6px}.seg button{flex:1;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 0;font:inherit;font-size:13px;cursor:pointer}
 .seg button.on{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}
+.card.drag{opacity:.4}.card.over{border-color:var(--orange);border-style:dashed}
 .setpop label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.setpop input{accent-color:var(--orange);margin-top:3px}
 .upd{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.upd:hover{border-color:var(--orange)}.upd.new{border-color:var(--orange);color:var(--orange)}.upd:disabled{opacity:.6;cursor:wait}
 .ver{font-size:11px;color:var(--muted);font-family:monospace}
@@ -45,6 +46,7 @@ polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)
 <div class="setpop" id="setpop" hidden>
  <div class="grp"><h3 data-i="theme">Motyw</h3><div class="seg" id="seg-theme"><button data-v="dark" data-i="dark">Ciemny</button><button data-v="light" data-i="light">Jasny</button></div></div>
  <div class="grp"><h3 data-i="lang">Język</h3><div class="seg" id="seg-lang"><button data-v="pl">Polski</button><button data-v="en">English</button></div></div>
+ <div class="grp"><button class="upd" id="resetorder" data-i="resetorder" style="width:100%">Przywróć domyślną kolejność kafli</button></div>
  <div class="grp"><label><input type="checkbox" id="autoclose" checked><span data-i="autoclose">Ukryj to okno po wybraniu narzędzia (otworzysz je ponownie z paska)</span></label></div>
 </div></div></div></header>
 <main><h2 data-i="tools">Narzędzia</h2><div class="grid" id="grid"></div></main>
@@ -61,12 +63,12 @@ const ICONS={
 const hex=i=>`<svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/>${ICONS[i]||''}</svg>`;
 
 const I18N={pl:{ready:'gotowe',theme:'Motyw',dark:'Ciemny',light:'Jasny',lang:'Język',autoclose:'Ukryj to okno po wybraniu narzędzia (otworzysz je ponownie z paska)',sub:'Narzędzia testowe i produkcyjne',tools:'Narzędzia',
- settings:'Ustawienia',updtip:'Sprawdź i zainstaluj najnowszą wersję ze strony',upd:'⟳ Aktualizuj',updnew:'⟳ Nowa wersja – aktualizuj',run:'Uruchom →',soon:'wkrótce',starting:'Uruchamiam: ',err:'Błąd: ',ver:'wersja ',
+ settings:'Ustawienia',resetorder:'Przywróć domyślną kolejność kafli',dragtip:'Przeciągnij, aby zmienić kolejność',updtip:'Sprawdź i zainstaluj najnowszą wersję ze strony',upd:'⟳ Aktualizuj',updnew:'⟳ Nowa wersja – aktualizuj',run:'Uruchom →',soon:'wkrótce',starting:'Uruchamiam: ',err:'Błąd: ',ver:'wersja ',
  dev:'Kopia deweloperska – aktualizacja wyłączona',latest:'Masz najnowszą wersję',downloading:'Pobieram…',restarting:'Restartuję…',updated:'Zaktualizowano do ',refreshing:' – odświeżam',reopen:'Zamknij to okno i otwórz Tools ponownie',nocon:'brak połączenia'},
  en:{ready:'ready',theme:'Theme',dark:'Dark',light:'Light',lang:'Language',autoclose:'Hide this window after choosing a tool (reopen it from the dock)',sub:'Test and production tools',tools:'Tools',
- settings:'Settings',updtip:'Check for and install the latest version from the site',upd:'⟳ Update',updnew:'⟳ New version – update',run:'Launch →',soon:'coming soon',starting:'Launching: ',err:'Error: ',ver:'version ',
+ settings:'Settings',resetorder:'Reset tile order',dragtip:'Drag to reorder',updtip:'Check for and install the latest version from the site',upd:'⟳ Update',updnew:'⟳ New version – update',run:'Launch →',soon:'coming soon',starting:'Launching: ',err:'Error: ',ver:'version ',
  dev:'Developer copy – updating is disabled',latest:'You have the latest version',downloading:'Downloading…',restarting:'Restarting…',updated:'Updated to ',refreshing:' – refreshing',reopen:'Close this window and open Tools again',nocon:'no connection'}};
-let SET={theme:'dark',lang:'pl',close:true};
+let SET={theme:'dark',lang:'pl',close:true,order:[]};
 try{ Object.assign(SET,JSON.parse(localStorage.getItem('hub-set')||'{}')); if(localStorage.getItem('hub-autoclose')==='0'&&!localStorage.getItem('hub-set')) SET.close=false; }catch{}
 const L=k=>(I18N[SET.lang]||I18N.pl)[k]||k;
 let TOOLS_CACHE=[], UPD_NEW=false;
@@ -84,14 +86,23 @@ function applySet(){
 async function api(p,b){const r=await fetch(p,{method:b?'POST':'GET',headers:{'X-Token':TK,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2500)}
 const tn=t=>SET.lang==='en'&&t.name_en?t.name_en:t.name, td=t=>SET.lang==='en'&&t.desc_en?t.desc_en:t.desc;
+function sortedTools(){ const o=SET.order||[]; return [...TOOLS_CACHE].sort((a,b)=>{const x=o.indexOf(a.id),y=o.indexOf(b.id); return (x<0?999:x)-(y<0?999:y);}); }
+let dragId=null;
 function renderTools(){
   const g=$('#grid'); g.innerHTML='';
-  for(const t of TOOLS_CACHE){
-    const b=document.createElement('button'); b.className='card'; b.disabled=!t.ready;
+  for(const t of sortedTools()){
+    const b=document.createElement('button'); b.className='card'; b.disabled=!t.ready; b.draggable=true; b.dataset.id=t.id; b.title=L('dragtip');
     b.innerHTML=hex(t.icon)+`<div><b></b><span></span>${t.ready?'<div class="go"></div>':'<div class="tag"></div>'}</div>`;
     b.querySelector('b').textContent=tn(t); b.querySelector('span').textContent=td(t);
     (b.querySelector('.go')||b.querySelector('.tag')).textContent=t.ready?L('run'):L('soon');
     if(t.ready) b.onclick=async()=>{try{await api('/api/launch',{id:t.id});toast(L('starting')+tn(t)+'…'); if(SET.close) setTimeout(()=>api('/api/close',{}).catch(()=>{}),1200);}catch(e){toast(L('err')+e.message)}};
+    b.ondragstart=e=>{dragId=t.id; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',t.id); setTimeout(()=>b.classList.add('drag'),0);};
+    b.ondragend=()=>{dragId=null; document.querySelectorAll('.card').forEach(c=>c.classList.remove('drag','over'));};
+    b.ondragover=e=>{ if(dragId&&dragId!==t.id){e.preventDefault(); b.classList.add('over');} };
+    b.ondragleave=()=>b.classList.remove('over');
+    b.ondrop=e=>{ e.preventDefault(); if(!dragId||dragId===t.id) return;
+      const ids=sortedTools().map(x=>x.id); ids.splice(ids.indexOf(dragId),1); ids.splice(ids.indexOf(t.id),0,dragId);
+      SET.order=ids; saveSet(); renderTools(); };
     g.appendChild(b);
   }
 }
@@ -115,6 +126,7 @@ $('#gear').onclick=e=>{e.stopPropagation(); $('#setpop').hidden=!$('#setpop').hi
 document.addEventListener('click',e=>{ if(!e.target.closest('#setpop')) $('#setpop').hidden=true; });
 document.querySelectorAll('#seg-theme button').forEach(b=>b.onclick=()=>{SET.theme=b.dataset.v;saveSet();applySet();});
 document.querySelectorAll('#seg-lang button').forEach(b=>b.onclick=()=>{SET.lang=b.dataset.v;saveSet();applySet();});
+$('#resetorder').onclick=()=>{SET.order=[];saveSet();renderTools();};
 $('#autoclose').onchange=()=>{SET.close=$('#autoclose').checked;saveSet();};
 applySet();
 init().catch(e=>{$('#pill').className='pill bad';$('#pt').textContent=L('nocon')});
