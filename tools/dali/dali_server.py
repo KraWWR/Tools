@@ -599,9 +599,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/ui":
             try:
                 import srvbase
-                if body.get("lang") or body.get("theme"): srvbase.save_ui(body)
+                if body.get("lang") or body.get("theme") or body.get("accent"): srvbase.save_ui(body)
                 return 200, srvbase.load_ui()
-            except Exception: return 200, {"lang": "pl", "theme": "dark"}
+            except Exception: return 200, {"lang": "pl", "theme": "dark", "accent": "orange"}
         if path.startswith("/api/app/"):
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
             import appapi

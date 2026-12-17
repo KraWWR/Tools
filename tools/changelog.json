@@ -1,5 +1,29 @@
 [
  {
+  "version": "1.5.0",
+  "date": "2026-12-17",
+  "time": "14:00",
+  "areas": [
+   "Wspólne",
+   "DALI",
+   "Hub"
+  ],
+  "title": {
+   "pl": "Czytelny jasny motyw i paleta kolorów akcentu",
+   "en": "Readable light theme and an accent colour palette"
+  },
+  "changes": [
+   {
+    "pl": "Jasny motyw: poprawione kontrasty (przyciski, znaczniki, dziennik, banery, okna) – nic już nie ginie na białym tle.",
+    "en": "Light theme: fixed contrast (buttons, tags, log, banners, dialogs) – nothing disappears on white any more."
+   },
+   {
+    "pl": "Paleta akcentów w ⚙ Ustawieniach (także w hubie): pomarańczowy, błękitny, zielony, fioletowy, różowy – działa w ciemnym i jasnym motywie.",
+    "en": "Accent palette in ⚙ Settings (hub too): orange, sky blue, green, purple, rose – works in dark and light themes."
+   }
+  ]
+ },
+ {
   "version": "1.4.0",
   "date": "2026-12-17",
   "time": "12:10",

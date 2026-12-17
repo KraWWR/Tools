@@ -44,14 +44,14 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:310px minmax(0,1fr);
 h2{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
 
 .btn{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:6px 13px;cursor:pointer;transition:.12s;white-space:nowrap}
-.btn:hover{border-color:var(--orange);color:#fff}
+.btn:hover{border-color:var(--orange);color:var(--text)}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.sm{padding:3px 10px;font-size:12px}
 a.btn{text-decoration:none;color:inherit;display:inline-block}
 .btn.wide{width:100%}
-.btn.primary{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}
-.btn.primary:hover{background:#ffa95f;color:#1b1208}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:var(--on-accent,#1b1208);font-weight:600}
+.btn.primary:hover{background:color-mix(in srgb,var(--orange) 80%,#fff);color:var(--on-accent,#1b1208)}
 .btn.danger{background:#7a2b2b;border-color:#a33}
 .btn.warn{border-color:#6b5a2a;color:var(--yellow)} .btn.warn:hover{border-color:var(--yellow)}
 :focus-visible{outline:2px solid var(--orange);outline-offset:1px}
@@ -73,7 +73,7 @@ select,input[type=number]{background:var(--panel2);border:1px solid var(--line2)
 .chips.dense button{font-size:11px;letter-spacing:-.2px}
 .chips button{text-align:center;padding:5px 0;font-size:12px;min-width:0;white-space:nowrap}
 .chips button{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
-.chips button:hover{border-color:var(--orange)} .chips button.on,.chips button[aria-pressed=true]{background:rgba(250,149,73,.16);border:2px solid var(--orange);color:var(--orange);font-weight:600;padding:3px 0}
+.chips button:hover{border-color:var(--orange)} .chips button.on,.chips button[aria-pressed=true]{background:color-mix(in srgb,var(--orange) 16%,transparent);border:2px solid var(--orange);color:var(--orange);font-weight:600;padding:3px 0}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--muted);font-size:13px;cursor:pointer}
 .chk input{accent-color:var(--orange)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -571,7 +571,7 @@ function draw(){
   // pojemnosc ZAWSZE na wlasnym (ostatnim) wykresie; "Rozdziel wykresy" rozdziela V i A
   const split=$('#split').checked;
   $('#ch3').hidden=!split; $('#lg-i').hidden=false;
-  const V={key:'v',axis:'L',color:'#fa9549',unit:uV().u,scale:uV().k}, A={key:'i',axis:split?'L':'R',color:'#5aa9ff',unit:uI().u,scale:uI().k,zero:true};
+  const V={key:'v',axis:'L',color:(getComputedStyle(document.documentElement).getPropertyValue('--orange').trim()||'#fa9549'),unit:uV().u,scale:uV().k}, A={key:'i',axis:split?'L':'R',color:'#5aa9ff',unit:uI().u,scale:uI().k,zero:true};
   const C={key:'cap',axis:'L',color:'#8fd0ff',unit:'mAh',zero:true,fill:true};
   if(split){
     drawChart($('#ch1 canvas'),[V]);

@@ -34,14 +34,24 @@ def load_cfg(name):
         return {}
 
 
+ACCENTS = ("orange", "blue", "green", "purple", "rose")
+
+
+def _ui(d):
+    return {"lang": "en" if d.get("lang") == "en" else "pl", "theme": "light" if d.get("theme") == "light" else "dark",
+            "accent": d.get("accent") if d.get("accent") in ACCENTS else "orange"}
+
+
 def load_ui():
     """Ustawienia wygladu z huba (motyw, jezyk): ~/.glamox-tools/ui.json."""
     d = load_cfg("ui")
-    return {"lang": "en" if d.get("lang") == "en" else "pl", "theme": "light" if d.get("theme") == "light" else "dark"}
+    return _ui(d)
 
 
 def save_ui(d):
-    save_cfg("ui", {"lang": "en" if d.get("lang") == "en" else "pl", "theme": "light" if d.get("theme") == "light" else "dark"})
+    old = load_cfg("ui")
+    if "accent" not in d: d = dict(d, accent=old.get("accent"))
+    save_cfg("ui", _ui(d))
 
 
 def save_cfg(name, cfg):

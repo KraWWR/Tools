@@ -1,16 +1,16 @@
 {
- "version": "f214835559",
+ "version": "2d1729f325",
  "components": {
-  "hub": "399f852a8d",
-  "dali": "6ef9e36e34",
-  "battery": "1777e69e37",
-  "tablet": "9c50511a95",
-  "flashprod": "26392791c5",
-  "bambu": "18d3d1c51d",
-  "print3d": "d980601507"
+  "hub": "27ea6aee0e",
+  "dali": "e40a9678a3",
+  "battery": "0bab8b47b4",
+  "tablet": "d4d8a9715f",
+  "flashprod": "337ea99c60",
+  "bambu": "f75f4241c4",
+  "print3d": "00793eda77"
  },
  "file": "krawwr-tools-linux.zip",
- "sha256": "39823344ab2c3102a155c188c289e73d955d0ac76bd6952c2c084fa0a7f6de79",
- "size": 26825900,
+ "sha256": "003382da7e9fd2c0dccc78706cfdd4793b562ebbbabf28565035613fe09f9285",
+ "size": 26827402,
  "built": "2026-12-17"
 }

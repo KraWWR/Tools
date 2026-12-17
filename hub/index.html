@@ -24,8 +24,11 @@ h2{margin:0 0 14px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 16px}
 [hidden]{display:none!important}
 input[type=checkbox]{accent-color:var(--orange)}
-:root{--hexfill:#1e212c;--ink:#fbfbfc}
-:root[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--panel2:#eef0f5;--line:#d9dce6;--line2:#c3c8d6;--text:#1b1e28;--muted:#5d6377;--hexfill:#fff3e8;--ink:#1b1e28;color-scheme:light}
+:root{--hexfill:#1e212c;--ink:#fbfbfc;--on-accent:#1b1208}
+:root[data-accent=blue]{--orange:#4aa8ff}:root[data-accent=green]{--orange:#3ddc84}:root[data-accent=purple]{--orange:#b48cff}:root[data-accent=rose]{--orange:#ff6b8b}
+.sw{display:flex;gap:10px;flex-wrap:wrap}.sw i{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line2)}.sw i.on{box-shadow:0 0 0 2px var(--text)}
+:root[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--panel2:#eef0f5;--line:#d9dce6;--line2:#c3c8d6;--text:#1b1e28;--muted:#5d6377;--hexfill:#fff3e8;--ink:#1b1e28;--green:#13804a;--red:#c42b2b;--yellow:#8f5f00;--blue:#1a68c9;--orange:#cf5f0c;--on-accent:#fff;color-scheme:light}
+:root[data-theme=light][data-accent=blue]{--orange:#1a68c9}:root[data-theme=light][data-accent=green]{--orange:#13804a}:root[data-theme=light][data-accent=purple]{--orange:#7343d0}:root[data-theme=light][data-accent=rose]{--orange:#c92a58}
 polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)}
 .gear{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;width:32px;height:30px;font-size:16px;cursor:pointer}.gear:hover{border-color:var(--orange)}
 .setwrap{position:relative}
@@ -33,7 +36,7 @@ polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)
 .setpop h3{margin:0 0 6px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .setpop .grp{margin-bottom:14px}.setpop .grp:last-child{margin-bottom:0}
 .seg{display:flex;gap:6px}.seg button{flex:1;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 0;font:inherit;font-size:13px;cursor:pointer}
-.seg button.on{background:var(--orange);border-color:var(--orange);color:#1b1208;font-weight:600}
+.seg button.on{background:var(--orange);border-color:var(--orange);color:var(--on-accent,#1b1208);font-weight:600}
 .card.drag{opacity:.4}.card.over{border-color:var(--orange);border-style:dashed}
 .setpop label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.setpop input{accent-color:var(--orange);margin-top:3px}
 .upd{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.upd:hover{border-color:var(--orange)}.upd.new{border-color:var(--orange);color:var(--orange)}.upd:disabled{opacity:.6;cursor:wait}
@@ -46,6 +49,7 @@ polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)
 <div class="setwrap"><button class="gear" id="gear" aria-label="Settings" data-it="settings">⚙</button>
 <div class="setpop" id="setpop" hidden>
  <div class="grp"><h3 data-i="theme">Motyw</h3><div class="seg" id="seg-theme"><button data-v="dark" data-i="dark">Ciemny</button><button data-v="light" data-i="light">Jasny</button></div></div>
+ <div class="grp"><h3 data-i="accent">Kolor akcentu</h3><div class="sw" id="sw-acc"><i data-v="orange" style="background:#fa9549"></i><i data-v="blue" style="background:#4aa8ff"></i><i data-v="green" style="background:#3ddc84"></i><i data-v="purple" style="background:#b48cff"></i><i data-v="rose" style="background:#ff6b8b"></i></div></div>
  <div class="grp"><h3 data-i="lang">Język</h3><div class="seg" id="seg-lang"><button data-v="pl">Polski</button><button data-v="en">English</button></div></div>
  <div class="grp"><button class="upd" id="resetorder" data-i="resetorder" style="width:100%">Przywróć domyślną kolejność kafli</button></div>
  <div class="grp"><button class="upd" id="vers" style="width:100%">Wersje i powrót do starszej…</button></div>
@@ -66,19 +70,20 @@ const ICONS={
  prod:'<rect x="90" y="78" width="76" height="100" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M106 108h44M106 130h44M106 152h26" stroke="#fa9549" stroke-width="9" stroke-linecap="round"/>'};
 const hex=i=>`<svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/>${ICONS[i]||''}</svg>`;
 
-const I18N={pl:{ready:'gotowe',theme:'Motyw',dark:'Ciemny',light:'Jasny',lang:'Język',autoclose:'Ukryj okno po wyborze narzędzia',sub:'Narzędzia testowe i produkcyjne',tools:'Narzędzia',
+const I18N={pl:{ready:'gotowe',accent:'Kolor akcentu',theme:'Motyw',dark:'Ciemny',light:'Jasny',lang:'Język',autoclose:'Ukryj okno po wyborze narzędzia',sub:'Narzędzia testowe i produkcyjne',tools:'Narzędzia',
  settings:'Ustawienia',resetorder:'Przywróć domyślną kolejność kafli',dragtip:'Przeciągnij, aby zmienić kolejność',updtip:'Sprawdź i zainstaluj najnowszą wersję ze strony',upd:'⟳ Aktualizuj',updnew:'⟳ Nowa wersja – aktualizuj',run:'Uruchom →',soon:'wkrótce',starting:'Uruchamiam: ',err:'Błąd: ',ver:'wersja ',
  dev:'Kopia deweloperska – aktualizacja wyłączona',latest:'Masz najnowszą wersję',downloading:'Pobieram…',restarting:'Restartuję…',updated:'Zaktualizowano do ',refreshing:' – odświeżam',reopen:'Zamknij to okno i otwórz Tools ponownie',nocon:'brak połączenia'},
- en:{ready:'ready',theme:'Theme',dark:'Dark',light:'Light',lang:'Language',autoclose:'Hide window after choosing a tool',sub:'Test and production tools',tools:'Tools',
+ en:{ready:'ready',accent:'Accent colour',theme:'Theme',dark:'Dark',light:'Light',lang:'Language',autoclose:'Hide window after choosing a tool',sub:'Test and production tools',tools:'Tools',
  settings:'Settings',resetorder:'Reset tile order',dragtip:'Drag to reorder',updtip:'Check for and install the latest version from the site',upd:'⟳ Update',updnew:'⟳ New version – update',run:'Launch →',soon:'coming soon',starting:'Launching: ',err:'Error: ',ver:'version ',
  dev:'Developer copy – updating is disabled',latest:'You have the latest version',downloading:'Downloading…',restarting:'Restarting…',updated:'Updated to ',refreshing:' – refreshing',reopen:'Close this window and open Tools again',nocon:'no connection'}};
-let SET={theme:'dark',lang:'pl',close:true,order:[]};
+let SET={accent:'orange',theme:'dark',lang:'pl',close:true,order:[]};
 try{ Object.assign(SET,JSON.parse(localStorage.getItem('hub-set')||'{}')); if(localStorage.getItem('hub-autoclose')==='0'&&!localStorage.getItem('hub-set')) SET.close=false; }catch{}
 const L=k=>(I18N[SET.lang]||I18N.pl)[k]||k;
 let TOOLS_CACHE=[], UPD_NEW=false;
-function saveSet(){ try{localStorage.setItem('hub-set',JSON.stringify(SET));}catch{} api('/api/ui',{lang:SET.lang,theme:SET.theme}).catch(()=>{}); }
+function saveSet(){ try{localStorage.setItem('hub-set',JSON.stringify(SET));}catch{} api('/api/ui',{lang:SET.lang,theme:SET.theme,accent:SET.accent}).catch(()=>{}); }
 function applySet(){
-  document.documentElement.dataset.theme=SET.theme; document.documentElement.lang=SET.lang;
+  document.documentElement.dataset.theme=SET.theme; document.documentElement.dataset.accent=SET.accent;
+  document.querySelectorAll('#sw-acc i').forEach(x=>x.classList.toggle('on',x.dataset.v===SET.accent)); document.documentElement.lang=SET.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=L(e.dataset.i));
   document.querySelectorAll('[data-it]').forEach(e=>e.title=L(e.dataset.it));
   const b=$('#upd'); if(!b.disabled) b.textContent=UPD_NEW?L('updnew'):L('upd');
@@ -128,12 +133,13 @@ async function updApply(){const b=$('#upd');b.disabled=true;b.textContent=L('dow
 $('#upd').onclick=()=>updCheck(true); updCheck(false);
 $('#gear').onclick=e=>{e.stopPropagation(); $('#setpop').hidden=!$('#setpop').hidden;};
 document.addEventListener('click',e=>{ if(!e.target.closest('#setpop')) $('#setpop').hidden=true; });
+document.querySelectorAll('#sw-acc i').forEach(b=>b.onclick=()=>{SET.accent=b.dataset.v;saveSet();applySet();});
 document.querySelectorAll('#seg-theme button').forEach(b=>b.onclick=()=>{SET.theme=b.dataset.v;saveSet();applySet();});
 document.querySelectorAll('#seg-lang button').forEach(b=>b.onclick=()=>{SET.lang=b.dataset.v;saveSet();applySet();});
 $('#resetorder').onclick=()=>{SET.order=[];saveSet();renderTools();};
 $('#autoclose').onchange=()=>{SET.close=$('#autoclose').checked;saveSet();};
 applySet();
-(async()=>{ try{ if(!localStorage.getItem('hub-set')){ const u=await api('/api/ui'); SET.lang=u.lang; SET.theme=u.theme; applySet(); } else api('/api/ui',{lang:SET.lang,theme:SET.theme}); }catch{} })();
+(async()=>{ try{ if(!localStorage.getItem('hub-set')){ const u=await api('/api/ui'); SET.lang=u.lang; SET.theme=u.theme; SET.accent=u.accent||'orange'; applySet(); } else { const u=await api('/api/ui',{lang:SET.lang,theme:SET.theme}); if(u.accent&&u.accent!==SET.accent){ SET.accent=u.accent; applySet(); } } }catch{} })();
 init().catch(e=>{$('#pill').className='pill bad';$('#pt').textContent=L('nocon')});
 // sygnał „okno żyje” z workera (nie jest dławiony w tle)
 const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),5000)'],{type:'text/javascript'})));

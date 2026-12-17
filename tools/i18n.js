@@ -121,7 +121,10 @@ function startEN(){
   new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='childList') m.addedNodes.forEach(n=>trTree(n)); else trNode(m.target); } })
    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
 }
-const LIGHT=`:root[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--panel2:#eef0f5;--line:#d9dce6;--line2:#c3c8d6;--text:#1b1e28;--muted:#5d6377;color-scheme:light}
+const LIGHT=`:root{--on-accent:#1b1208}
+:root[data-accent=blue]{--orange:#4aa8ff}:root[data-accent=green]{--orange:#3ddc84}:root[data-accent=purple]{--orange:#b48cff}:root[data-accent=rose]{--orange:#ff6b8b}
+:root[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--panel2:#eef0f5;--line:#d9dce6;--line2:#c3c8d6;--text:#1b1e28;--muted:#5d6377;--green:#13804a;--red:#c42b2b;--yellow:#8f5f00;--blue:#1a68c9;--orange:#cf5f0c;--on-accent:#fff;color-scheme:light}
+:root[data-theme=light][data-accent=blue]{--orange:#1a68c9}:root[data-theme=light][data-accent=green]{--orange:#13804a}:root[data-theme=light][data-accent=purple]{--orange:#7343d0}:root[data-theme=light][data-accent=rose]{--orange:#c92a58}
 :root[data-theme=light] details ol{color:var(--text)!important}:root[data-theme=light] .log,:root[data-theme=light] .ents,:root[data-theme=light] pre{background:var(--panel2)!important}
 :root[data-theme=light] polygon[fill="#1e212c"]{fill:#fff3e8}:root[data-theme=light] [stroke="#fbfbfc"]{stroke:#1b1e28}
 input[type=checkbox]{accent-color:var(--orange)}`;
@@ -129,7 +132,7 @@ async function init(){
   let ui={};
   try{ const r=await fetch('/api/ui',{method:'POST',headers:{'X-Token':TKN,'Content-Type':'application/json'},body:'{}'}); if(r.ok) ui=await r.json(); }catch(e){}
   const st=document.createElement('style'); st.textContent=LIGHT; document.head.appendChild(st);
-  document.documentElement.dataset.theme=ui.theme==='light'?'light':'dark'; window.UI_THEME=document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme=ui.theme==='light'?'light':'dark'; document.documentElement.dataset.accent=ui.accent||'orange'; window.UI_THEME=document.documentElement.dataset.theme;
   window.dispatchEvent(new Event('uitheme'));
   lang=ui.lang==='en'?'en':'pl'; if(lang==='en') startEN();
 }
