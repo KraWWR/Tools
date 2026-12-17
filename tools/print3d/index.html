@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="pl" data-token="__TOKEN__">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Druk 3D – demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpolygon points='128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71' fill='%231e212c' stroke='%23fa9549' stroke-width='14'/%3E%3Crect x='134' y='134' width='38' height='38' rx='7' fill='%23fa9549'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/shared.css">
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+<style>
+main{grid-template-columns:var(--lw,380px) 6px minmax(0,1fr);gap:0 8px}main>.col.left,main>.col.right{margin:0}
+.split{cursor:col-resize;border-radius:3px;margin:0 -4px;z-index:3;position:relative}.split:hover,.split.on{background:var(--orange)}.split.h{cursor:row-resize;margin:-4px 0}
+.split[hidden]{display:none}main.hist .split,main.cam .split{display:none}
+#viewbox{display:flex;flex-direction:column}#view{resize:vertical;min-height:240px}
+main.mcat{grid-template-columns:var(--lw,380px) 6px minmax(0,1fr) 6px var(--rw,430px);grid-template-rows:minmax(0,1fr) 6px var(--bh,230px);gap:0 8px}
+main.mcat>.col.left{grid-column:1;grid-row:1/4}main.mcat>#sp1{grid-column:2;grid-row:1/4}main.mcat>.col.right{display:contents}
+main.mcat #viewcard{grid-column:3;grid-row:1}main.mcat #viewbox{flex:1;min-height:0}main.mcat #view{flex:1;height:auto;resize:none}
+main.mcat>#sp2{grid-column:4;grid-row:1/4}main.mcat #pane-model{grid-column:5;grid-row:1/4;overflow:auto;min-height:0}
+main.mcat>#sp3{grid-column:3;grid-row:2}main.mcat #pane-mhist{grid-column:3;grid-row:3;min-height:0;display:flex;flex-direction:column}main.mcat #pane-mhist .card{flex:1;min-height:0}main.mcat #pane-mhist .hx{overflow:auto}
+main.mcat #pane-model .card{flex-shrink:0}main.mcat>.col.left{overflow:hidden}main.mcat #cardCat{flex:1;min-height:0}main.mcat .listc{flex:1;max-height:none;min-height:0}#pane-model .card-h{flex-wrap:wrap}#pane-model .card-h h2{word-break:normal}.cmp{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+main{min-height:0}.col{overflow:auto;padding-right:2px}.col>*{flex-shrink:0}
+.col.right{min-width:0}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:7px 8px;border-radius:9px;border:1px solid transparent}
+.mrow:hover{background:var(--panel2)}.mrow.on{border-color:var(--orange);background:#2a2219}
+.mrow[data-open]{cursor:pointer}.mrow .nm{pointer-events:none;font-size:13px;overflow-wrap:anywhere;font-weight:600;text-align:left}.mrow[data-open]:hover .nm{color:var(--orange)}
+.mrow small{color:var(--muted);font-size:11.5px;grid-column:1}
+.qty{display:flex;align-items:center;gap:4px;grid-row:1/3;grid-column:2}.qty button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer}
+.qty button:hover{border-color:var(--orange)}.qty span{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+.list{overflow:auto;max-height:230px;margin:6px -6px 0}.listc{max-height:calc(100vh - 330px);min-height:220px}
+.modal .list.pl{flex:none;height:min(58vh,480px);max-height:none}#setl{flex:none;max-height:300px;overflow:auto}
+.mrow .add{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;font-size:16px;line-height:1;grid-row:1/3;grid-column:2}.mrow .add:hover,.mrow .sub:hover{border-color:var(--orange)}.mrow .addg{grid-row:1/3;grid-column:2;display:flex;gap:4px;align-items:center}.mrow .sub{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;font-size:16px;line-height:1}.mrow .add{min-width:30px;width:auto;padding:0 6px}
+.mrow .tg{display:flex;gap:4px;align-items:center;grid-column:1}.syncl{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.form{display:grid;grid-template-columns:96px 1fr;gap:7px 10px;align-items:center;font-size:13px}.form label{color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+select,input[type=number]{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--orange)}
+.tabs{display:flex;gap:6px}.tabs .btn.on{border-color:var(--orange);background:#2d2519;color:#fff}.navt .btn{padding:7px 18px}.navt b{color:var(--orange)}
+main.hist{grid-template-columns:minmax(0,1fr)}main.hist .col.left{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}.chip{border:1px solid var(--line2);background:none;color:var(--muted);border-radius:999px;padding:1px 10px;font-size:11.5px;cursor:pointer}.chip.on{border-color:var(--orange);color:var(--text)}
+#view{position:relative;height:440px;flex:none;border-radius:11px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#262b3b,#13151d);cursor:grab;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;left:10px;bottom:8px;font:12px var(--mono);color:#aab;background:#0008;padding:3px 9px;border-radius:7px;pointer-events:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.tools .sp{flex:1}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.sum div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}.sum b{display:block;font-size:20px;color:var(--orange)}.sum span{font-size:11.5px;color:var(--muted)}
+.rec{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:9px;margin:5px 0;font-size:12.5px;background:var(--panel2);border:1px solid var(--line2)}
+.rec.warn{border-color:var(--yellow)}.rec.bad{border-color:var(--red)}.rec.ok{border-color:#2f5a3a}.rec span{flex:1}
+.cols2{display:grid;grid-template-columns:1fr 290px;gap:14px}.cols3{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:1250px){.cols2,.cols3{grid-template-columns:1fr}}
+.ams{display:flex;gap:6px;margin:6px 0}.ams div{flex:1;border:1px solid var(--line2);border-radius:9px;padding:5px 8px;font-size:11.5px;background:var(--panel2)}
+.ams i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid #fff4;vertical-align:-1px}
+.demo{background:#3a2a1c;border:1px solid var(--orange);color:#ffd9b8;border-radius:9px;padding:6px 12px;font-size:12.5px}
+.steps li{margin:6px 0}.steps .sk{color:var(--muted)}
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}table.t td,table.t th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}table.t th{color:var(--muted);font-size:11.5px;font-weight:600;position:sticky;top:0;background:var(--panel)}
+table.t td:first-child{white-space:nowrap}table.t td.r,table.t th.r{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}table.t tr.lab{cursor:pointer}table.t tr.lab:hover td{background:var(--panel2)}
+.hx{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.badge{display:inline-block;padding:0 8px;border-radius:999px;border:1px solid var(--line2);font-size:11px;color:var(--muted)}.badge.ok{color:#7fd48f;border-color:#2f5a3a}.badge.no{color:var(--red);border-color:#6b2a2a}.badge.lab{color:var(--orange);border-color:#6b4423}
+.chk label{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:12.5px;cursor:pointer}.chk input{margin-top:3px;accent-color:var(--orange)}
+h3{margin:12px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.note{color:var(--muted);font-size:12px;margin:6px 0 0}.reco{border-left:3px solid var(--orange);background:var(--panel2);border-radius:0 9px 9px 0;padding:6px 12px;margin:6px 0;font-size:13px}
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.cmp div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}.cmp b{display:block;font-size:17px}.cmp span{font-size:11px;color:var(--muted)}
+.cstage{flex:1;min-height:420px;height:62vh;display:flex;align-items:center;justify-content:center;background:#0f1117;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+.cstage img{max-width:100%;max-height:100%;display:block;user-select:none}.cstage.fit img{width:100%;height:100%;object-fit:contain}
+.cchk{display:grid;grid-template-columns:22px 1fr;gap:2px 6px;font-size:13px;margin:6px 0}.cchk i{font-style:normal;font-weight:700}.cchk .ok{color:var(--green)}.cchk .no{color:var(--red)}
+.cfix{grid-column:2;color:var(--yellow);font-size:12px;margin-bottom:4px}
+#camLeft code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
+#camLeft details{font-size:13px}#camLeft summary{cursor:pointer;color:var(--muted)}#camLeft details ol{padding-left:18px;margin:8px 0 0;color:#cfd3e0}#camLeft details li{margin:6px 0}
+.cbtns{display:flex;flex-wrap:wrap;gap:6px}
+.calert{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#3a2a10;border:1px solid var(--yellow);color:var(--yellow);padding:8px 12px;border-radius:8px;margin-bottom:8px;font-weight:600}
+.calert.bad{background:#3a1414;border-color:var(--red);color:var(--red)}.calert.good{background:#10301d;border-color:var(--green);color:var(--green)}
+.cprgrid{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.cprgrid span:nth-child(odd){color:var(--muted)}
+.cbar{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.cbar>i{display:block;height:100%;background:var(--orange)}
+.cstale{position:absolute;top:10px;left:10px;background:#000a;color:var(--yellow);padding:3px 10px;border-radius:6px;font-size:12px}
+.crow{display:flex;gap:8px;margin:6px 0;align-items:center}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><svg class="logo" viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><path d="M128 74 176 100v56l-48 26-48-26v-56z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/><path d="M80 100l48 26 48-26M128 126v56" fill="none" stroke="#fa9549" stroke-width="9" stroke-linejoin="round"/></svg>
+ <div><b>Druk 3D</b><span>Katalog części → zestaw do druku</span></div></div>
+ <nav class="tabs navt"><button class="btn" data-tab="model">1 · Katalog</button><button class="btn" data-tab="plate">2 · Druk <b id="navN"></b></button><button class="btn" data-tab="cam">3 · Kamera</button><button class="btn" data-tab="hist">Historia</button></nav>
+ <div style="display:flex;gap:10px;align-items:center"><span class="demo">DEMO – nic nie jest wysyłane do drukarki</span><div class="pill" id="pr"><i></i><span>drukarka: niepołączona (demo)</span></div></div>
+</header>
+<main>
+ <div class="col left">
+  <div id="camLeft" hidden>
+  <div class="card"><div class="card-h"><h2>Połączenie</h2></div>
+   <div class="crow"><input type="text" id="c_host" placeholder="adres IP drukarki, np. 10.0.6.80" style="flex:1"><button class="btn sm" id="c_find" title="Nasłuchuje rozgłoszeń drukarek Bambu w tej sieci (6 s)">Wykryj</button></div>
+   <div class="crow"><input type="password" id="c_code" placeholder="kod dostępu – puste = z Bambu Studio" style="flex:1" autocomplete="off"></div>
+   <div class="crow"><input type="text" id="c_serial" placeholder="numer seryjny drukarki (status i sterowanie)" style="flex:1" autocomplete="off" list="c_serials"><datalist id="c_serials"></datalist></div>
+   <div class="crow"><select id="c_mode" style="flex:1"><option value="auto">Model: wykryj automatycznie</option><option value="p1">P1P / P1S / A1 / A1 mini</option><option value="x1">X1 / X1C / X1E / P2S (wymaga ffmpeg)</option></select></div>
+   <label class="note"><input type="checkbox" id="c_rem"> zapamiętaj kod dostępu na tym komputerze (plik tylko dla użytkownika)</label>
+   <div class="crow" style="margin-top:8px"><button class="btn" id="c_go">Połącz</button><button class="btn" id="c_off" hidden>Rozłącz</button></div>
+   <div class="cchk" id="c_chk"></div></div>
+  <div class="card"><div class="card-h"><h2>Status druku</h2><span class="note" id="c_mqs" style="margin:0"></span></div>
+   <div id="c_prbody"><div class="note">Podaj numer seryjny, żeby zobaczyć status druku.</div></div></div>
+  <div class="card"><div class="card-h"><h2>Sterowanie drukarką</h2></div>
+   <div class="cbtns"><button class="btn sm" id="c_pause" disabled>⏸ Pauza</button><button class="btn sm" id="c_resume" disabled>▶ Wznów</button><button class="btn sm" id="c_stop" disabled>⏹ Stop</button><button class="btn sm" id="c_light" disabled>💡 Światło komory</button></div>
+   <div class="note" id="c_ctlinfo"></div></div>
+  <div class="card"><div class="card-h"><h2>Obraz</h2></div>
+   <div class="cbtns"><button class="btn sm" id="c_snap">📷 Zapisz zdjęcie</button><button class="btn sm" id="c_fit">Wypełnij okno</button><button class="btn sm" id="c_full">⛶ Pełny ekran</button></div>
+   <div class="note" id="c_snapinfo"></div></div>
+  <div class="card"><div class="card-h"><h2>Przygotowanie drukarki</h2></div>
+   <details><summary>Instrukcja (jednorazowo)</summary><ol>
+    <li><b>Sieć.</b> Drukarka i komputer w tej samej sieci, bez izolacji klientów Wi-Fi. Adres IP: ekran drukarki → Ustawienia → WLAN.</li>
+    <li><b>Tryb LAN.</b> Ustawienia → WLAN (lub Ogólne) → włącz <b>Tryb LAN</b>. Tam jest też <b>kod dostępu</b> (8 znaków).</li>
+    <li><b>Numer seryjny.</b> Wpisz go, żeby widzieć status druku i sterować (pauza, stop, światło). Aplikacja podpowiada go z Bambu Studio.</li>
+    <li><b>Kamera.</b> Modele X1: włącz też <b>Podgląd na żywo w trybie LAN</b> (LAN Mode Liveview). P1 / A1: kamera musi być włączona.</li>
+    <li><b>X1.</b> Wymagany <code>ffmpeg</code>: <code>sudo apt install ffmpeg</code>. P1 / A1 działają bez dodatków.</li></ol>
+   <p class="note">Tej samej kamery P1/A1 nie da się używać równolegle z Bambu Studio.</p></details></div>
+  </div>
+  <div class="card" id="cardCat"><div class="card-h"><h2>Katalog części</h2><div style="display:flex;gap:6px"><button class="btn sm" id="bSync" title="Pobierz nowe i zmienione modele z GitHuba (SSH)">⟳ GitHub</button><button class="btn sm" id="bAddStl" title="Dodaj własny plik STL">+ STL</button></div></div>
+   <input type="text" id="q" placeholder="Szukaj…" style="width:100%"><div class="chips" id="chips"></div>
+   <div class="syncl" id="syncl"></div>
+   <div class="list listc" id="list"></div></div>
+  <div class="card" id="cardSet"><div class="card-h"><h2>Zestaw do druku</h2><button class="btn sm" id="bPick">+ Dodaj część</button></div>
+   <div id="setl"></div><p class="note" id="setn"></p></div>
+  <div class="card" id="cardSettings"><div class="card-h"><h2>Ustawienia druku</h2><button class="btn sm" id="applyProf" title="Ustaw materiał, wypełnienie, ściany i podpory jak w profilu wybranej części">Profil części</button></div>
+   <div class="form">
+    <label>Materiał</label><select id="mat"><option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option></select>
+    <label>Warstwa</label><select id="layer"><option value="0.12">0,12 mm (dokładnie)</option><option value="0.16">0,16 mm</option><option value="0.2" selected>0,20 mm (standard)</option><option value="0.28">0,28 mm (szybko)</option></select>
+    <label>Ściany</label><select id="walls"><option>2</option><option selected>3</option><option>4</option></select>
+    <label>Wypełnienie</label><div><select id="infm"><option value="auto">Auto (z profilu części)</option><option value="c">Własne</option></select>
+     <div id="infw" style="display:none;grid-template-columns:1fr 44px;gap:8px;align-items:center;margin-top:6px"><input id="inf" type="range" min="5" max="100" step="5" value="20"><span id="infv">20 %</span></div></div>
+    <label>Wzór wyp.</label><select id="pat"><option>gyroid</option><option>grid</option><option>rectilinear</option></select>
+    <label>Podpory</label><div class="two"><select id="sup"><option value="auto">Auto</option><option value="off">Wyłączone</option><option value="on">Zawsze</option></select><select id="supt"><option value="tree">Drzewa</option><option value="normal">Normalne</option></select></div>
+    <label>Orientacja</label><select id="ori"><option value="auto">Auto (najmniej nawisów)</option><option value="file">Jak w pliku STL</option></select>
+    <label>Brim</label><select id="brim"><option value="none">Brak</option><option value="auto">Auto</option><option value="5">5 mm</option></select>
+    <label>Płyta</label><select id="plate"><option value="textured">Textured PEI</option><option value="smooth">Smooth PEI</option><option value="cool">Cool plate</option></select>
+    <label>Cena / kg</label><input id="price" type="number" min="0" step="5" value="100">
+   </div>
+   <p class="note">Auto-orientacja nie uwzględnia kierunku warstw (wytrzymałość) – dla części nośnych wybierz „jak w pliku”. Obiekty na stole możesz przeciągać, obracać (R), przewracać i usuwać (Del).</p></div>
+ </div>
+ <div class="split" id="sp1" title="Przeciągnij, aby zmienić szerokość (dwuklik – domyślnie)"></div>
+ <div class="col right">
+  <div class="card" id="viewcard">
+   <div class="card-h"><h2 id="vtitle"></h2><span class="muted small" id="tabinfo"></span></div>
+   <div id="viewbox">
+    <div class="tools" id="tl">
+     <button class="btn sm" id="bAuto" title="Ułóż wszystko od nowa">⟲ Auto-ułóż</button><button class="btn sm" id="bRotZ" title="R">↻ 90°</button><button class="btn sm" id="bFlip" title="Zmień stronę, którą leży na stole">⤓ Przewróć</button><button class="btn sm" id="bDup">⧉ Powiel</button><button class="btn sm" id="bDel" title="Del">✕ Usuń</button>
+     <span class="sp"></span><span id="plates" class="tabs"></span><button class="btn sm" id="bOv">Nawisy</button><button class="btn sm" id="bWire" hidden>Siatka</button><button class="btn sm" id="bReset">Widok</button></div>
+    <div id="view"><div class="ov" id="ov"></div></div>
+   </div>
+   <div id="histbox" hidden></div>
+   <div id="campane" hidden><div class="calert" id="c_alertbar" hidden><span id="c_alerttxt"></span><button class="btn sm" id="c_alertok">OK</button></div>
+    <div class="cstage" id="c_stage"><span class="note" id="c_ph">Wpisz adres IP i kod dostępu, potem kliknij Połącz.</span><img id="c_scr" alt="" hidden draggable="false"><span class="cstale" id="c_stale" hidden>brak nowych klatek</span></div>
+    <div class="note" id="c_info"></div></div>
+  </div>
+  <div id="pane-plate">
+   <div class="card">
+    <div class="card-h"><h2>Podsumowanie</h2></div>
+    <div class="sum"><div><b id="sP">–</b><span>płyt</span></div><div><b id="sG">–</b><span>filament (z podporami)</span></div><div><b id="sT">–</b><span id="sTl">czas druku (szac.)</span></div><div><b id="sC">–</b><span>koszt materiału</span></div></div>
+    <div class="cols2"><div id="recs"></div>
+     <div><div class="muted small">AMS drukarki (atrapa)</div><div class="ams" id="ams"></div>
+      <button class="btn p" id="send" style="width:100%;margin-top:6px" disabled>▶ Wyślij do druku…</button></div></div>
+   </div>
+   <div class="card"><div class="cols3">
+    <div><h2>Lista kontrolna przed startem</h2><div class="chk" id="chk"></div></div>
+    <div><h2>Elementy do kompletu (po wydruku)</h2><div id="hw"></div></div>
+   </div></div>
+  </div>
+  <div id="pane-model" hidden></div>
+  <div id="pane-mhist" hidden></div>
+ </div>
+<div class="split" id="sp2" title="Przeciągnij, aby zmienić szerokość panelu" hidden></div><div class="split h" id="sp3" title="Przeciągnij, aby zmienić wysokość historii" hidden></div>
+</main>
+<script src="/shared.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import {STLLoader} from '/vendor/STLLoader.js';
+import {OrbitControls} from '/vendor/OrbitControls.js';
+const $ = s => document.querySelector(s), TOKEN = document.documentElement.dataset.token;
+const MATS = {PLA: {d: 1.24, dry: '50 °C / 4 h', ins: '~220 °C'}, PETG: {d: 1.27, dry: '65 °C / 6 h', ins: '~240 °C'}, ABS: {d: 1.04, dry: '80 °C / 4 h', ins: '~250 °C'}, ASA: {d: 1.07, dry: '80 °C / 4 h', ins: '~250 °C'}};
+const MATN = {PLA: 'Łatwy, sztywny, tani. Kruchy, mięknie ok. 55 °C.', PETG: 'Wytrzymały, mało kruchy, do ok. 70 °C. Dobry na zatrzaski i wkładki.', ABS: 'Do ok. 95 °C, wymaga komory i wentylacji.', ASA: 'Jak ABS, odporny na UV.'};
+const BED = 256, MARGIN = 5, GAP = 6, LF = {'0.12': 1.7, '0.16': 1.28, '0.2': 1, '0.28': .75};
+const fmt = (x, n = 1) => x.toLocaleString('pl-PL', {minimumFractionDigits: n, maximumFractionDigits: n});
+const hm = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+let mTok = 0, M = [], P = null, H = [], fit = {a: 8, b: 1.33, n: 0, err: null}, cart = {}, items = [], uidN = 0, sel = null, focus = null, tab = 'model', filt = '', cat = 'all', plateIdx = 0, showOv = false, wire = false;
+const cache = {}, footC = {}, geoC = {};
+const dirs = [[0,0,-1],[0,0,1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]].map(a => new THREE.Vector3(...a));
+const meta = id => M.find(m => m.id === id);
+
+// ---------- analiza geometrii (w watku roboczym - nie blokuje interfejsu)
+const dirsA = [[0,0,-1],[0,0,1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]];
+function analyzeRaw(pos, dirs) {
+  const n = pos.length / 9, out = [];
+  for (const d of dirs) {
+    let maxP = -1e9, minP = 1e9;
+    for (let i = 0; i < pos.length; i += 3) { const p = pos[i]*d[0] + pos[i+1]*d[1] + pos[i+2]*d[2]; if (p > maxP) maxP = p; if (p < minP) minP = p; }
+    let ov = 0, ct = 0;
+    for (let t = 0; t < n; t++) {
+      const o = t * 9, ax = pos[o], ay = pos[o+1], az = pos[o+2];
+      const ux = pos[o+3]-ax, uy = pos[o+4]-ay, uz = pos[o+5]-az, wx = pos[o+6]-ax, wy = pos[o+7]-ay, wz = pos[o+8]-az;
+      const nx = uy*wz-uz*wy, ny = uz*wx-ux*wz, nz = ux*wy-uy*wx, l = Math.hypot(nx, ny, nz); if (l < 1e-9) continue;
+      const nd = (nx*d[0] + ny*d[1] + nz*d[2]) / l; if (nd < .7071) continue;
+      const lo = Math.min(ax*d[0]+ay*d[1]+az*d[2], pos[o+3]*d[0]+pos[o+4]*d[1]+pos[o+5]*d[2], pos[o+6]*d[0]+pos[o+7]*d[1]+pos[o+8]*d[2]);
+      if (nd > .99 && lo > maxP - .15) ct += l / 2; else ov += l / 2;
+    }
+    out.push({ov: ov / 100, ct: ct / 100, h: maxP - minP});
+  }
+  return out;
+}
+const worker = new Worker(URL.createObjectURL(new Blob([`const analyzeRaw=${analyzeRaw.toString()};onmessage=e=>{postMessage({id:e.data.id,an:analyzeRaw(e.data.pos,e.data.dirs)})}`], {type: 'text/javascript'})));
+const waiting = {}; worker.onmessage = e => waiting[e.data.id](e.data.an);
+const scoreO = a => a.ov - .15 * a.ct + .02 * a.h, loading = {};
+function ensureGeo(id) {   // szybkie: sam plik STL (bez analizy)
+  if (cache[id]) return Promise.resolve(cache[id]);
+  return loading[id] || (loading[id] = (async () => {
+    const buf = await (await fetch('/api/stl?id=' + encodeURIComponent(id), {headers: {'X-Token': TOKEN}})).arrayBuffer();
+    const geo = new STLLoader().parse(buf); geo.computeBoundingBox(); const c = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-c.x, -c.y, -c.z);
+    return cache[id] = {geo, an: null, best: 0, anP: null};
+  })());
+}
+function getAn(id) {       // analiza nawisow (watek roboczy)
+  const c = cache[id]; if (c.an) return Promise.resolve(c.an);
+  return c.anP || (c.anP = new Promise(res => { waiting[id] = an => { c.an = an; let best = 0; an.forEach((a, i) => { if (scoreO(a) < scoreO(an[best]) - 1e-6) best = i; }); c.best = best; res(an); };
+    const pos = new Float32Array(c.geo.attributes.position.array); worker.postMessage({id, pos, dirs: dirsA}, [pos.buffer]); }));
+}
+async function ensure(id) { await ensureGeo(id); await getAn(id); return cache[id]; }
+function foot(id, oi) {
+  const k = id + '|' + oi; if (footC[k]) return footC[k];
+  const qt = new THREE.Quaternion().setFromUnitVectors(dirs[oi], new THREE.Vector3(0, 0, -1));
+  const g = cache[id].geo.clone().applyQuaternion(qt); g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()); g.dispose();
+  return footC[k] = {qt, w: s.x, d: s.y, h: s.z};
+}
+function colored(id, oi) {
+  const k = `${id}|${oi}|${showOv}`; if (geoC[k]) return geoC[k];
+  const f = foot(id, oi), g = cache[id].geo.clone().applyQuaternion(f.qt); g.computeBoundingBox(); const bb = g.boundingBox; g.computeVertexNormals();
+  const p = g.attributes.position.array, col = new Float32Array(p.length);
+  for (let t = 0; t < p.length / 9; t++) {
+    const o = t * 9, ux = p[o+3]-p[o], uy = p[o+4]-p[o+1], uz = p[o+5]-p[o+2], wx = p[o+6]-p[o], wy = p[o+7]-p[o+1], wz = p[o+8]-p[o+2];
+    const nz = ux*wy - uy*wx, l = Math.hypot(uy*wz-uz*wy, uz*wx-ux*wz, nz) || 1, z = nz / l, low = Math.min(p[o+2], p[o+5], p[o+8]);
+    const red = showOv && z < -.7071 && !(z < -.99 && low < bb.min.z + .15);
+    for (let v = 0; v < 3; v++) { col[o+v*3] = red ? 1 : .98; col[o+v*3+1] = red ? .25 : .58; col[o+v*3+2] = red ? .25 : .29; }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, -bb.min.z);
+  return geoC[k] = g;
+}
+
+// ---------- ustawienia, model czasu, obliczenia
+const infOf = m => { const s = m.readme.infill || (m.slicer && m.slicer.sparse_infill_density) || '15'; const x = /(\d+)/.exec(s); return x ? +x[1] : 15; };
+const matOf = m => { const s = (m.readme.material || (m.slicer && m.slicer.filament_type) || '').toUpperCase(); for (const k of Object.keys(MATS)) if (s.includes(k)) return k; return m.rec.material; };
+const SET_IDS = ['mat', 'layer', 'walls', 'infm', 'inf', 'pat', 'sup', 'supt', 'ori', 'brim', 'plate', 'price'];
+const settings = () => { const o = {}; SET_IDS.forEach(i => o[i] = $('#' + i).value); o.inf = +o.inf; o.price = +o.price || 0; o.walls = +o.walls; return o; };
+function filamentG(m, S, inf) { const V = m.vol * 1000, A = m.area * 100, sh = Math.min(V, A * (.9 + .05 * S.walls)); return (sh + (V - sh) * inf / 100) / 1000 * MATS[S.mat].d; }
+const itemG = (it, S) => { const m = meta(it.id), a = cache[it.id].an[it.oe], inf = S.infm === 'auto' ? infOf(m) : S.inf;
+  const supOn = S.sup === 'on' || (S.sup === 'auto' && a.ov > 1.0), supG = supOn ? a.ov * (a.h / 10) * .5 * .15 * MATS[S.mat].d : 0;
+  return {g: filamentG(m, S, inf) + supG, supG, supOn, ov: a.ov, inf}; };
+const plateMin = (g, S) => fit.a + fit.b * g * LF[S.layer];
+function fitTime() {
+  const pts = H.filter(h => h.ok && h.g > 3 && h.min > 0); fit = {a: 8, b: 1.33, n: 0, err: null}; if (pts.length < 6) return;
+  const n = pts.length, sx = pts.reduce((s, p) => s + p.g, 0), sy = pts.reduce((s, p) => s + p.min, 0), sxx = pts.reduce((s, p) => s + p.g * p.g, 0), sxy = pts.reduce((s, p) => s + p.g * p.min, 0);
+  const b = (n * sxy - sx * sy) / (n * sxx - sx * sx), a = (sy - b * sx) / n; if (!(b > .3 && b < 4)) return;
+  const err = Math.sqrt(pts.reduce((s, p) => s + ((a + b * p.g - p.min) / p.min) ** 2, 0) / n);
+  fit = {a: Math.max(0, Math.min(30, a)), b, n, err};
+}
+
+// ---------- elementy na stole
+function sync() {
+  for (const id of Object.keys(cart)) { const have = items.filter(i => i.id === id); const want = cart[id] || 0;
+    for (let k = have.length; k < want; k++) items.push({uid: ++uidN, id, oi: null, rz: 0, px: 0, py: 0, plate: 0, manual: false});
+    for (let k = have.length; k > want; k--) { const i = items.lastIndexOf(have[k - 1]); items.splice(i, 1); } }
+  items = items.filter(i => cart[i.id] > 0); if (sel && !items.find(i => i.uid === sel)) sel = null;
+}
+function derive(S) { for (const it of items) { it.oe = it.oi ?? (S.ori === 'auto' ? cache[it.id].best : 0); const f = foot(it.id, it.oe); const sw = it.rz % 2; it.w = sw ? f.d : f.w; it.d = sw ? f.w : f.d; it.h = f.h; Object.assign(it, itemG(it, S)); it.unfit = Math.min(it.w, it.d) > BED - 2 * MARGIN || Math.max(it.w, it.d) > BED - 2 * MARGIN && Math.min(it.w, it.d) > BED - 2 * MARGIN; } }
+const lim = it => ({x: BED / 2 - MARGIN - it.w / 2, y: BED / 2 - MARGIN - it.d / 2});
+const ovl = (a, b, gap) => Math.abs(a.px - b.px) < (a.w + b.w) / 2 + gap && Math.abs(a.py - b.py) < (a.d + b.d) / 2 + gap;
+function autoPlace(all) {
+  if (all) items.forEach(i => i.manual = false);
+  const todo = items.filter(i => !i.manual && !i.unfit).sort((a, b) => b.w * b.d - a.w * a.d || a.uid - b.uid);
+  items.forEach(i => { if (i.unfit) i.plate = -1; });
+  for (const it of todo) {
+    let done = false;
+    for (let p = 0; !done; p++) {
+      const occ = items.filter(o => o !== it && o.plate === p && (o.manual || todo.indexOf(o) < todo.indexOf(it)) && !o.unfit);
+      const L = lim(it); if (L.x < 0 || L.y < 0) { it.unfit = true; it.plate = -1; break; }
+      for (let y = -L.y; y <= L.y + .01 && !done; y += 4) for (let x = -L.x; x <= L.x + .01 && !done; x += 4) {
+        it.px = x; it.py = y; if (!occ.some(o => ovl(it, o, GAP))) { it.plate = p; done = true; } }
+    }
+  }
+}
+function collisions() { const bad = new Set(); for (const a of items) { if (a.unfit) continue; const L = lim(a); if (Math.abs(a.px) > L.x + .01 || Math.abs(a.py) > L.y + .01) bad.add(a.uid);
+  for (const b of items) if (a !== b && a.plate === b.plate && !b.unfit && ovl(a, b, 0)) bad.add(a.uid); } return bad; }
+const plates = () => { const n = Math.max(0, ...items.map(i => i.plate)) + 1, out = []; for (let p = 0; p < n; p++) { const its = items.filter(i => i.plate === p); if (its.length) out.push({p, its}); } return out; };
+
+// ---------- scena
+const host = $('#view'), R = new THREE.WebGLRenderer({antialias: true, alpha: true}); R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); host.prepend(R.domElement);
+const S3 = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 1, 5000); cam.up.set(0, 0, 1);
+S3.add(new THREE.HemisphereLight(0xffffff, 0x303040, 1.15)); const dl = new THREE.DirectionalLight(0xffffff, 1.5); dl.position.set(1, -1.5, 2); S3.add(dl);
+const ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true;
+const spin = on => { ctl.autoRotate = on && tab === 'model'; ctl.autoRotateSpeed = 1.6; mark(); };
+const bedG = new THREE.Group(); S3.add(bedG);
+const bed = new THREE.Mesh(new THREE.PlaneGeometry(BED, BED), new THREE.MeshBasicMaterial({color: 0x1d2130})); bed.position.z = -.1; bedG.add(bed);
+const grid = new THREE.GridHelper(BED, BED / 16, 0x4a5068, 0x2c3142); grid.rotation.x = Math.PI / 2; bedG.add(grid);
+const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BED, BED, BED)), new THREE.LineBasicMaterial({color: 0x3a4054})); edge.position.z = BED / 2; bedG.add(edge);
+const grp = new THREE.Group(), mgrp = new THREE.Group(); S3.add(grp, mgrp);
+const meshes = new Map();
+let dirty = true; window.__ctl = ctl; window.__cached = () => Object.keys(cache).length; const mark = () => { dirty = true; };
+function resize() { mark(); const w = host.clientWidth, h = host.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(host);
+function resetCam() { if (tab === 'model') { const s = mgrp.userData.r || 100; cam.position.set(s * 1.6, -s * 2.2, s * 1.4); ctl.target.set(0, 0, mgrp.userData.h / 2 || 0); } else { cam.position.set(0, -BED * 1.25, BED * .95); ctl.target.set(0, 0, 0); } ctl.update(); }
+resetCam(); (function loop() { requestAnimationFrame(loop); const ch = ctl.update(); if (ch || dirty || (ctl.autoRotate && !window.__pause)) { R.render(S3, cam); dirty = false; } })();
+function clear(g) { while (g.children.length) { const m = g.children.pop(); m.material.dispose(); } }
+function paintFlags() { mark(); const bad = collisions(); meshes.forEach((m, uid) => { m.material.emissive.setHex(bad.has(uid) ? 0x7a1010 : uid === sel ? 0x5a3510 : 0); }); return bad; }
+function drawPlate() {
+  mark(); clear(grp); meshes.clear(); const pl = plates();
+  if (!pl.length) { $('#ov').textContent = 'pusty stół – dodaj części w Katalogu'; return; }
+  if (plateIdx >= pl.length) plateIdx = 0; const cur = pl[plateIdx];
+  for (const it of cur.its) { const mesh = new THREE.Mesh(colored(it.id, it.oe), new THREE.MeshStandardMaterial({vertexColors: true, roughness: .55, metalness: .05, wireframe: wire}));
+    mesh.rotation.z = it.rz * Math.PI / 2; mesh.position.set(it.px, it.py, 0); mesh.userData.uid = it.uid; grp.add(mesh); meshes.set(it.uid, mesh); }
+  paintFlags(); drawPlateInfo();
+}
+const modelMat = new THREE.MeshStandardMaterial({color: 0xfa9549, roughness: .55, metalness: .05}), modelMesh = new THREE.Mesh(new THREE.BufferGeometry(), modelMat); modelMesh.visible = false; mgrp.add(modelMesh);
+let modelGrid = null;
+function drawModel() {
+  mark();
+  const m = focus && meta(focus); if (!m || !cache[focus]) { modelMesh.visible = false; $('#ov').textContent = 'wybierz model z listy'; return; }
+  const g = cache[focus].geo, sz = g.boundingBox.getSize(new THREE.Vector3()); modelMesh.geometry = g; modelMat.wireframe = wire; modelMesh.position.set(0, 0, sz.z / 2); modelMesh.visible = true; spin(true);
+  if (modelGrid) { mgrp.remove(modelGrid); modelGrid.geometry.dispose(); }
+  const gs = Math.max(sz.x, sz.y, 40) * 2.4; modelGrid = new THREE.GridHelper(gs, Math.max(4, Math.round(gs / 10)), 0x4a5068, 0x2c3142); modelGrid.rotation.x = Math.PI / 2; modelGrid.position.z = -.05; mgrp.add(modelGrid);
+  mgrp.userData = {r: sz.length(), h: sz.z}; $('#ov').textContent = `${focus} · ${fmt(sz.x)} × ${fmt(sz.y)} × ${fmt(sz.z)} mm`;
+}
+// przeciaganie obiektow
+const rc = new THREE.Raycaster(), ptr = new THREE.Vector2(), zp = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); let drag = null;
+function ndc(e) { const r = R.domElement.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(ptr, cam); }
+R.domElement.addEventListener('pointerdown', e => {
+  if (tab !== 'plate' || e.button !== 0) return; ndc(e); const hit = rc.intersectObjects(grp.children, false)[0];
+  if (!hit) { if (sel) { sel = null; paintFlags(); toolState(); } return; }
+  const uid = hit.object.userData.uid, it = items.find(i => i.uid === uid), pt = new THREE.Vector3(); rc.ray.intersectPlane(zp, pt);
+  sel = uid; drag = {it, dx: it.px - pt.x, dy: it.py - pt.y, moved: false}; ctl.enabled = false; R.domElement.setPointerCapture(e.pointerId); paintFlags(); toolState();
+});
+R.domElement.addEventListener('pointermove', e => { if (!drag) return; mark(); ndc(e); const pt = new THREE.Vector3(); if (!rc.ray.intersectPlane(zp, pt)) return;
+  const it = drag.it, L = lim(it); it.px = Math.max(-L.x, Math.min(L.x, pt.x + drag.dx)); it.py = Math.max(-L.y, Math.min(L.y, pt.y + drag.dy)); drag.moved = true; it.manual = true;
+  const m = meshes.get(it.uid); if (m) m.position.set(it.px, it.py, 0); paintFlags(); });
+const endDrag = () => { if (!drag) return; drag = null; ctl.enabled = true; summary(); };
+R.domElement.addEventListener('pointerup', endDrag); R.domElement.addEventListener('pointercancel', endDrag);
+
+// ---------- interfejs
+function toolState() { const has = !!sel; ['bRotZ', 'bFlip', 'bDup', 'bDel'].forEach(i => $('#' + i).disabled = !has || tab !== 'plate'); }
+function setTab(t) { mark(); tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelector('main').classList.toggle('hist', t === 'hist'); $('#camLeft').hidden = $('#campane').hidden = t !== 'cam'; window.camTab(t === 'cam'); $('#cardCat').hidden = t !== 'model'; $('#cardSet').hidden = $('#cardSettings').hidden = t !== 'plate';
+  $('#vtitle').textContent = t === 'cam' ? 'Kamera drukarki (tylko podgląd)' : t === 'plate' ? 'Podgląd stołu – X1 Carbon 256 × 256 mm' : t === 'model' ? 'Podgląd modelu' : '';
+  $('#viewbox').hidden = t === 'hist' || t === 'cam'; $('#histbox').hidden = t !== 'hist'; $('#pane-plate').hidden = t !== 'plate'; $('#pane-model').hidden = $('#pane-mhist').hidden = $('#sp2').hidden = $('#sp3').hidden = t !== 'model'; document.querySelector('main').classList.toggle('mcat', t === 'model');
+  bedG.visible = grp.visible = t === 'plate'; mgrp.visible = t === 'model'; spin(t === 'model');
+  ['bAuto', 'bRotZ', 'bFlip', 'bDup', 'bDel', 'plates'].forEach(i => $('#' + i).style.display = t === 'plate' ? '' : 'none'); $('#bOv').style.display = t === 'plate' ? '' : 'none'; $('#bWire').hidden = t !== 'model';
+  $('#tabinfo').textContent = t === 'plate' ? 'przeciągnij obiekt, aby go przesunąć' : t === 'model' ? 'LPM – obrót · PPM – przesuń · kółko – zoom' : '';
+  if (t === 'model') refreshModel(); if (t === 'hist') drawHist(); resetCam(); toolState(); if (t === 'plate') drawPlate(); }
+
+
+// ---------- kamera drukarki (z dawnego narzędzia „Podgląd drukarki”): obraz, status druku, pauza/stop/światło
+(() => {
+  let conn = false, last = '', onTab = false, loopId = 0, prevSt = null, prevErr = 0, ST = null, inited = false, tmr = null;
+  const img = $('#c_scr'), stage = $('#c_stage');
+  const setPill = (c, t) => { const p = $('#pr'); p.className = 'pill ' + c; p.lastElementChild.textContent = t; };
+  $('#c_go').onclick = async () => {
+    $('#c_chk').innerHTML = '<span class="note" style="grid-column:1/3">Sprawdzam połączenie…</span>';
+    try { const r = await api('/api/cam/connect', {host: $('#c_host').value.trim(), code: $('#c_code').value.trim(), mode: $('#c_mode').value, serial: $('#c_serial').value.trim(), remember: $('#c_rem').checked});
+      $('#c_chk').innerHTML = r.checks.map(c => `<i class="${c.ok ? 'ok' : 'no'}">${c.ok ? '✔' : '✖'}</i><span>${esc(c.title)}</span>${c.fix ? `<div class="cfix">${esc(c.fix)}</div>` : ''}`).join('');
+      if (r.started) { conn = true; last = ''; prevSt = null; prevErr = 0; $('#c_off').hidden = false; $('#c_code').value = ''; loop(); }
+    } catch (e) { $('#c_chk').innerHTML = `<i class="no">✖</i><span>${esc(e.message)}</span>`; }
+  };
+  $('#c_find').onclick = async () => { const b = $('#c_find'); b.disabled = true; b.textContent = 'szukam…';
+    try { const r = await api('/api/cam/discover', {}); const l = r.printers;
+      if (l.length) { $('#c_host').value = l[0].ip; $('#c_chk').innerHTML = l.map(x => `<i class="ok">✔</i><span>${esc(x.name || x.model || 'drukarka')} · ${esc(x.ip)}</span>`).join(''); }
+      else $('#c_chk').innerHTML = '<i class="no">✖</i><span>Nie widzę drukarki w tej sieci (inna podsieć/VLAN?). Wpisz IP z ekranu drukarki.</span>'; } catch (e) { $('#c_chk').textContent = e.message; }
+    b.disabled = false; b.textContent = 'Wykryj'; };
+  $('#c_off').onclick = async () => { await api('/api/cam/disconnect', {}); conn = false; loopId++; img.hidden = true; $('#c_ph').hidden = false; $('#c_off').hidden = true; $('#c_stale').hidden = true; setPill('', 'drukarka: rozłączona'); };
+  $('#c_snap').onclick = async () => { try { const r = await api('/api/cam/snapshot', {}); $('#c_snapinfo').textContent = 'Zapisano: ' + r.path; } catch (e) { $('#c_snapinfo').textContent = e.message; } };
+  $('#c_fit').onclick = () => stage.classList.toggle('fit');
+  $('#c_full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen(); };
+  async function loop() {
+    const my = ++loopId;
+    while (conn && onTab && my === loopId) {
+      try { const r = await fetch('/api/cam/frame?n=' + last, {headers: {'X-Token': TK}});
+        if (r.status === 200) { last = r.headers.get('X-N'); const u = URL.createObjectURL(await r.blob()); const nx = new Image(); nx.src = u;
+          try { await nx.decode(); } catch (e) { URL.revokeObjectURL(u); continue; }
+          const old = img.src; img.src = u; img.hidden = false; $('#c_ph').hidden = true; if (old.startsWith('blob:')) URL.revokeObjectURL(old); }
+        else await new Promise(s => setTimeout(s, r.status === 304 ? 40 : 300));
+      } catch (e) { await new Promise(s => setTimeout(s, 1000)); }
+    }
+  }
+  async function tick() { try { const S = await api('/api/cam/state');
+    if (!inited) { inited = true; if (S.cfg.host) $('#c_host').value = S.cfg.host; $('#c_serial').value = S.cfg.serial || (S.serials && S.serials[0]) || ''; $('#c_serials').innerHTML = (S.serials || []).map(x => `<option value="${esc(x)}">`).join(''); $('#c_mode').value = S.cfg.mode; if (S.cfg.saved_code) { $('#c_rem').checked = true; $('#c_code').placeholder = 'kod zapisany – zostaw puste'; } }
+    if (conn) { const ok = S.status === 'polaczony'; setPill(ok ? 'ok' : S.status === 'blad' ? 'bad' : '', ok ? 'drukarka: ' + S.host : S.status === 'blad' ? 'drukarka: błąd' : 'drukarka: łączenie…');
+      $('#c_info').textContent = S.status === 'blad' ? S.err : (S.w ? S.w + '×' + S.h + ' · ' + S.fps + ' kl./s' : ''); $('#c_stale').hidden = !(ok && S.age > 3); }
+    renderPr(S); } catch (e) {} }
+  const STATES = {IDLE: 'bezczynna', RUNNING: 'drukuje', PAUSE: 'wstrzymana', FINISH: 'zakończono', FAILED: 'błąd druku', PREPARE: 'przygotowanie', SLICING: 'przygotowanie'};
+  const fmtMin = m => m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min';
+  function banner(kind, txt) { const b = $('#c_alertbar'); b.className = 'calert ' + kind; $('#c_alerttxt').textContent = txt; b.hidden = false;
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('Druk 3D', {body: txt}); } catch (e) {} }
+  $('#c_alertok').onclick = () => { $('#c_alertbar').hidden = true; };
+  function renderPr(S) {
+    ST = S; const p = S.pr || {}, live = conn && S.mq === 'polaczony', st = p.gcode_state;
+    $('#c_mqs').textContent = !conn ? '' : S.mq === 'wylaczony' ? 'brak numeru seryjnego' : S.mq === 'polaczony' ? 'MQTT połączony' : S.mq.startsWith('blad') ? 'błąd MQTT' : 'łączenie…';
+    if (S.mq && S.mq.startsWith('blad')) $('#c_mqs').title = S.mq;
+    if (!conn || !st) $('#c_prbody').innerHTML = '<div class="note">' + (conn && S.mq !== 'wylaczony' ? 'Czekam na dane z drukarki…' : 'Podaj numer seryjny, żeby zobaczyć status druku.') + '</div>';
+    else {
+      const pct = p.mc_percent | 0, T = (a, b) => a == null ? '–' : Math.round(a) + (b ? ' / ' + Math.round(b) : '') + ' °C';
+      $('#c_prbody').innerHTML = `<div><b>${esc(STATES[st] || st)}</b>${p.subtask_name ? ' · ' + esc(p.subtask_name) : ''}</div><div class="cbar"><i style="width:${pct}%"></i></div>
+       <div class="cprgrid"><span>Postęp</span><span>${pct} %</span><span>Warstwa</span><span>${p.layer_num ?? '–'} / ${p.total_layer_num ?? '–'}</span>
+       <span>Pozostało</span><span>${st === 'RUNNING' && p.mc_remaining_time != null ? fmtMin(p.mc_remaining_time) : '–'}</span>
+       <span>Dysza</span><span>${T(p.nozzle_temper, p.nozzle_target_temper)}</span><span>Stół</span><span>${T(p.bed_temper, p.bed_target_temper)}</span>
+       <span>Komora</span><span>${T(p.chamber_temper)}</span>${p.hms ? `<span>Ostrzeżenia HMS</span><span style="color:var(--yellow)">${p.hms}</span>` : ''}</div>`;
+      if (prevSt !== null && st !== prevSt) {
+        if (st === 'FINISH') banner('good', 'Druk zakończony' + (p.subtask_name ? ': ' + p.subtask_name : ''));
+        else if (st === 'FAILED') banner('bad', 'Druk nieudany' + (p.subtask_name ? ': ' + p.subtask_name : ''));
+        else if (st === 'PAUSE') banner('warn', 'Druk wstrzymany' + (p.print_error ? ' (błąd ' + p.print_error.toString(16).toUpperCase() + ')' : '')); }
+      if (p.print_error && p.print_error !== prevErr) banner('bad', 'Błąd drukarki: ' + p.print_error.toString(16).toUpperCase().padStart(8, '0'));
+      prevSt = st; prevErr = p.print_error || 0; }
+    $('#c_pause').disabled = !(live && st === 'RUNNING'); $('#c_resume').disabled = !(live && st === 'PAUSE');
+    $('#c_stop').disabled = !(live && (st === 'RUNNING' || st === 'PAUSE')); $('#c_light').disabled = !live;
+    $('#c_light').textContent = p.light === 'on' ? '💡 Wyłącz światło komory' : '💡 Włącz światło komory';
+  }
+  async function cmd(c, confirm) { try { await api('/api/cam/cmd', {cmd: c, confirm: confirm === true}); $('#c_ctlinfo').textContent = 'Wysłano polecenie.'; } catch (e) { $('#c_ctlinfo').textContent = e.message; } }
+  $('#c_pause').onclick = () => { if (window.confirm('Wstrzymać druk?')) cmd('pause', true); };
+  $('#c_resume').onclick = () => cmd('resume');
+  $('#c_stop').onclick = () => { if (window.confirm('ZATRZYMAĆ druk? Tej operacji nie można cofnąć.') && window.confirm('Na pewno zatrzymać druk na stałe?')) cmd('stop', true); };
+  $('#c_light').onclick = () => cmd(ST && ST.pr.light === 'on' ? 'light_off' : 'light_on');
+  if (window.Notification && Notification.permission === 'default') $('#c_go').addEventListener('click', () => Notification.requestPermission(), {once: true});
+  // wywolywane z setTab: poza zakladka obraz nie jest pobierany, polaczenie i status zostaja
+  window.camTab = on => { onTab = on; if (on) { tick(); if (conn) { last = ''; loop(); } } };
+  tmr = setInterval(tick, 1500); tick();
+})();
+
+// ---------- rozciaganie paneli (zapamietywane); dwuklik na uchwycie = ustawienia domyslne
+(() => { const main = document.querySelector('main'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let sv = {}; try { sv = JSON.parse(localStorage.p3dlay || '{}'); } catch (e) {}
+  const apply = () => { for (const k of ['lw', 'rw', 'bh']) { if (sv[k]) main.style.setProperty('--' + k, sv[k] + 'px'); else main.style.removeProperty('--' + k); } };
+  apply();
+  const drag = (id, key, f) => { const el = $('#' + id);
+    el.ondblclick = () => { delete sv[key]; apply(); localStorage.p3dlay = JSON.stringify(sv); };
+    el.onpointerdown = e => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('on');
+      el.onpointermove = ev => { sv[key] = Math.round(f(ev, main.getBoundingClientRect())); apply(); };
+      el.onpointerup = () => { el.classList.remove('on'); el.onpointermove = el.onpointerup = null; localStorage.p3dlay = JSON.stringify(sv); }; }; };
+  drag('sp1', 'lw', (e, r) => clamp(e.clientX - r.left - 14, 240, 760));
+  drag('sp2', 'rw', (e, r) => clamp(r.right - 14 - e.clientX, 280, 900));
+  drag('sp3', 'bh', (e, r) => clamp(r.bottom - 14 - e.clientY, 90, 600)); })();
+async function refresh() {
+  const S = settings(); $('#infw').style.display = S.infm === 'c' ? 'grid' : 'none'; $('#infv').textContent = S.inf + ' %'; localStorage.p3d = JSON.stringify(Object.fromEntries(SET_IDS.map(i => [i, $('#' + i).value])));
+  const need = Object.keys(cart).filter(id => cart[id]); if (need.some(id => !cache[id] || !cache[id].an)) $('#ov').textContent = 'analizuję geometrię…';
+  await Promise.all(need.map(ensure)); sync(); derive(S); autoPlace(false);
+  drawSet(); drawPlate(); summary(); drawList(); toolState();
+}
+function summary() {
+  const S = settings(), pl = plates(); $('#plates').innerHTML = pl.length > 1 ? pl.map((_, i) => `<button class="btn sm ${i === plateIdx ? 'on' : ''}" data-i="${i}">Płyta ${i + 1}</button>`).join('') : '';
+  $('#plates').querySelectorAll('button').forEach(b => b.onclick = () => { plateIdx = +b.dataset.i; sel = null; drawPlate(); toolState(); });
+  const tg = pl.reduce((s, p) => s + p.its.reduce((a, i) => a + i.g, 0), 0), tt = pl.reduce((s, p) => s + plateMin(p.its.reduce((a, i) => a + i.g, 0), S), 0);
+  $('#sP').textContent = pl.length || '–'; $('#sG').textContent = tg ? fmt(tg) + ' g' : '–'; $('#sT').textContent = tg ? '~' + hm(tt) : '–'; $('#sC').textContent = tg ? fmt(tg / 1000 * S.price, 2) + ' zł' : '–';
+  $('#sTl').textContent = fit.n ? `czas (wg Twojej historii, ${fit.n} druków)` : 'czas druku (szac.)';
+  recs(S, pl); checklist(S, pl); hardware(); $('#send').disabled = !pl.length; if (pl.length) drawPlateInfo();
+}
+function drawPlateInfo() { const pl = plates(); if (!pl[plateIdx]) return; const g = pl[plateIdx].its.reduce((s, i) => s + i.g, 0); $('#ov').textContent = `płyta ${plateIdx + 1}/${pl.length} · ${pl[plateIdx].its.length} szt. · ${fmt(g)} g · ${hm(plateMin(g, settings()))}`; }
+function recs(S, pl) {
+  const Rr = [], add = (lvl, txt, btn) => Rr.push({lvl, txt, btn});
+  if (!items.length) { $('#recs').innerHTML = '<div class="rec"><span class="muted">Dodaj części w Katalogu – układ, podpory i rekomendacje pojawią się tutaj.</span></div>'; return; }
+  const bad = collisions(); if (bad.size) add('bad', `${bad.size} obiekt(y) nachodzą na siebie lub wychodzą poza stół (czerwone).`, ['Auto-ułóż', () => { autoPlace(true); drawPlate(); summary(); }]);
+  items.filter(i => i.unfit).forEach(i => add('bad', `${i.id} nie mieści się na stole (${fmt(i.w, 0)} × ${fmt(i.d, 0)} mm) – pominięty.`));
+  const slot = P.ams.find(s => s.type === S.mat); add(slot ? 'ok' : 'bad', slot ? `Materiał ${S.mat}: w AMS jest ${slot.name} (${slot.slot}) – zostanie użyty.` : `W AMS nie ma ${S.mat}. Załaduj filament albo zmień materiał.`);
+  const ids = [...new Set(items.map(i => i.id))], wants = {}; ids.forEach(id => { const r = meta(id).rec.material; if (r !== S.mat) (wants[r] = wants[r] || []).push(id); });
+  for (const [mt, l] of Object.entries(wants)) add('warn', `${l.join(', ')}: zalecany ${mt} (${meta(l[0]).rec.why})`, [`Ustaw ${mt}`, () => { $('#mat').value = mt; refresh(); }]);
+  ids.forEach(id => { const it = items.find(i => i.id === id);
+    if (it.ov > 1 && !it.supOn) add('warn', `${id}: nawisy ${fmt(it.ov)} cm² bez podpór – ryzyko wad.`, ['Włącz podpory', () => { $('#sup').value = 'auto'; refresh(); }]);
+    else if (it.supOn) add('ok', `${id}: podpory (${S.supt === 'tree' ? 'drzewa' : 'normalne'}) – nawisy ${fmt(it.ov)} cm², +${fmt(it.supG)} g na szt.`);
+    else if (S.ori === 'auto') { const a = cache[id].an, f = a[0].ov, b = a[cache[id].best].ov; if (cache[id].best && f - b > 1) add('ok', `${id}: auto-orientacja ${fmt(f)} → ${fmt(b)} cm² nawisów, podpory zbędne.`); } });
+  if (S.mat === 'PETG' && S.plate === 'smooth') add('warn', 'PETG na gładkiej PEI: użyj kleju w sztyfcie jako separatora, inaczej może przywrzeć do płyty.');
+  if (pl.length > 1) add('warn', `Całość nie mieści się na jednej płycie – ${pl.length} płyty drukowane po kolei.`);
+  add('', fit.n ? `Czas liczony z Twojej historii (${fit.n} druków, typowy błąd ±${Math.round(fit.err * 100)} %); masa ±15 %. Dokładne wartości poda slicer.` : 'Czas i masa to szacunek (±15–25 %). Dokładne wartości poda slicer przy wysyłce.');
+  $('#recs').innerHTML = Rr.map((r, i) => `<div class="rec ${r.lvl}"><span>${r.txt}</span>${r.btn ? `<button class="btn sm" data-i="${i}">${r.btn[0]}</button>` : ''}</div>`).join('');
+  $('#recs').querySelectorAll('button').forEach(b => b.onclick = () => Rr[+b.dataset.i].btn[1]());
+}
+const chkState = {};
+function checklist(S, pl) {
+  const L = [['clean', 'Stół czysty (bez resztek poprzedniego wydruku), odtłuszczony IPA przy odciskach palców'], ['plate', `Założona płyta: ${{textured: 'Textured PEI', smooth: 'Smooth PEI', cool: 'Cool plate'}[S.plate]}`],
+    ['fil', `Filament ${S.mat} suchy (${MATS[S.mat].dry} jeśli leżał otwarty) i załadowany do AMS`], ['noz', 'Dysza 0,4 mm, brak zatorów (czysta po poprzednim druku)']];
+  if (S.mat === 'PETG') L.push(['gl', 'PETG: sprawdź przyczepność, bez kleju na textured PEI (smooth – klej obowiązkowy)']);
+  if (pl.length > 1) L.push(['multi', `${pl.length} płyty: po każdej zdejmij wydruki i wyczyść stół`]);
+  if (hwList().some(h => /heat-set|insert/i.test(h.name))) L.push(['ins', `Po druku: wkładki gwintowane wciskaj lutownicą ${MATS[S.mat].ins}, prostopadle`]);
+  L.push(['prev', 'Podgląd warstw w slicerze obejrzany (nawisy, początek pierwszej warstwy)']);
+  $('#chk').innerHTML = items.length ? L.map(([k, t]) => `<label><input type="checkbox" data-k="${k}" ${chkState[k] ? 'checked' : ''}><span>${t}</span></label>`).join('') : '<span class="muted small">Pojawi się po dodaniu części.</span>';
+  $('#chk').querySelectorAll('input').forEach(c => c.onchange = () => chkState[c.dataset.k] = c.checked);
+}
+const realBom = m => (m?.bom || []).filter(b => !/^-+$/.test(b[1]));
+function hwList() {
+  const agg = {}; for (const [id, q] of Object.entries(cart)) { if (!q) continue; for (const [qs, name, note] of realBom(meta(id))) { const m = /(\d+)(?:\s*[–-]\s*(\d+))?/.exec(qs); if (!m) continue; const lo = +m[1], hi = +(m[2] || m[1]);
+    const a = agg[name] = agg[name] || {name, lo: 0, hi: 0, note, from: []}; a.lo += lo * q; a.hi += hi * q; if (!a.from.includes(id)) a.from.push(id); } }
+  return Object.values(agg);
+}
+function hardware() {
+  const h = hwList(); const noBom = Object.keys(cart).filter(id => cart[id] && !realBom(meta(id)).length);
+  $('#hw').innerHTML = !items.length ? '<span class="muted small">Pojawi się po dodaniu części.</span>' : (h.length ? `<table class="t"><tbody>${h.map(x => `<tr><td class="r"><b>${x.lo === x.hi ? x.lo : x.lo + '–' + x.hi}×</b></td><td>${esc(x.name)}<div class="muted small">${esc(x.from.join(', '))}</div></td></tr>`).join('')}</tbody></table>` : '<span class="muted small">Brak dodatkowych elementów.</span>') +
+    (noBom.length ? `<p class="note">Bez listy elementów w README (TODO): ${noBom.join(', ')}.</p>` : '');
+}
+const catOf = m => m.category || 'inne';
+async function openModel(id) { focus = id; await ensureGeo(id); drawList(); if (tab !== 'model') setTab('model'); else refreshModel(); }
+function drawList() {
+  const f = filt.toLowerCase(), cs = ['all', ...new Set(M.map(catOf))];
+  $('#chips').innerHTML = cs.map(c => `<button class="chip ${c === cat ? 'on' : ''}" data-c="${c}">${c === 'all' ? 'wszystkie' : c}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { cat = b.dataset.c; drawList(); });
+  $('#list').innerHTML = M.filter(m => (cat === 'all' || catOf(m) === cat) && (m.id + m.tagline).toLowerCase().includes(f)).map(m => `<div class="mrow ${focus === m.id ? 'on' : ''}" data-open="${m.id}"><b class="nm">${m.id}</b><span class="addg"><button class="sub" data-sub="${m.id}" title="Usuń jedną sztukę z zestawu" ${cart[m.id] ? '' : 'disabled style="opacity:.35;cursor:default"'}>−</button><button class="add" data-add="${m.id}" title="Dodaj do zestawu">${cart[m.id] ? cart[m.id] + '×' : '+'}</button></span><div class="tg"><small>${fmt(m.bbox[0], 0)}×${fmt(m.bbox[1], 0)}×${fmt(m.bbox[2], 0)} mm · ${m.rec.material}</small>${m.new ? '<span class="badge lab">nowy</span>' : ''}${m.source === 'reczny' ? '<span class="badge">ręczny</span>' : ''}</div></div>`).join('') || '<p class="note">Brak wyników.</p>';
+  $('#list').querySelectorAll('[data-open]').forEach(r => r.onclick = () => openModel(r.dataset.open));
+  $('#list').querySelectorAll('[data-sub]').forEach(b => b.onclick = e => { e.stopPropagation(); cart[b.dataset.sub] = Math.max(0, (cart[b.dataset.sub] || 0) - 1); refresh(); });
+  $('#list').querySelectorAll('[data-add]').forEach(b => b.onclick = e => { e.stopPropagation(); cart[b.dataset.add] = (cart[b.dataset.add] || 0) + 1; refresh(); });
+}
+function drawSet() {
+  const ids = Object.keys(cart).filter(id => cart[id] > 0); $('#navN').textContent = ids.length ? '(' + ids.reduce((s, i) => s + cart[i], 0) + ')' : '';
+  $('#setl').innerHTML = ids.length ? ids.map(id => { const m = meta(id); return `<div class="mrow" data-open="${id}"><b class="nm">${id}</b><div class="qty"><button data-id="${id}" data-d="-1">−</button><span>${cart[id]}</span><button data-id="${id}" data-d="1">+</button></div><small>${m ? fmt(m.bbox[0], 0) + '×' + fmt(m.bbox[1], 0) + '×' + fmt(m.bbox[2], 0) + ' mm' : ''}</small></div>`; }).join('') : '<p class="muted small" style="margin:6px 0">Zestaw jest pusty. Wybierz części w Katalogu albo dodaj poniżej.</p>';
+  $('#setn').textContent = ids.length ? 'Kliknij część, by zobaczyć ją w Katalogu.' : '';
+  $('#setl').querySelectorAll('[data-d]').forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.id; cart[id] = Math.max(0, (cart[id] || 0) + +b.dataset.d); refresh(); });
+  $('#setl').querySelectorAll('[data-open]').forEach(r => r.onclick = () => openModel(r.dataset.open));
+}
+function pickModal() {
+  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<div><div class="card-h"><h2>Dodaj części do zestawu</h2><button class="btn sm" data-x>Gotowe</button></div><input type="text" id="pq" placeholder="Szukaj…" style="width:100%"><div class="list pl" id="pl"></div></div>';
+  document.body.appendChild(m); const draw = () => { const f = $('#pq').value.toLowerCase(); m.querySelector('#pl').innerHTML = M.filter(x => (x.id + x.tagline).toLowerCase().includes(f)).map(x => `<div class="mrow ${cart[x.id] ? 'on' : ''}"><b class="nm">${x.id}</b><div class="qty"><button data-r="${x.id}" ${cart[x.id] ? '' : 'disabled'}>−</button><span>${cart[x.id] || 0}</span><button data-a="${x.id}">+</button></div><small>${esc(x.tagline).slice(0, 80)}</small></div>`).join('');
+    m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { cart[b.dataset.a] = (cart[b.dataset.a] || 0) + 1; refresh(); draw(); });
+    m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { cart[b.dataset.r] = Math.max(0, (cart[b.dataset.r] || 0) - 1); refresh(); draw(); }); };
+  m.querySelector('[data-x]').onclick = () => m.remove(); m.querySelector('#pq').oninput = draw; draw(); m.querySelector('#pq').focus();
+}
+// ---------- Katalog: referencje modelu
+const norm = s => s.toLowerCase().replace(/[_\s]+/g, '-');
+const histFor = m => H.filter(h => { const t = norm(h.title); return t.includes(norm(m.id)) || (m.id !== m.part && t.includes(norm(m.part)) && m.part.length > 8); });
+const labMatch = h => M.find(m => norm(h.title).includes(norm(m.id)));
+async function refreshModel() {
+  const m = focus && meta(focus), box = $('#pane-model'); if (!m) { box.innerHTML = '<div class="card"><span class="muted">Kliknij część na liście po lewej.</span></div>'; $('#pane-mhist').innerHTML = ''; return; }
+  const my = ++mTok; await ensureGeo(focus); if (my !== mTok) return; drawModel(); resetCam(); const S = settings(), c = cache[focus], inf = infOf(m), hist = histFor(m), sl = m.slicer || {}, rm = m.readme;
+  const mat = matOf(m), est = filamentG(m, {...S, mat, walls: +(sl.wall_loops || 3)}, inf), beds = {}; H.forEach(h => beds[h.bed] = (beds[h.bed] || 0) + 1);
+  const bedTop = Object.entries(beds).sort((a, b) => b[1] - a[1])[0];
+  const rw = rm.weight, rwn = rw && /(\d+(?:[.,]\d+)?)\s*g/.exec(rw); const rwv = rwn ? parseFloat(rwn[1].replace(',', '.')) : null;
+  const row = (a, b) => b ? `<tr><td class="muted">${a}</td><td>${b}</td></tr>` : '', bom = realBom(m);
+  box.innerHTML = `<div class="card"><div class="card-h"><h2>${esc(m.id)} <span class="badge ${m.status && m.status.includes('tested') ? 'ok' : ''}">${esc(m.status || '')}</span></h2>
+    <div style="display:flex;gap:6px">${m.source === 'reczny' ? '<button class="btn sm d" id="mDel">Usuń z katalogu</button>' : ''}<button class="btn sm" id="mDl" title="Zapisz plik STL w ~/Downloads">⭳ Pobierz STL</button><button class="btn sm" id="mSub" title="Usuń jedną sztukę z zestawu" ${cart[m.id] ? '' : 'disabled'}>−</button><button class="btn sm" id="mAdd">+ Do zestawu${cart[m.id] ? ' (' + cart[m.id] + ')' : ''}</button><button class="btn p sm" id="mPrint">Drukuj ▸</button></div></div>
+   <p class="muted" style="margin:0 0 6px">${esc(m.tagline)}</p>
+   <div class="cmp"><div><b>${rwv ? fmt(rwv, 1) + ' g' : '–'}</b><span>masa wg README (1 szt.)</span></div><div><b>${fmt(est)} g</b><span>szacunek z pliku STL (1 szt., profil części)</span></div><div><b>${hist.length ? fmt(hist[0].g) + ' g' : '–'}</b><span>ostatni druk z historii (płyta, ilość szt. nieznana)</span></div></div>
+   ${rwv && Math.abs(est / rwv - 1) > .4 ? `<div class="rec warn"><span>Rozbieżność: README ${fmt(rwv)} g, plik STL daje ~${fmt(est)} g. README może dotyczyć innej wersji pliku – do wyjaśnienia z autorem.</span></div>` : ''}
+   <div>
+    <h3>Jak drukować (profil)</h3><table class="t"><tbody>${row('Materiał', esc(rm.material || sl.filament_type || ''))}${row('Warstwa', sl.layer_height ? sl.layer_height + ' mm' : '')}${row('Ściany / góra / dół', sl.wall_loops ? `${sl.wall_loops} / ${sl.top_shell_layers} / ${sl.bottom_shell_layers}` : '')}${row('Wypełnienie', esc(rm.infill || (sl.sparse_infill_density ? sl.sparse_infill_density + ' ' + (sl.sparse_infill_pattern || '') : '')))}${row('Podpory', sl.enable_support === '1' ? 'tak (w projekcie)' : (rm.supports || (sl.enable_support === '0' ? 'nie' : '')))}${row('Czas (README)', esc(rm.time || ''))}${row('Płyta (Twoja historia)', bedTop ? `${bedTop[0]} (${bedTop[1]}/${H.length} druków)` : '')}${row('Wymiary', fmt(m.bbox[0], 0) + ' × ' + fmt(m.bbox[1], 0) + ' × ' + fmt(m.bbox[2], 0) + ' mm')}${row('Nawisy (orient. z pliku → auto)', '<span id="nawis">liczę…</span>')}</tbody></table>
+    <h3>Z czego drukować</h3><div class="reco"><b>Polecam: ${m.rec.material}.</b> ${esc(m.rec.why)}<div class="note">Rekomendacja autora aplikacji, nie z README.${rm.material && !rm.material.toUpperCase().includes(m.rec.material) ? ` W README: ${esc(rm.material)}.` : ''}</div></div>
+    <table class="t"><tbody>${Object.keys(MATS).map(k => `<tr><td><b>${k}</b></td><td class="r">${MATS[k].d} g/cm³</td><td>${MATN[k]}<div class="muted small">suszenie: ${MATS[k].dry}</div></td></tr>`).join('')}</tbody></table>
+    <h3>Elementy dodatkowe</h3>${bom.length ? `<table class="t"><tbody>${bom.map(b => `<tr><td class="r"><b>${esc(b[0])}×</b></td><td>${esc(b[1])}<div class="muted small">${esc(b[2])}</div></td></tr>`).join('')}</tbody></table>` : '<span class="muted small">Tylko druk (lub README bez listy – TODO).</span>'}</div></div>`;
+  $('#pane-mhist').innerHTML = `<div class="card"><div class="card-h"><h2>Historia druku tego modelu</h2></div><div class="hx" style="max-height:none;flex:1">${hist.length ? `<table class="t"><thead><tr><th>Data</th><th>Mat.</th><th class="r">g</th><th class="r">czas</th><th></th></tr></thead><tbody>${hist.map(h => `<tr><td>${h.start}</td><td>${h.mat}</td><td class="r">${fmt(h.g)}</td><td class="r">${hm(h.min)}</td><td><span class="badge ${h.ok ? 'ok' : 'no'}">${h.ok ? 'OK' : 'błąd'}</span></td></tr>`).join('')}</tbody></table><p class="note">Wartości dotyczą całej płyty (mogło być kilka sztuk).</p>` : '<span class="muted small">Brak druków tej części w dostępnej historii.</span>'}</div></div>`;
+  getAn(focus).then(() => { const e = $('#nawis'); if (e && my === mTok) e.textContent = `${fmt(c.an[0].ov)} → ${fmt(c.an[c.best].ov)} cm²${c.best ? ' (odwrócona)' : ''}`; });
+  if ($('#mSub')) $('#mSub').onclick = () => { cart[m.id] = Math.max(0, (cart[m.id] || 0) - 1); refresh().then(refreshModel); };
+  $('#mAdd').onclick = () => { cart[m.id] = (cart[m.id] || 0) + 1; refresh().then(refreshModel); };
+  $('#mPrint').onclick = async () => { if (!cart[m.id]) cart[m.id] = 1; applyProfile(m, true); await refresh(); setTab('plate'); };
+  $('#mDl').onclick = async e => { const b = e.currentTarget; b.disabled = true;
+    try { const r = await api('/api/export', {id: m.id}); b.textContent = '✓ Zapisano: ' + r.path.replace(/^\/home\/[^/]+/, '~') + ' (' + fmtSize(r.size) + ')'; b.title = 'Kliknij, aby otworzyć folder'; b.disabled = false;
+      b.onclick = () => api('/api/reveal', {path: r.path}).catch(() => {}); }
+    catch (er) { b.disabled = false; b.textContent = '⭳ Pobierz STL'; alert(er.message); } };
+  if ($('#mDel')) $('#mDel').onclick = async () => { if (!confirm('Usunąć model z katalogu?')) return; await api('/api/delete', {id: m.id}); delete cart[m.id]; await reloadModels(); focus = M[0] && M[0].id; setTab('model'); };
+}
+function applyProfile(m, quiet) {
+  const sl = m.slicer || {}; $('#mat').value = matOf(m); $('#infm').value = 'auto'; if (sl.wall_loops) $('#walls').value = sl.wall_loops; if (sl.layer_height) $('#layer').value = sl.layer_height;
+  if (sl.sparse_infill_pattern && [...$('#pat').options].some(o => o.value === sl.sparse_infill_pattern)) $('#pat').value = sl.sparse_infill_pattern;
+  $('#sup').value = sl.enable_support === '0' ? 'off' : 'auto'; $('#ori').value = 'file'; if (!quiet) refresh();
+}
+// ---------- Historia
+function drawHist() {
+  const ok = H.filter(h => h.ok), tot = H.reduce((s, h) => s + h.g, 0), byMat = {}; H.forEach(h => byMat[h.mat] = (byMat[h.mat] || 0) + h.g);
+  $('#histbox').innerHTML = !H.length ? '<p class="muted">Brak historii (nie znaleziono pamięci podręcznej Bambu Studio). Aplikacja będzie ją zapisywać po prawdziwych wysyłkach.</p>' :
+   `<div class="sum"><div><b>${H.length}</b><span>ostatnich druków (z Bambu Studio)</span></div><div><b>${Math.round(ok.length / H.length * 100)} %</b><span>zakończone sukcesem</span></div><div><b>${fmt(tot / 1000, 2)} kg</b><span>${Object.entries(byMat).map(([k, v]) => k + ' ' + fmt(v, 0) + ' g').join(' · ')}</span></div><div><b>${fit.n ? fmt(fit.b * 60, 0) + ' s/g' : '–'}</b><span>${fit.n ? `czas ≈ ${fmt(fit.a, 0)} min + ${fmt(fit.b * 60, 0)} s na gram (±${Math.round(fit.err * 100)} %)` : 'za mało danych do modelu czasu'}</span></div></div>
+   <div class="hx"><table class="t"><thead><tr><th>Data</th><th>Zadanie</th><th>Mat.</th><th class="r">Masa</th><th class="r">Czas</th><th>Płyta</th><th>Wynik</th></tr></thead><tbody>${H.map(h => { const lm = labMatch(h); return `<tr class="${lm ? 'lab' : ''}" ${lm ? `data-m="${lm.id}"` : ''}><td>${h.start}</td><td>${esc(h.title)} ${lm ? '<span class="badge lab">lab</span>' : ''}</td><td>${h.mat}</td><td class="r">${fmt(h.g)} g</td><td class="r">${hm(h.min)}</td><td>${esc(h.bed.replace('_plate', ''))}</td><td><span class="badge ${h.ok ? 'ok' : 'no'}">${h.ok ? 'OK' : 'błąd'}</span></td></tr>`; }).join('')}</tbody></table></div>
+   <p class="note">Źródło: lokalna pamięć podręczna Bambu Studio na tym komputerze (ostatnie zadania z Twojego konta). Dane zostają lokalnie. „lab” = zadanie pasuje do części z lab-mechanics – kliknij, by otworzyć.</p>`;
+  $('#histbox').querySelectorAll('tr.lab').forEach(r => r.onclick = () => openModel(r.dataset.m));
+}
+// ---------- zdarzenia
+$('#q').oninput = e => { filt = e.target.value; drawList(); };
+$('#bPick').onclick = pickModal;
+async function reloadModels() { M = await api('/api/models'); drawList(); drawSet(); }
+async function syncInfo() { try { const s = await api('/api/sync/status'), l = s.last; $('#syncl').textContent = s.state === 'running' ? s.msg : s.state === 'error' ? 'Błąd synchronizacji: ' + s.msg : l ? `GitHub: ${l.time}, commit ${l.commit}, ${l.count} modeli${l.added.length ? ', nowe: ' + l.added.length : ''}` : 'Wbudowana migawka katalogu – kliknij ⟳ GitHub, by pobrać aktualne modele.'; return s; } catch (e) { return {}; } }
+$('#bSync').onclick = async () => { $('#bSync').disabled = true; await api('/api/sync', {}); let s; do { await new Promise(r => setTimeout(r, 1200)); s = await syncInfo(); } while (s.state === 'running'); $('#bSync').disabled = false;
+  if (s.state === 'done') { await reloadModels(); const r = s.result; $('#syncl').textContent = `Gotowe: ${r.count} modeli (commit ${r.commit}), nowe: ${r.added.length ? r.added.join(', ') : 'brak'}${r.removed.length ? ', usunięte: ' + r.removed.join(', ') : ''}.`; } };
+$('#bAddStl').onclick = async () => {
+  const path = await pick({title: 'Wybierz plik STL (binarny)', exts: ['.stl']}); if (!path) return;
+  const base = path.split('/').pop().replace(/\.stl$/i, ''), m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div><div class="card-h"><h2>Dodaj model ręcznie</h2><button class="btn sm" data-x>Anuluj</button></div><div class="form">
+   <label>Plik</label><span class="small muted" style="word-break:break-all">${esc(path)}</span><label>Nazwa</label><input type="text" id="an" value="${esc(base)}"><label>Opis</label><input type="text" id="at" placeholder="np. uchwyt kamery">
+   <label>Kategoria</label><select id="ac">${['holder', 'bracket', 'mount', 'jig', 'enclosure', 'case', 'cover', 'adapter', 'tool', 'inne'].map(c => `<option>${c}</option>`).join('')}</select>
+   <label>Materiał</label><select id="am"><option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option></select><label>Wypełnienie %</label><input type="number" id="ai" value="20" min="5" max="100" step="5" style="width:100%"></div>
+   <div class="msg warn" id="ae" hidden></div><div class="row"><button class="btn p" id="ag">Dodaj do katalogu</button></div></div>`;
+  document.body.appendChild(m); m.querySelector('[data-x]').onclick = () => m.remove();
+  m.querySelector('#ag').onclick = async () => { try { const r = await api('/api/add', {path, name: m.querySelector('#an').value, tagline: m.querySelector('#at').value, category: m.querySelector('#ac').value, material: m.querySelector('#am').value, infill: +m.querySelector('#ai').value});
+    await reloadModels(); m.remove(); await openModel(r.id); } catch (e) { const x = m.querySelector('#ae'); x.hidden = false; x.textContent = e.message; } };
+};
+SET_IDS.forEach(i => $('#' + i).oninput = refresh); $('#applyProf').onclick = () => { const m = meta(Object.keys(cart).find(k => cart[k])) || meta(focus); if (m) applyProfile(m); };
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('#bReset').onclick = resetCam; $('#bAuto').onclick = () => { autoPlace(true); drawPlate(); summary(); };
+$('#bOv').onclick = e => { showOv = !showOv; e.target.classList.toggle('on', showOv); drawPlate(); };
+$('#bWire').onclick = e => { wire = !wire; e.target.classList.toggle('on', wire); drawModel(); };
+const selItem = () => items.find(i => i.uid === sel);
+function rot() { const it = selItem(); if (!it) return; it.rz = (it.rz + 1) % 4; derive(settings()); it.manual = true; const L = lim(it); it.px = Math.max(-L.x, Math.min(L.x, it.px)); it.py = Math.max(-L.y, Math.min(L.y, it.py)); drawPlate(); summary(); }
+$('#bRotZ').onclick = rot;
+$('#bFlip').onclick = () => { const it = selItem(); if (!it) return; it.oi = (it.oe + 1) % 6; derive(settings()); autoPlace(false); drawPlate(); summary(); };
+$('#bDup').onclick = () => { const it = selItem(); if (!it) return; cart[it.id]++; refresh(); };
+function del() { const it = selItem(); if (!it) return; items.splice(items.indexOf(it), 1); cart[it.id]--; sel = null; refresh(); }
+$('#bDel').onclick = del;
+addEventListener('keydown', e => { if (/input|select|textarea/i.test(e.target.tagName) || tab !== 'plate') return; if (e.key === 'Delete' || e.key === 'Backspace') del(); else if (e.key === 'r' || e.key === 'R') rot(); });
+$('#send').onclick = () => {
+  const S = settings(), m = document.createElement('div'), pl = plates(); m.className = 'modal';
+  const lines = pl.map((p, i) => { const g = p.its.reduce((s, x) => s + x.g, 0); return `<li>Płyta ${i + 1}: ${p.its.length} szt., ${fmt(g)} g, ~${hm(plateMin(g, S))}</li>`; }).join(''), open = [...document.querySelectorAll('#chk input')].filter(c => !c.checked).length;
+  m.innerHTML = `<div><div class="card-h"><h2>Wysyłka do druku (demo)</h2><button class="btn sm" data-x>Zamknij</button></div>
+   <div class="demo">Tryb demo – poniżej pokazuję, co zrobi wersja docelowa. Nic nie jest wysyłane.</div>
+   <ol class="steps"><li><b>Przygotowanie projektu:</b> ${items.length} szt., ${S.mat}, warstwa ${S.layer} mm, ${S.walls} ściany, wypełnienie ${S.infm === 'auto' ? 'z profilu części' : S.inf + ' % ' + S.pat}, podpory: ${S.sup}/${S.supt}, brim: ${S.brim}, płyta: ${S.plate}.<ul>${lines}</ul></li>
+   <li><b>Slicing</b> w Bambu Studio (CLI), profil X1C 0.4 mm, pozycje obiektów jak na podglądzie – <span class="sk">pominięto w demo</span></li>
+   <li><b>Podgląd ścieżki narzędzia i zatwierdzenie</b> przez Ciebie – <span class="sk">pominięto w demo</span></li>
+   <li><b>Lista kontrolna:</b> ${open ? `${open} pozycji niezaznaczonych` : 'wszystko zaznaczone'}.</li>
+   <li><b>Wysłanie</b> przez sieć lokalną do drukarki i start po potwierdzeniu „stół jest czysty” – <span class="sk">pominięto w demo</span></li></ol>
+   <div class="msg" id="mm" hidden></div><div class="row"><button class="btn p" id="go">Symuluj wysyłkę</button></div></div>`;
+  document.body.appendChild(m); m.querySelector('[data-x]').onclick = () => m.remove();
+  m.querySelector('#go').onclick = async () => { const r = await api('/api/send', {items: Object.entries(cart).map(([id, qty]) => ({id, qty})), settings: S}); const e = m.querySelector('#mm'); e.hidden = false; e.className = 'msg warn'; e.textContent = r.message; };
+};
+(async () => {
+  try { const s = JSON.parse(localStorage.p3d || '{}'); SET_IDS.forEach(i => { const el = $('#' + i), v = s[i]; if (v == null || (el.options && ![...el.options].some(o => o.value === v))) return; el.value = v; }); } catch (e) {}
+  [M, P, H] = await Promise.all([api('/api/models'), api('/api/printer'), api('/api/history').catch(() => [])]); fitTime();
+  $('#ams').innerHTML = P.ams.map(s => `<div><i style="background:${s.color || 'transparent'}"></i>${s.slot} ${s.type || '—'}</div>`).join('');
+  const h = /demo=([^&]+)/.exec(location.hash); if (h) h[1].split(',').forEach(x => { const [id, q] = x.split(':'); if (meta(id)) cart[id] = +q || 1; });
+  const t = /tab=(\w+)/.exec(location.hash), f = /focus=([\w-]+)/.exec(location.hash); if (f && meta(f[1])) focus = f[1];
+  if (!M.length) setTimeout(() => $('#bSync').click(), 500);  // pusty katalog: pierwsze pobranie z GitHuba
+  if (!focus && M.length) focus = (M.find(m => m.id === 'mount-din-rail-base') || M[0]).id;
+  await ensureGeo(focus); setTab('model'); drawList(); drawSet(); syncInfo(); await refresh(); setTab(t ? (t[1] === 'cat' ? 'model' : t[1]) : 'model');
+  setTimeout(async () => { for (const m of [...M].sort((a, b) => a.tris - b.tris)) { try { await ensureGeo(m.id); } catch (e) {} await new Promise(r => setTimeout(r, 60)); } }, 800);
+  if (/pick=1/.test(location.hash)) pickModal();
+  setInterval(() => api('/api/ping').catch(() => {}), 5000);
+})();
+</script>
+</body>
+</html>

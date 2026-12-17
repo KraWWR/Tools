@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # korzen pac
 PY = sys.executable
 
 # ---- aktualizacja: porownanie z downloads/version.json na stronie, pobranie paczki, weryfikacja sha256, podmiana plikow ----
-BASE = "https://krawwr.github.io/Tools/downloads/"
+BASE = os.environ.get("KRAWWR_BASE") or "https://krawwr.github.io/Tools/downloads/"
 SWAP = ["hub.py", "appwin.py", "hub", "tools", "wheels", "start.sh", "install.sh", "README.md", "VERSION"]
 UPD = {"busy": False}
 
@@ -28,14 +28,15 @@ def _get(url, limit):
 
 HUB_PATHS = ["hub.py", "appwin.py", "hub", "start.sh", "install.sh", "README.md", "wheels"]
 SHARED = ["tools/srvbase.py", "tools/shared.css", "tools/shared.js"]
-TOOL_IDS = ("dali", "battery", "tablet", "flash", "production")
+TOOL_IDS = ("dali", "battery", "tablet", "flashprod", "bambu", "print3d")
+EXTRA_DIRS = {"flashprod": ["tools/flash", "tools/production"]}  # moduly uzywane przez narzedzie obok jego wlasnego katalogu
 
 
 def comp_paths(c):
     """Pliki nalezace do skladnika: 'hub' albo id narzedzia. Narzedzia na srvbase biora tez pliki wspolne."""
     if c == "hub": return list(HUB_PATHS)
     if c not in TOOL_IDS: raise ValueError("nieznany skladnik: " + str(c))
-    return ["tools/" + c, "tools/updater.py", "tools/i18n.js", "tools/srvbase.py"] + [x for x in SHARED if x != "tools/srvbase.py"]
+    return ["tools/" + c] + EXTRA_DIRS.get(c, []) + ["tools/updater.py", "tools/appapi.py", "tools/appmenu.js", "tools/changelog.json", "tools/i18n.js", "tools/srvbase.py"] + [x for x in SHARED if x != "tools/srvbase.py"]
 
 
 def _walk(root, rel):
@@ -73,8 +74,15 @@ def update_check(component=None):
             "dev": os.path.isdir(os.path.join(HERE, ".git")), "info": info}
 
 
-def update_apply(component=None):
-    c = update_check(component)
+def update_apply(component=None, target=None):
+    """target = wpis z releases.json ({version,file,sha256,size}) -> instalacja WSKAZANEJ (np. starszej) wersji calej paczki."""
+    if target:
+        if not re.fullmatch(r"[0-9a-f]{6,64}", str(target.get("version", ""))) or not re.fullmatch(r"[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)?\.zip", str(target.get("file", ""))) or ".." in target["file"]:
+            raise RuntimeError("niepoprawny wpis wersji")
+        c = {"dev": os.path.isdir(os.path.join(HERE, ".git")), "available": target["version"] != local_version(), "info": target}
+        component = None
+    else:
+        c = update_check(component)
     if c["dev"]: raise RuntimeError("To kopia deweloperska (jest .git) - aktualizacja wylaczona")
     if not c["available"]: return {"ok": True, "updated": False}
     info = c["info"]
@@ -128,10 +136,10 @@ def api_check(component=None):
         return {"error": f"Nie mozna sprawdzic: {ex}", "current": local_version()}
 
 
-def api_apply(component=None):
+def api_apply(component=None, target=None):
     """Podmienia pliki paczki, ale NIE restartuje narzedzia (nie przerywamy trwajacego pomiaru) - uzytkownik zamyka i otwiera narzedzie."""
     if not supported(): raise RuntimeError("Aktualizacja niedostepna w tej kopii")
     if UPD["busy"]: raise RuntimeError("Aktualizacja juz trwa")
     UPD["busy"] = True
-    try: return update_apply(component)
+    try: return update_apply(component, target)
     finally: UPD["busy"] = False

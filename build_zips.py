@@ -43,6 +43,11 @@ Instalacja jako aplikacja (wpis w menu + ikona, do przypiecia do paska): ./insta
 """
 
 
+START_FLASHPROD = """#!/bin/sh
+# Flash / Produkcja VX3/VX4 (Linux). Wymaga python3, Chrome/Edge/Brave, pkexec lub sudo. Przelacznik FLASH / PROD w oknie.
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+exec python3 tools/flashprod/launch.py "$@"
+"""
 START_FLASH = """#!/bin/sh
 # Flashowanie VX3/VX4 (Linux). Wymaga python3, Chrome/Edge/Brave, rpiboot (~/usbboot), pkexec lub sudo.
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
@@ -53,6 +58,12 @@ START_PROD = """#!/bin/sh
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 exec python3 tools/production/launch.py "$@"
 """
+README_FLASHPROD = """# Flash / Produkcja VX3 / VX4 (Linux)
+
+Jedna aplikacja z przelacznikiem FLASH / PROD: zapis obrazu na eMMC modulu CM przez USB (rpiboot) albo procedura produkcyjna (test_vertex.py).
+Obrazow ani pakietu produkcyjnego nie dolaczamy - wskazujesz je w oknie (domyslna biblioteka plikow: ~/Vertex-OS).
+Wymagania: python3, Chrome/Edge/Brave (opcjonalnie), libusb-1.0, pkexec (lub sudo), xz (dla .img.xz).
+\n1. Rozpakuj, w terminalu w tym folderze: ./start.sh\n2. Instalacja jako aplikacja: ./install.sh\n"""
 README_FLASH = """# Flashowanie VX3 / VX4 (Linux)
 
 Zapis obrazu systemu na eMMC modulu CM przez USB (rpiboot). Obrazow nie dolaczamy - wskazujesz plik .img lub .img.xz.
@@ -132,10 +143,8 @@ build("pomiar-baterii-linux.zip", "pomiar-baterii", ["appwin.py", "install.sh", 
       [("start.sh", START_BATTERY, 0o755), ("README.txt", README_BATTERY, 0o644)])
 build("sterowanie-tabletem-linux.zip", "sterowanie-tabletem", ["appwin.py", "install.sh", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "tools/tablet"],
       [("start.sh", START_TABLET, 0o755), ("README.txt", README_TABLET, 0o644)])
-build("flashowanie-linux.zip", "flashowanie", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "install.sh", "tools/flash"],
-      [("start.sh", START_FLASH, 0o755), ("README.txt", README_FLASH, 0o644)])
-build("procedura-produkcyjna-linux.zip", "procedura-produkcyjna", ["appwin.py", "tools/srvbase.py", "tools/shared.css", "tools/shared.js", "install.sh", "tools/production"],
-      [("start.sh", START_PROD, 0o755), ("README.txt", README_PROD, 0o644)])
+build("flash-produkcja-linux.zip", "flash-produkcja", ["appwin.py", "tools/srvbase.py", "tools/appapi.py", "tools/appmenu.js", "tools/updater.py", "tools/i18n.js", "tools/shared.css", "tools/shared.js", "install.sh", "tools/flash", "tools/production", "tools/flashprod"],
+      [("start.sh", START_FLASHPROD, 0o755), ("README.txt", README_FLASHPROD, 0o644)])
 HUB_RELS = ["appwin.py", "hub.py", "hub", "start.sh", "install.sh", "tools", "wheels", "README.md"]
 _h = hashlib.sha256()
 for _rel in HUB_RELS:
@@ -153,4 +162,19 @@ _comps = {c: _u.comp_hash(ROOT, c) for c in ("hub",) + _u.TOOL_IDS}
 json.dump({"version": VERSION, "components": _comps, "file": "krawwr-tools-linux.zip", "sha256": hashlib.sha256(open(_z, "rb").read()).hexdigest(),
            "size": os.path.getsize(_z), "built": _old.get("built") if _old.get("version") == VERSION else time.strftime("%Y-%m-%d")},
           open(os.path.join(OUT, "version.json"), "w"), indent=1)
-print("wersja", VERSION)
+# --- rejestr wydan: archiwum ostatnich wersji (do powrotu z poziomu apki) + releases.json
+ARCH = os.path.join(OUT, "archive"); os.makedirs(ARCH, exist_ok=True)
+KEEP_RELEASES = 8
+_rel = []
+try: _rel = json.load(open(os.path.join(OUT, "releases.json")))["releases"]
+except Exception: pass
+_cur = {"version": VERSION, "file": f"archive/krawwr-tools-{VERSION}.zip", "sha256": hashlib.sha256(open(_z, "rb").read()).hexdigest(), "size": os.path.getsize(_z),
+        "built": _old.get("built") if _old.get("version") == VERSION else time.strftime("%Y-%m-%d")}
+import shutil as _sh
+_sh.copyfile(_z, os.path.join(ARCH, f"krawwr-tools-{VERSION}.zip"))
+_rel = [_cur] + [r for r in _rel if r["version"] != VERSION]
+for r in _rel[KEEP_RELEASES:]:
+    try: os.remove(os.path.join(OUT, r["file"]))
+    except OSError: pass
+json.dump({"releases": _rel[:KEEP_RELEASES]}, open(os.path.join(OUT, "releases.json"), "w"), indent=1)
+print("wersja", VERSION, "| wydan w rejestrze:", len(_rel[:KEEP_RELEASES]))

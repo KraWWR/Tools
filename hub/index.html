@@ -48,6 +48,7 @@ polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)
  <div class="grp"><h3 data-i="theme">Motyw</h3><div class="seg" id="seg-theme"><button data-v="dark" data-i="dark">Ciemny</button><button data-v="light" data-i="light">Jasny</button></div></div>
  <div class="grp"><h3 data-i="lang">Język</h3><div class="seg" id="seg-lang"><button data-v="pl">Polski</button><button data-v="en">English</button></div></div>
  <div class="grp"><button class="upd" id="resetorder" data-i="resetorder" style="width:100%">Przywróć domyślną kolejność kafli</button></div>
+ <div class="grp"><button class="upd" id="vers" style="width:100%">Wersje i powrót do starszej…</button></div>
  <div class="grp"><label><input type="checkbox" id="autoclose" checked><span data-i="autoclose">Ukryj to okno po wybraniu narzędzia (otworzysz je ponownie z paska)</span></label></div>
 </div></div></div></header>
 <main><h2 data-i="tools">Narzędzia</h2><div class="grid" id="grid"></div></main>
@@ -60,6 +61,8 @@ const ICONS={
  battery:'<rect x="76" y="96" width="92" height="68" rx="10" fill="none" stroke="#fbfbfc" stroke-width="11"/><path d="M182 116v28" stroke="#fbfbfc" stroke-width="11" stroke-linecap="round"/><path d="M96 114v32M118 114v32M140 114v32" stroke="#fa9549" stroke-width="10" stroke-linecap="round"/>',
  tablet:'<rect x="82" y="86" width="92" height="70" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M108 120l14 14 26-30" fill="none" stroke="#fa9549" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
  flash:'<path d="M138 70 100 134h26l-8 52 40-68h-27z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/>',
+ bambu:'<path d="M128 80 170 102v50l-42 22-42-22v-50z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/><path d="M86 102l42 22 42-22M128 124v50" fill="none" stroke="#fa9549" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
+ print3d:'<path d="M128 74 176 100v56l-48 26-48-26v-56z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/><path d="M80 100l48 26 48-26M128 126v56" fill="none" stroke="#fa9549" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
  prod:'<rect x="90" y="78" width="76" height="100" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M106 108h44M106 130h44M106 152h26" stroke="#fa9549" stroke-width="9" stroke-linecap="round"/>'};
 const hex=i=>`<svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/>${ICONS[i]||''}</svg>`;
 
@@ -135,4 +138,6 @@ init().catch(e=>{$('#pill').className='pill bad';$('#pt').textContent=L('nocon')
 // sygnał „okno żyje” z workera (nie jest dławiony w tle)
 const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),5000)'],{type:'text/javascript'})));
 w.onmessage=()=>api('/api/tools').catch(()=>{$('#pill').className='pill bad';$('#pt').textContent=L('nocon')});
-</script></body></html>
+window.APPMENU_HUB=true;
+$('#vers').onclick=e=>{e.stopPropagation();$('#setpop').hidden=true; window.AppMenu&&window.AppMenu.toggle();};
+</script><script src="/appmenu.js"></script></body></html>

@@ -68,7 +68,7 @@ def browse(path, exts=None, dirs_only=False):
     return {"path": p, "parent": os.path.dirname(p) if p != "/" else None, "entries": ents[:1000]}
 
 
-def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=None):
+def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=None, static=None):
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=port)
@@ -78,7 +78,10 @@ def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=Non
     COMP = os.path.basename(os.path.dirname(os.path.abspath(html_file)))  # id narzedzia = nazwa katalogu
     shared = {"/shared.css": ("text/css", open(os.path.join(HERE, "shared.css"), "rb").read()),
               "/shared.js": ("application/javascript", open(os.path.join(HERE, "shared.js"), "rb").read()),
-              "/i18n.js": ("application/javascript", open(os.path.join(HERE, "i18n.js"), "rb").read())}
+              "/i18n.js": ("application/javascript", open(os.path.join(HERE, "i18n.js"), "rb").read()),
+              "/appmenu.js": ("application/javascript", open(os.path.join(HERE, "appmenu.js"), "rb").read())}
+    for _p, _f in (static or {}).items():  # dodatkowe pliki statyczne narzedzia (np. biblioteki JS), tylko do odczytu
+        shared[_p] = ("application/javascript", open(_f, "rb").read())
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *x): pass
@@ -102,7 +105,14 @@ def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=Non
                 if u.path == "/api/ls":
                     return self._json(200, browse(q.get("path"), (q.get("exts") or "").split(",") if q.get("exts") else None,
                                                   q.get("dirs") == "1"))
-                if u.path == "/api/ui": return self._json(200, load_ui())
+                if u.path == "/api/back": return self._json(200, {"ok": appwin.back_to_hub()})
+                if u.path == "/api/ui":
+                    if body: save_ui(body)
+                    return self._json(200, load_ui())
+                if u.path.startswith("/api/app/"):
+                    import appapi
+                    r = appapi.handle("POST" if body is not None else "GET", u.path, q, body or {})
+                    if r: return self._json(*r)
                 if u.path == "/api/update/check": return self._json(200, updater.api_check(COMP))
                 if u.path == "/api/update/apply":
                     try: return self._json(200, updater.api_apply(COMP))

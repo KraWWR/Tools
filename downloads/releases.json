@@ -1,0 +1,11 @@
+{
+ "releases": [
+  {
+   "version": "f214835559",
+   "file": "archive/krawwr-tools-f214835559.zip",
+   "sha256": "39823344ab2c3102a155c188c289e73d955d0ac76bd6952c2c084fa0a7f6de79",
+   "size": 26825900,
+   "built": "2026-12-17"
+  }
+ ]
+}

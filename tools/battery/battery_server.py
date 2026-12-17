@@ -122,7 +122,12 @@ def api_dirs(d):
     return _sb.browse(d.get("path") or os.path.join(os.path.expanduser("~"), "Downloads"), None, True)
 
 
-ROUTES = {"/api/dirs": api_dirs, "/api/ui": lambda d: _load_ui(), "/api/update/check": lambda d: _uc(), "/api/update/apply": api_update_apply, "/api/save": api_save, "/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close}
+def api_ui(d):
+    if d.get("lang") or d.get("theme"): _sb.save_ui(d)
+    return _load_ui()
+
+
+ROUTES = {"/api/dirs": api_dirs, "/api/ui": api_ui, "/api/update/check": lambda d: _uc(), "/api/update/apply": api_update_apply, "/api/save": api_save, "/api/open": api_open, "/api/send": api_send, "/api/query": api_query, "/api/close": api_close, "/api/back": lambda d: {"ok": __import__("appwin").back_to_hub()}}
 
 
 class H(BaseHTTPRequestHandler):
@@ -151,6 +156,16 @@ class H(BaseHTTPRequestHandler):
             b = open(os.path.join(os.path.dirname(HERE), "i18n.js"), "rb").read()
             self.send_response(200); self.send_header("Content-Type", "application/javascript")
             self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        elif path == "/appmenu.js":
+            b = open(os.path.join(os.path.dirname(HERE), "appmenu.js"), "rb").read()
+            self.send_response(200); self.send_header("Content-Type", "application/javascript")
+            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        elif path.startswith("/api/app/"):
+            if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
+            import appapi
+            from urllib.parse import urlparse, parse_qs
+            u = urlparse(self.path); r = appapi.handle("GET", u.path, {k: v[0] for k, v in parse_qs(u.query).items()}, {})
+            self._json(*(r or (404, {"error": "not found"})))
         elif path == "/api/ping":
             if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
             LAST_PING[0] = time.time(); self._json(200, {})
@@ -163,6 +178,11 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._host_ok() or self.headers.get("X-Token") != TOKEN:
             return self._json(403, {"error": "token"})
+        if self.path.startswith("/api/app/"):
+            import appapi
+            try: b = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            except Exception: b = {}
+            return self._json(*(appapi.handle("POST", self.path, {}, b) or (404, {"error": "not found"})))
         fn = ROUTES.get(self.path)
         if not fn: return self._json(404, {"error": "not found"})
         try:

@@ -52,3 +52,4 @@ function pick(opts){
     catch(e){ b.disabled=false; b.textContent='⟳ Aktualizuj'; v.textContent='Błąd: '+e.message; } };
   check(false);
 })();
+(function(){ const s=document.createElement('script'); s.src='/appmenu.js'; document.head.appendChild(s); })(); // strzalka powrotu + ustawienia

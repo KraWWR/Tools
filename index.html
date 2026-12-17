@@ -40,19 +40,13 @@ details{margin-top:12px;color:#cfd3e0;font-size:13.5px}summary{cursor:pointer;co
     <li>Jeden miernik ustaw na V DC, drugi na A DC; w oknie kliknij „Podłącz” przy każdym.</li>
     <li>Wymagane: Python 3 oraz Chrome, Edge lub Brave. Zamknięcie okna kończy program.</li></ol></details></div></div>
  <div class="card tool"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/><path d="M138 70 100 134h26l-8 52 40-68h-27z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/></svg>
-  <div><b>Flashowanie VX3 / VX4</b><p>Zapis obrazu systemu na płytkę CM przez USB (rpiboot). Obraz wskazujesz sam przed flashowaniem.</p>
-   <a class="btn p" href="downloads/flashowanie-linux.zip" download>⭳ Pobierz dla Linuxa</a><span class="tag">Windows – wkrótce</span>
+  <div><b>Flash / Produkcja VX3 / VX4</b><p>Jedna aplikacja z przełącznikiem FLASH / PROD: zapis obrazu systemu na płytkę CM przez USB (rpiboot) albo procedura produkcyjna z pakietu wskazanego w oknie. Obrazy i pakiet wskazujesz sam (domyślna biblioteka plików: <code>~/Vertex-OS</code>).</p>
+   <a class="btn p" href="downloads/flash-produkcja-linux.zip" download>⭳ Pobierz dla Linuxa</a><span class="tag">Windows – wkrótce</span>
    <details><summary>Jak uruchomić</summary><ol>
     <li>Rozpakuj ZIP, w terminalu w tym folderze: <code>./start.sh</code></li>
-    <li>Wymagane: Python 3, Chrome, Edge lub Brave, <code>rpiboot</code> (usbboot) w <code>~/usbboot</code> oraz <code>pkexec</code> lub <code>sudo</code>.</li>
-    <li>Wybierz płytkę i plik obrazu <code>.img</code> / <code>.img.xz</code>, załóż jumper EMMC_DISABLE, podłącz USB-OTG i zasilanie, kliknij „Flashuj”.</li></ol></details></div></div>
- <div class="card tool"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/><rect x="90" y="78" width="76" height="100" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M106 108h44M106 130h44M106 152h26" stroke="#fa9549" stroke-width="9" stroke-linecap="round"/></svg>
-  <div><b>Procedura produkcyjna</b><p>Uruchamia procedurę produkcyjną VX3 / VX4 z pakietu, który wskazujesz w oknie. Przebieg w logu, odpowiedzi 1/0 przyciskami.</p>
-   <a class="btn p" href="downloads/procedura-produkcyjna-linux.zip" download>⭳ Pobierz dla Linuxa</a><span class="tag">Windows – wkrótce</span>
-   <details><summary>Jak uruchomić</summary><ol>
-    <li>Rozpakuj ZIP, w terminalu w tym folderze: <code>./start.sh</code></li>
-    <li>Wskaż folder pakietu produkcyjnego (z <code>test_vertex.py</code>, plikiem <code>.swu</code> i <code>venv</code>) i kliknij „Start”.</li>
-    <li>Komputer musi być w sieci produkcyjnej. Wymagane: Python 3 oraz Chrome, Edge lub Brave.</li></ol></details></div></div>
+    <li>Tryb FLASH: wybierz płytkę i obraz <code>.img</code> / <code>.img.xz</code>, załóż jumper EMMC_DISABLE, podłącz USB-OTG i zasilanie, kliknij „Flashuj”.</li>
+    <li>Tryb PROD: wskaż folder pakietu produkcyjnego (z <code>test_vertex.py</code>, plikiem <code>.swu</code>) i kliknij „Start”.</li>
+    <li>Wymagane: Python 3, Chrome, Edge lub Brave, <code>pkexec</code> lub <code>sudo</code>; komputer w sieci produkcyjnej dla trybu PROD.</li></ol></details></div></div>
  <div class="card tool"><svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/><rect x="78" y="82" width="100" height="76" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M108 120l14 14 26-30" fill="none" stroke="#fa9549" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div><b>Sterowanie tabletem</b><p>Podgląd ekranu i zdalna obsługa tabletu Glamox (dotyk, przewijanie, klawiatura). W oknie jest instrukcja, co ustawić na tablecie.</p>
    <a class="btn p" href="downloads/sterowanie-tabletem-linux.zip" download>⭳ Pobierz dla Linuxa</a><span class="tag">Windows – wkrótce</span>
@@ -62,4 +56,15 @@ details{margin-top:12px;color:#cfd3e0;font-size:13.5px}summary{cursor:pointer;co
     <li>Wymagane: Python 3, <code>adb</code> (<code>sudo apt install adb</code>), Chrome, Edge lub Brave.</li></ol></details></div></div>
 </div>
 <p class="lead" style="margin-top:26px;font-size:13px">Chcesz wszystko naraz, z menu „Tools” ? <a href="downloads/krawwr-tools-linux.zip" style="color:var(--orange)">Pełna paczka dla Linuxa</a>.</p>
+<section id="wersje" style="margin-top:34px"><h2 style="font-size:18px">Wersje i potwierdzenia</h2>
+<p class="lead" style="font-size:13px">Każdy użytkownik może w aplikacji (⚙ Ustawienia) kliknąć „Sprawdzone – działa”. Poniżej liczba osób, które potwierdziły daną wersję. Do starszych, potwierdzonych wersji można wrócić z poziomu aplikacji (⚙ → „Wróć do starszej wersji”).</p>
+<table id="vt" style="width:100%;border-collapse:collapse;font-size:13.5px"><thead><tr style="text-align:left;color:var(--muted)"><th style="padding:6px 8px">Wersja</th><th>Zbudowana</th><th>Potwierdzona przez</th><th></th></tr></thead><tbody><tr><td colspan="4" style="padding:8px;color:var(--muted)">Wczytuję…</td></tr></tbody></table></section>
+<script>
+(async()=>{const tb=document.querySelector('#vt tbody');
+ try{const rel=(await (await fetch('downloads/releases.json?t='+Date.now())).json()).releases||[]; let cnt={};
+  try{const it=await (await fetch('https://api.github.com/repos/KraWWR/Tools/issues?state=all&per_page=100')).json();
+   (Array.isArray(it)?it:[]).forEach(i=>{const m=/^Wersja ([0-9a-f]{6,64})$/.exec(i.title||''); if(m) cnt[m[1]]=(i.reactions||{})['+1']||0;});}catch(e){}
+  tb.innerHTML=rel.length?rel.map((r,i)=>{const n=cnt[r.version]||0; return `<tr style="border-top:1px solid var(--line)"><td style="padding:8px"><code>${r.version}</code>${i===0?' <span class="tag">najnowsza</span>':''}</td><td>${r.built||''}</td><td>${n?'<b style="color:#4cc38a">✓ '+n+(n===1?' osoba':n<5?' osoby':' osób')+'</b>':'<span style="color:var(--muted)">jeszcze nikt</span>'}</td><td><a href="downloads/${r.file}" style="color:var(--orange)">⭳ paczka</a></td></tr>`).join(''):'<tr><td colspan="4" style="padding:8px;color:var(--muted)">Brak opublikowanych wydań.</td></tr>';
+ }catch(e){tb.innerHTML='<tr><td colspan="4" style="padding:8px;color:var(--muted)">Nie udało się wczytać listy wersji.</td></tr>';}})();
+</script>
 </main></body></html>

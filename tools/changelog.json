@@ -1,0 +1,161 @@
+[
+ {
+  "version": "1.4.0",
+  "date": "2026-12-17",
+  "time": "12:10",
+  "areas": [
+   "Hub",
+   "Flash/Produkcja",
+   "Wspólne",
+   "Druk 3D"
+  ],
+  "title": {
+   "en": "Flash and Production in one app, settings and versions in every app",
+   "pl": "Flash i Produkcja w jednej aplikacji, ustawienia i wersje w każdej apce"
+  },
+  "changes": [
+   {
+    "pl": "Flashowanie i Procedura produkcyjna to teraz jedna aplikacja „Flash / Produkcja” z przełącznikiem FLASH / PROD; w menu jeden wpis zamiast dwóch.",
+    "en": "Flashing and the Production procedure are now one app, “Flash / Production”, with a FLASH / PROD switch; one menu entry instead of two."
+   },
+   {
+    "pl": "Biblioteka OS: obrazy .img i aktualizacje .swu zebrane w ~/Vertex-OS (VX3, VX4, Vertex 5.x); lista z rozmiarami, wybór kliknięciem, „Otwórz folder”, zmiana folderu.",
+    "en": "OS library: .img images and .swu updates collected in ~/Vertex-OS (VX3, VX4, Vertex 5.x); a list with sizes, pick with a click, “Open folder”, change the folder."
+   },
+   {
+    "pl": "Strzałka ← w każdej aplikacji wraca do okna Tools (wynosi je na wierzch albo uruchamia, gdy zamknięte).",
+    "en": "An ← arrow in every app returns to the Tools window (raises it, or starts it if closed)."
+   },
+   {
+    "pl": "⚙ Ustawienia w każdej aplikacji: język, motyw, wersja, „Sprawdzone – działa” (potwierdzenia w GitHub Issues, licznik osób) i powrót do jednej z 3 starszych, potwierdzonych wersji.",
+    "en": "⚙ Settings in every app: language, theme, version, “Verified – works” (confirmations in GitHub Issues, count of people) and a way back to one of 3 older confirmed versions."
+   },
+   {
+    "pl": "Historia zmian w ustawieniach każdej aplikacji (wyszukiwanie i filtr po obszarze).",
+    "en": "Change history in every app's settings (search and an area filter)."
+   },
+   {
+    "pl": "Okna aplikacji otwierają się w Chrome zamiast Edge: bez okna synchronizacji konta; dodane flagi przeciw usypianiu okien.",
+    "en": "App windows open in Chrome instead of Edge: no account-sync prompt; flags added against window throttling."
+   },
+   {
+    "pl": "build_zips.py tworzy rejestr wydań (downloads/releases.json + archiwum 8 ostatnich wersji); strona pokazuje wersje i liczbę potwierdzeń.",
+    "en": "build_zips.py builds a release registry (downloads/releases.json + an archive of the last 8 versions); the page shows versions and confirmation counts."
+   }
+  ]
+ },
+ {
+  "version": "1.3.0",
+  "date": "2026-12-10",
+  "time": "14:44",
+  "areas": [
+   "Battery",
+   "DALI",
+   "Hub"
+  ],
+  "title": {
+   "en": "Battery: charts, units, saving; DALI: no-interface banner; the hub updates the whole package",
+   "pl": "Battery: wykresy, jednostki, zapis; DALI: baner braku interfejsu; hub aktualizuje całą paczkę"
+  },
+  "changes": [
+   {
+    "pl": "Battery: pojemność zawsze na osobnym wykresie, napięcie i prąd rozdzielone, listy rozwijane, zawsze dodatnie V/A, wybór folderu zapisu CSV/PNG, tylko prawdziwe porty USB.",
+    "en": "Battery: capacity always on its own chart, voltage and current separated, drop-down lists, V/A always positive, choice of the CSV/PNG save folder, real USB ports only."
+   },
+   {
+    "pl": "Battery: naprawa błędu wykresu, zaznaczenie wybranej jednostki.",
+    "en": "Battery: chart bug fixed, the selected unit is highlighted."
+   },
+   {
+    "pl": "DALI: bez interfejsu USB okno otwiera się i pokazuje powód; wczytywanie i zapis logu (do ~/Downloads).",
+    "en": "DALI: without the USB interface the window opens and shows the reason; loading and saving the log (to ~/Downloads)."
+   },
+   {
+    "pl": "Hub: „Ukryj okno po wyborze narzędzia” minimalizuje okno (xdotool/wmctrl) zamiast je zamykać; aktualizacja obejmuje całą paczkę.",
+    "en": "Hub: “Hide the window after choosing a tool” minimizes the window (xdotool/wmctrl) instead of closing it; updating covers the whole package."
+   }
+  ]
+ },
+ {
+  "version": "1.2.0",
+  "date": "2026-12-10",
+  "time": "13:50",
+  "areas": [
+   "Hub",
+   "Wspólne",
+   "Battery",
+   "DALI",
+   "Tablet"
+  ],
+  "title": {
+   "en": "In-app updates, hub settings, theme and language",
+   "pl": "Aktualizacje z poziomu aplikacji, ustawienia huba, motyw i język"
+  },
+  "changes": [
+   {
+    "pl": "Przycisk Aktualizuj w hubie i w narzędziach: version.json ze strony, suma sha256, podmiana z kopią zapasową; aktualizacje osobno per składnik.",
+    "en": "An Update button in the hub and in the tools: version.json from the site, sha256 check, swap with a backup; updates per component."
+   },
+   {
+    "pl": "Hub: ustawienia (⚙) z motywem ciemnym/jasnym, językiem PL/EN i ukrywaniem okna; przesuwanie kafli; motyw i język z huba w aplikacjach (EN tłumaczy interfejs).",
+    "en": "Hub: settings (⚙) with dark/light theme, PL/EN language and window hiding; drag-to-reorder tiles; the hub's theme and language apply in the apps (EN translates the interface)."
+   },
+   {
+    "pl": "Battery: jeden wykres z opcją rozdzielenia, zapis CSV/PNG przez serwer do ~/Downloads, wybór jednostek V/mV i A/mA, przyciski próbkowania i prędkości.",
+    "en": "Battery: one chart with a split option, CSV/PNG saved by the server to ~/Downloads, V/mV and A/mA units, sampling and speed buttons."
+   },
+   {
+    "pl": "Tablet: osobny przycisk „Tylko włącz ADB przez sieć”, konfiguracja świeżego tabletu przez USB (APK, ADB przez sieć, odczyt IP), koniec migotania obrazu.",
+    "en": "Tablet: a separate “Only enable ADB over the network” button, setup of a fresh tablet over USB (APK, ADB over the network, IP read-out), image flicker fixed."
+   }
+  ]
+ },
+ {
+  "version": "1.1.0",
+  "date": "2026-12-10",
+  "time": "10:50",
+  "areas": [
+   "Flash/Produkcja",
+   "Tablet",
+   "Hub"
+  ],
+  "title": {
+   "en": "Flashing, Production procedure, Tablet control and installation as an app",
+   "pl": "Flashowanie, Procedura produkcyjna, Sterowanie tabletem i instalacja jako aplikacja"
+  },
+  "changes": [
+   {
+    "pl": "Nowe narzędzia: Flashowanie VX3/VX4 (rpiboot w paczce), Procedura produkcyjna (z automatycznym środowiskiem Pythona) i Sterowanie tabletem (podgląd przez API Glamox, obsługa przez ADB).",
+    "en": "New tools: VX3/VX4 Flashing (rpiboot bundled), the Production procedure (with an automatic Python environment) and Tablet control (preview via the Glamox API, control over ADB)."
+   },
+   {
+    "pl": "install.sh: wpisy w menu z ikonami, wybór aplikacji, skrót na pulpicie, przypięcie do paska, kontrola wymagań systemowych; menu KraWWR Tools z akcjami do pozostałych narzędzi.",
+    "en": "install.sh: menu entries with icons, app selection, desktop shortcut, pinning to the dock, a check of system requirements; a KraWWR Tools entry with actions for the other tools."
+   }
+  ]
+ },
+ {
+  "version": "1.0.0",
+  "date": "2026-12-09",
+  "time": "14:43",
+  "areas": [
+   "Hub",
+   "DALI",
+   "Battery"
+  ],
+  "title": {
+   "en": "First release: hub, DALI Tool, Battery measurement, download page",
+   "pl": "Pierwsze wydanie: hub, DALI Tool, Pomiar baterii, strona pobierania"
+  },
+  "changes": [
+   {
+    "pl": "Hub z listą narzędzi, DALI Tool (monitor i sterowanie magistralą, oprawy awaryjne) i Pomiar baterii (dwa multimetry SCPI: U, I, mAh, Wh, wykresy, CSV).",
+    "en": "A hub with the tool list, DALI Tool (bus monitor and control, emergency luminaires) and Battery measurement (two SCPI multimeters: V, A, mAh, Wh, charts, CSV)."
+   },
+   {
+    "pl": "Okno aplikacji (--app) zamykane razem z oknem; osobne paczki do pobrania per narzędzie; marka KraWWR Tools.",
+    "en": "An app window (--app) that closes with its window; separate downloadable packages per tool; the KraWWR Tools brand."
+   }
+  ]
+ }
+]

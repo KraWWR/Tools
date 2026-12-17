@@ -543,8 +543,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send(200, open(os.path.join(WEB, name), "rb").read(), ctype)
         if u.path == "/api/health":
             return self._send(200, {"ok": True})
+        if u.path == "/appmenu.js":
+            return self._send(200, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "appmenu.js"), "rb").read(), "application/javascript")
         if not self._auth():
             return
+        if u.path.startswith("/api/app/"):
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+            import appapi
+            r = appapi.handle("GET", u.path, {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}, {})
+            if r: return self._send(*r)
         if u.path == "/api/catalog":
             return self._send(200, {"commands": CATALOG, "types": {str(k): v for k, v in DT_TITLES.items()}})
         if u.path == "/api/events":
@@ -574,6 +581,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return 409, {"needs_confirm": True, "level": level, "message": message, "frames": [hexs([f["ad"], f["cm"]]) for f in frames]}
 
     def route(self, path, body):
+        if path == "/api/back":
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+            import appwin
+            return 200, {"ok": appwin.back_to_hub()}
         if path == "/api/save":
             import re as _re
             name = _re.sub(r"[^A-Za-z0-9._ -]", "_", os.path.basename(str(body.get("name", ""))))
@@ -588,8 +599,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/ui":
             try:
                 import srvbase
+                if body.get("lang") or body.get("theme"): srvbase.save_ui(body)
                 return 200, srvbase.load_ui()
             except Exception: return 200, {"lang": "pl", "theme": "dark"}
+        if path.startswith("/api/app/"):
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+            import appapi
+            r = appapi.handle("POST", path, {}, body)
+            if r: return r
         if path == "/api/update/check":
             return 200, (updater.api_check("dali") if updater else {"unsupported": True})
         if path == "/api/update/apply":

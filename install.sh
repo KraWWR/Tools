@@ -1,6 +1,6 @@
 #!/bin/bash
 # Instalacja KraWWR Tools jako aplikacji (Linux): wpisy w menu + ikony; opcjonalnie skrót na pulpicie i przypięcie do paska.
-# Użycie: ./install.sh [narzędzie ...] [--desktop] [--pin] [--yes]    (narzędzia: hub dali battery flash production)
+# Użycie: ./install.sh [narzędzie ...] [--desktop] [--pin] [--yes]    (narzędzia: hub dali battery flashprod bambu print3d)
 #   bez argumentów: pyta w okienku (lub w terminalu), co zainstalować, czy zrobić skrót i czy przypiąć do paska
 #   --yes: bez pytań (menu dla wszystkich z paczki; skrót/przypięcie tylko gdy podano --desktop / --pin)
 #   --uninstall: usuwa wpisy, skróty, ikony i skopiowane pliki
@@ -11,12 +11,13 @@ APPS="$HOME/.local/share/applications"
 ICONS="$HOME/.local/share/icons/hicolor/scalable/apps"
 DESK="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
 # id|nazwa|opis|StartupWMClass|ikona|pyserial?
-TOOLS='hub|KraWWR Tools|Menu narzędzi testowych i produkcyjnych|glamox-tools|hub/icon.svg|1
+TOOLS='hub|KraWWR Tools|Menu narzędzi testowych i produkcyjnych|krawwr-tools|hub/icon.svg|1
 dali|DALI Tool|Monitor magistrali DALI i sterowanie (Lunatone DALI USB)|dali-tool|tools/dali/icon.svg|0
 battery|Pomiar baterii|Ładowanie i rozładowanie akumulatora (2 multimetry SCPI)|krawwr-battery|tools/battery/icon.svg|1
-flash|Flashowanie VX3/VX4|Zapis obrazu systemu na płytkę CM przez USB|krawwr-flash|tools/flash/icon.svg|0
-production|Procedura produkcyjna|Procedura produkcyjna VX3/VX4|krawwr-production|tools/production/icon.svg|0
-tablet|Sterowanie tabletem|Podgląd i zdalna obsługa tabletu Glamox|krawwr-tablet|tools/tablet/icon.svg|0'
+flashprod|Flash / Produkcja VX3/VX4|Flashowanie obrazu (CM przez USB) i procedura produkcyjna, przelacznik FLASH/PROD|krawwr-flashprod|tools/flashprod/icon.svg|0
+tablet|Sterowanie tabletem|Podgląd i zdalna obsługa tabletu Glamox|krawwr-tablet|tools/tablet/icon.svg|0
+bambu|Bambu Studio|Slicer do drukarek 3D Bambu Lab|BambuStudio|tools/bambu/icon.svg|0
+print3d|Druk 3D|Katalog części, podgląd druku, kamera i status drukarki Bambu Lab|krawwr-print3d|tools/print3d/icon.svg|0'
 
 GUI=0; [ ! -t 0 ] && command -v zenity >/dev/null && GUI=1
 msg() { echo "$1"; [ $GUI = 1 ] && zenity --info --title="KraWWR Tools" --no-markup --text="$1" 2>/dev/null || true; }
@@ -130,7 +131,7 @@ if [[ " ${DONE[*]} " == *" hub "* ]]; then
     ACTS="$ACTS$id;"; ACT="$ACT$(printf '\n[Desktop Action %s]\nName=%s\nExec=%s/bin/krawwr-%s\n' "$id" "$name" "$DEST" "$id")"
   done <<< "$TOOLS"
   [ -n "$ACTS" ] && ACT="$(printf 'Actions=%s\n%s\n' "$ACTS" "$ACT")"
-  write_desktop hub "KraWWR Tools" "Menu narzędzi testowych i produkcyjnych" "glamox-tools" "$ACT"
+  write_desktop hub "KraWWR Tools" "Menu narzędzi testowych i produkcyjnych" "krawwr-tools" "$ACT"
 fi
 
 update-desktop-database "$APPS" 2>/dev/null || true
