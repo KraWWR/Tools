@@ -5,19 +5,19 @@ const HUB=!!window.APPMENU_HUB; const top=document.querySelector('header.top'); 
 const tk=()=>document.documentElement.dataset.token||(document.querySelector('meta[name=token]')||{}).content||(typeof TK!=='undefined'?TK:'');
 const call=async(path,body)=>{ const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'X-Token':tk(),'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
   const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('HTTP '+r.status)); return j; };
-const T={pl:{back:'Wróć do Tools',set:'Ustawienia',lang:'Język',theme:'Motyw',accent:'Kolor akcentu',a_orange:'Pomarańczowy',a_blue:'Błękitny',a_green:'Zielony',a_purple:'Fioletowy',a_rose:'Różowy',dark:'Ciemny',light:'Jasny',ver:'Wersja',loading:'Sprawdzam wersje…',
+const T={pl:{back:'Wróć do Tools',set:'Ustawienia',lang:'Język',theme:'Motyw',accent:'Kolor akcentu',a_orange:'Pomarańczowy',a_blue:'Błękitny',a_green:'Jasnozielony',a_yellow:'Żółty',a_white:'Biały',dark:'Ciemny',light:'Jasny',ver:'Wersja',loading:'Sprawdzam wersje…',
   conf0:'nikt jeszcze nie potwierdził',confN:n=>'potwierdzona przez '+n+(n===1?' osobę':n<5?' osoby':' osób'),ok:'✓ Sprawdzone – działa',okd:'Dziękuję, zapisano',
   roll:'Wróć do starszej wersji',none:'Brak starszych wersji potwierdzonych przez użytkowników.',restore:'Przywróć',dev:'Kopia deweloperska – wersje i powrót niedostępne.',
   tok:'Token GitHub (do potwierdzania)',tokh:'Potrzebny tylko do przycisku „Sprawdzone”. Wygeneruj w GitHub → Settings → Developer settings → Fine-grained tokens, repozytorium KraWWR/Tools, uprawnienie Issues: Read and write.',
   save:'Zapisz',tokok:'Token zapisany',tokno:'brak tokenu',rst:'Przywróć wersję ',rstq:'Przywrócić wersję ',rstd:'Przywrócono wersję ',rstn:'. Zamknij tę aplikację i uruchom ją ponownie z menu Tools.',
   lc:'Zmiana języka odświeży okno. Kontynuować?',hist:'Historia zmian',histsub:'Każde wydanie KraWWR Tools: wersja, data i godzina, co się zmieniło. Od najnowszych.',search:'Szukaj w historii…',cnt:(n,m)=>n+' z '+m+' wydań',close:'Zamknij',all:'Wszystkie',err:'Błąd: ',cur:'(bieżąca)',changed:'Okno zostanie odświeżone.'},
- en:{back:'Back to Tools',set:'Settings',lang:'Language',theme:'Theme',accent:'Accent colour',a_orange:'Orange',a_blue:'Sky blue',a_green:'Green',a_purple:'Purple',a_rose:'Rose',dark:'Dark',light:'Light',ver:'Version',loading:'Checking versions…',
+ en:{back:'Back to Tools',set:'Settings',lang:'Language',theme:'Theme',accent:'Accent colour',a_orange:'Orange',a_blue:'Sky blue',a_green:'Light green',a_yellow:'Yellow',a_white:'White',dark:'Dark',light:'Light',ver:'Version',loading:'Checking versions…',
   conf0:'nobody has confirmed it yet',confN:n=>'confirmed by '+n+(n===1?' person':' people'),ok:'✓ Verified – works',okd:'Thanks, saved',
   roll:'Go back to an older version',none:'No older versions confirmed by users.',restore:'Restore',dev:'Developer copy – versions and rollback unavailable.',
   tok:'GitHub token (for confirming)',tokh:'Only needed for the “Verified” button. Create it in GitHub → Settings → Developer settings → Fine-grained tokens, repository KraWWR/Tools, permission Issues: Read and write.',
   save:'Save',tokok:'Token saved',tokno:'no token',rst:'Restore version ',rstq:'Restore version ',rstd:'Restored version ',rstn:'. Close this app and start it again from the Tools menu.',
   lc:'Changing the language will refresh the window. Continue?',hist:'Change history',histsub:'Every KraWWR Tools release: version, date and time, what changed. Newest first.',search:'Search the history…',cnt:(n,m)=>n+' of '+m+' releases',close:'Close',all:'All',err:'Error: ',cur:'(current)',changed:'The window will refresh.'}};
-let UI={lang:'pl',theme:'dark',accent:'orange'}; const ACC=['orange','blue','green','purple','rose']; const L=k=>(T[UI.lang]||T.pl)[k];
+let UI={lang:'pl',theme:'dark',accent:'orange'}; const ACC=['orange','blue','green','yellow','white']; const L=k=>(T[UI.lang]||T.pl)[k];
 const st=document.createElement('style');
 st.textContent='.ahub-b{flex:0 0 auto;width:34px;height:34px;border-radius:8px;border:1px solid var(--line,#333);background:var(--panel2,#262a38);color:var(--text,#fbfbfc);font-size:17px;line-height:1;cursor:pointer;padding:0}.ahub-b:hover{border-color:var(--orange,#fa9549)}'+
 '.ahub-pop{position:fixed;top:56px;right:14px;z-index:9999;width:340px;max-height:calc(100vh - 72px);overflow:auto;background:var(--panel,#1e212c);color:var(--text,#fbfbfc);border:1px solid var(--line2,var(--line,#444));border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.45);padding:14px;font:13px/1.4 system-ui,sans-serif}'+
@@ -55,7 +55,7 @@ async function openHist(){
   document.addEventListener('keydown',kd); ov.onclick=e=>{ if(e.target===ov) close(); }; ov.querySelector('#cl-x').onclick=close;
   ov.querySelector('#cl-q').oninput=e=>{ q=e.target.value.toLowerCase(); apply(); }; ov.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ a=a===c.dataset.a?'':c.dataset.a; apply(); }); apply();
 }
-const SW={orange:'#fa9549',blue:'#4aa8ff',green:'#3ddc84',purple:'#b48cff',rose:'#ff6b8b'};
+const SW={orange:'#fa9549',blue:'#38bdf8',green:'#8ee06a',yellow:'#ffd23f',white:'#f1f3f8'};
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render(){
   tr();

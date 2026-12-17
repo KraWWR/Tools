@@ -34,7 +34,7 @@ def load_cfg(name):
         return {}
 
 
-ACCENTS = ("orange", "blue", "green", "purple", "rose")
+ACCENTS = ("orange", "blue", "green", "yellow", "white")
 
 
 def _ui(d):

@@ -100,6 +100,8 @@ write_desktop() { # id name desc wmc actions
     [ -n "$5" ] && printf '%s' "$5"; } > "$t"
   cmp -s "$t" "$f" 2>/dev/null && rm -f "$t" || mv "$t" "$f"
 }
+# stary launcher „Podgląd drukarki” zastąpił Druk 3D
+rm -f "$APPS/krawwr-printcam.desktop" "$DESK/krawwr-printcam.desktop" "$ICONS/krawwr-printcam.svg" "$DEST/bin/krawwr-printcam"; unpin krawwr-printcam.desktop
 LIST=""; DONE=()
 while IFS='|' read -r id name desc wmc icon ser; do
   [[ " ${PICK[*]} " == *" $id "* ]] || continue

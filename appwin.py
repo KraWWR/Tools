@@ -36,9 +36,9 @@ def open_window(url, name, size="1440,920", wm_class=None):
         prof = os.path.join(DATA, "profiles", name if "msedge" in b or "edge" in b else f"{name}-{b}")
         os.makedirs(prof, exist_ok=True)
         args = [exe, f"--app={url}", f"--user-data-dir={prof}", f"--window-size={size}",
-                "--no-first-run", "--no-default-browser-check",
+                "--no-first-run", "--disable-translate", "--no-default-browser-check",
                 "--disable-sync", "--disable-signin-promo", "--disable-background-networking", "--disable-component-update",
-                "--disable-features=Translate,MediaRouter,msImplicitSignin,msEdgeSyncConsent,SigninInterceptBubbleV2,PasswordManagerOnboarding",
+                "--disable-features=Translate,TranslateUI,TranslateRPCs,MediaRouter,msImplicitSignin,msEdgeSyncConsent,SigninInterceptBubbleV2,PasswordManagerOnboarding",
                 "--password-store=basic", "--disable-hang-monitor", "--disable-renderer-backgrounding",
                 "--disable-backgrounding-occluded-windows", "--disable-background-timer-throttling"]
         if wm_class:

@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="pl" data-token="__TOKEN__">
+<html translate="no" lang="pl" data-token="__TOKEN__">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
 <title>Druk 3D – demo</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpolygon points='128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71' fill='%231e212c' stroke='%23fa9549' stroke-width='14'/%3E%3Crect x='134' y='134' width='38' height='38' rx='7' fill='%23fa9549'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/shared.css">
@@ -77,7 +77,7 @@ h3{margin:12px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercas
  <div class="brand"><svg class="logo" viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><path d="M128 74 176 100v56l-48 26-48-26v-56z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/><path d="M80 100l48 26 48-26M128 126v56" fill="none" stroke="#fa9549" stroke-width="9" stroke-linejoin="round"/></svg>
  <div><b>Druk 3D</b><span>Katalog części → zestaw do druku</span></div></div>
  <nav class="tabs navt"><button class="btn" data-tab="model">1 · Katalog</button><button class="btn" data-tab="plate">2 · Druk <b id="navN"></b></button><button class="btn" data-tab="cam">3 · Kamera</button><button class="btn" data-tab="hist">Historia</button></nav>
- <div style="display:flex;gap:10px;align-items:center"><span class="demo">DEMO – nic nie jest wysyłane do drukarki</span><div class="pill" id="pr"><i></i><span>drukarka: niepołączona (demo)</span></div></div>
+ <div style="display:flex;gap:10px;align-items:center"><button class="btn sm" id="ghBtn" title="Otwórz repozytorium z częściami na GitHubie">GitHub ↗</button><span class="demo">DEMO – nic nie jest wysyłane do drukarki</span><div class="pill" id="pr"><i></i><span>drukarka: niepołączona (demo)</span></div></div>
 </header>
 <main>
  <div class="col left">
@@ -163,6 +163,8 @@ h3{margin:12px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercas
 <div class="split" id="sp2" title="Przeciągnij, aby zmienić szerokość panelu" hidden></div><div class="split h" id="sp3" title="Przeciągnij, aby zmienić wysokość historii" hidden></div>
 </main>
 <script src="/shared.js"></script>
+<script>document.getElementById("ghBtn").onclick=()=>fetch("/api/github",{method:"POST",headers:{"X-Token":document.documentElement.dataset.token,"Content-Type":"application/json"},body:"{}"}).catch(()=>{});</script>
+<script src="/i18n.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import {STLLoader} from '/vendor/STLLoader.js';

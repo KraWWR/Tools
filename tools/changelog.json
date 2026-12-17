@@ -1,5 +1,33 @@
 [
  {
+  "version": "1.5.1",
+  "date": "2026-12-17",
+  "time": "15:00",
+  "areas": [
+   "Wspólne",
+   "Druk 3D",
+   "Hub"
+  ],
+  "title": {
+   "pl": "Nowa paleta akcentów, akcent w Druku 3D, link do GitHuba, bez okienka tłumaczenia",
+   "en": "New accent palette, accent in 3D Printing, GitHub link, no translate popup"
+  },
+  "changes": [
+   {
+    "pl": "Paleta akcentów: pomarańczowy, błękitny, jasnozielony, żółty, biały; zmienia też logo aplikacji.",
+    "en": "Accent palette: orange, sky blue, light green, yellow, white; also recolours the app logo."
+   },
+   {
+    "pl": "Druk 3D stosuje teraz motyw i akcent z ustawień oraz ma przycisk „GitHub ↗” otwierający repozytorium części.",
+    "en": "3D Printing now follows the theme and accent settings and has a “GitHub ↗” button that opens the parts repository."
+   },
+   {
+    "pl": "Wyłączone okienko tłumaczenia Chromium we wszystkich aplikacjach; instalator usuwa stary launcher „Podgląd drukarki”.",
+    "en": "Chromium's translate popup is disabled in all apps; the installer removes the old “Printer preview” launcher."
+   }
+  ]
+ },
+ {
   "version": "1.5.0",
   "date": "2026-12-17",
   "time": "14:00",

@@ -316,7 +316,17 @@ def reveal_dir(b):
     return {"ok": True}
 
 
+def open_github(b):
+    url = jread(CFG, {}).get("repo", DEFAULT_REPO)
+    m = re.match(r"git@github\.com:(.+?)(?:\.git)?$", url) or re.match(r"https://github\.com/(.+?)(?:\.git)?/?$", url)
+    if not m: raise ApiError("nieznany adres repozytorium")
+    web = "https://github.com/" + m[1]
+    subprocess.Popen(["xdg-open", web], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return {"ok": True, "url": web}
+
+
 def post(path, q, body):
+    if path == "/api/github": return open_github(body)
     if path == "/api/export": return export_stl(body)
     if path == "/api/reveal": return reveal_dir(body)
     if path == "/api/send":  # DEMO: nic nie wysyla
