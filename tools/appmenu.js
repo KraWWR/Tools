@@ -55,7 +55,7 @@ async function openHist(){
   document.addEventListener('keydown',kd); ov.onclick=e=>{ if(e.target===ov) close(); }; ov.querySelector('#cl-x').onclick=close;
   ov.querySelector('#cl-q').oninput=e=>{ q=e.target.value.toLowerCase(); apply(); }; ov.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ a=a===c.dataset.a?'':c.dataset.a; apply(); }); apply();
 }
-const SW={orange:'#fa9549',blue:'#38bdf8',green:'#8ee06a',yellow:'#ffd23f',white:'#f1f3f8'};
+const SW={orange:'#fa9549',blue:'#67d4e8',green:'#a6d87a',yellow:'#f2d479',white:'#f1f3f8'};
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render(){
   tr();

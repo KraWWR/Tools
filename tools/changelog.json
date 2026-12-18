@@ -1,5 +1,29 @@
 [
  {
+  "version": "1.5.2",
+  "date": "2026-12-18",
+  "time": "09:00",
+  "areas": [
+   "Wspólne",
+   "Druk 3D",
+   "Hub"
+  ],
+  "title": {
+   "pl": "Model i scena 3D za motywem, łagodniejsze kolory akcentów",
+   "en": "3D model and scene follow the theme, softer accent colours"
+  },
+  "changes": [
+   {
+    "pl": "Druk 3D: model, płyta i siatka zmieniają kolor z motywem i akcentem; tła i obramówki plakietek, banerów i alertów liczone z akcentu.",
+    "en": "3D Printing: the model, bed and grid change colour with the theme and accent; badge, banner and alert backgrounds and borders follow the accent."
+   },
+   {
+    "pl": "Łagodniejsze akcenty: cyjan, ciepła zieleń, ciepły żółty; neutralne tło podglądu modelu.",
+    "en": "Softer accents: cyan, warm green, warm yellow; neutral model preview background."
+   }
+  ]
+ },
+ {
   "version": "1.5.1",
   "date": "2026-12-17",
   "time": "15:00",

@@ -36,23 +36,23 @@ input[type=range]{width:100%;accent-color:var(--orange)}
 .tabs{display:flex;gap:6px}.tabs .btn.on{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 14%,var(--panel));color:var(--text)}.navt .btn{padding:7px 18px}.navt b{color:var(--orange)}
 main.hist{grid-template-columns:minmax(0,1fr)}main.hist .col.left{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}.chip{border:1px solid var(--line2);background:none;color:var(--muted);border-radius:999px;padding:1px 10px;font-size:11.5px;cursor:pointer}.chip.on{border-color:var(--orange);color:var(--text)}
-#view{position:relative;height:440px;flex:none;border-radius:11px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#262b3b,#13151d);cursor:grab;touch-action:none}
+#view{position:relative;height:440px;flex:none;border-radius:11px;overflow:hidden;background:radial-gradient(circle at 50% 30%,var(--panel2),var(--bg));cursor:grab;touch-action:none}
 #view canvas{display:block;width:100%;height:100%}
 .ov{position:absolute;left:10px;bottom:8px;font:12px var(--mono);color:#aab;background:#0008;padding:3px 9px;border-radius:7px;pointer-events:none}
 .tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.tools .sp{flex:1}
 .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
 .sum div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}.sum b{display:block;font-size:20px;color:var(--orange)}.sum span{font-size:11.5px;color:var(--muted)}
 .rec{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:9px;margin:5px 0;font-size:12.5px;background:var(--panel2);border:1px solid var(--line2)}
-.rec.warn{border-color:var(--yellow)}.rec.bad{border-color:var(--red)}.rec.ok{border-color:#2f5a3a}.rec span{flex:1}
+.rec.warn{border-color:var(--yellow)}.rec.bad{border-color:var(--red)}.rec.ok{border-color:color-mix(in srgb,var(--green) 45%,var(--line2))}.rec span{flex:1}
 .cols2{display:grid;grid-template-columns:1fr 290px;gap:14px}.cols3{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:1250px){.cols2,.cols3{grid-template-columns:1fr}}
 .ams{display:flex;gap:6px;margin:6px 0}.ams div{flex:1;border:1px solid var(--line2);border-radius:9px;padding:5px 8px;font-size:11.5px;background:var(--panel2)}
 .ams i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid #fff4;vertical-align:-1px}
-.demo{background:#3a2a1c;border:1px solid var(--orange);color:#ffd9b8;border-radius:9px;padding:6px 12px;font-size:12.5px}
+.demo{background:color-mix(in srgb,var(--orange) 14%,var(--panel));border:1px solid var(--orange);color:var(--text);border-radius:9px;padding:6px 12px;font-size:12.5px}
 .steps li{margin:6px 0}.steps .sk{color:var(--muted)}
 table.t{border-collapse:collapse;width:100%;font-size:12.5px}table.t td,table.t th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}table.t th{color:var(--muted);font-size:11.5px;font-weight:600;position:sticky;top:0;background:var(--panel)}
 table.t td:first-child{white-space:nowrap}table.t td.r,table.t th.r{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}table.t tr.lab{cursor:pointer}table.t tr.lab:hover td{background:var(--panel2)}
 .hx{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
-.badge{display:inline-block;padding:0 8px;border-radius:999px;border:1px solid var(--line2);font-size:11px;color:var(--muted)}.badge.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,var(--line2))}.badge.no{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line2))}.badge.lab{color:var(--orange);border-color:#6b4423}
+.badge{display:inline-block;padding:0 8px;border-radius:999px;border:1px solid var(--line2);font-size:11px;color:var(--muted)}.badge.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,var(--line2))}.badge.no{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line2))}.badge.lab{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 50%,var(--line2))}
 .chk label{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:12.5px;cursor:pointer}.chk input{margin-top:3px;accent-color:var(--orange)}
 h3{margin:12px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .note{color:var(--muted);font-size:12px;margin:6px 0 0}.reco{border-left:3px solid var(--orange);background:var(--panel2);border-radius:0 9px 9px 0;padding:6px 12px;margin:6px 0;font-size:13px}
@@ -62,10 +62,10 @@ h3{margin:12px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercas
 .cchk{display:grid;grid-template-columns:22px 1fr;gap:2px 6px;font-size:13px;margin:6px 0}.cchk i{font-style:normal;font-weight:700}.cchk .ok{color:var(--green)}.cchk .no{color:var(--red)}
 .cfix{grid-column:2;color:var(--yellow);font-size:12px;margin-bottom:4px}
 #camLeft code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
-#camLeft details{font-size:13px}#camLeft summary{cursor:pointer;color:var(--muted)}#camLeft details ol{padding-left:18px;margin:8px 0 0;color:#cfd3e0}#camLeft details li{margin:6px 0}
+#camLeft details{font-size:13px}#camLeft summary{cursor:pointer;color:var(--muted)}#camLeft details ol{padding-left:18px;margin:8px 0 0;color:var(--text)}#camLeft details li{margin:6px 0}
 .cbtns{display:flex;flex-wrap:wrap;gap:6px}
-.calert{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#3a2a10;border:1px solid var(--yellow);color:var(--yellow);padding:8px 12px;border-radius:8px;margin-bottom:8px;font-weight:600}
-.calert.bad{background:#3a1414;border-color:var(--red);color:var(--red)}.calert.good{background:#10301d;border-color:var(--green);color:var(--green)}
+.calert{display:flex;justify-content:space-between;align-items:center;gap:10px;background:color-mix(in srgb,var(--yellow) 14%,var(--panel));border:1px solid var(--yellow);color:var(--yellow);padding:8px 12px;border-radius:8px;margin-bottom:8px;font-weight:600}
+.calert.bad{background:color-mix(in srgb,var(--red) 14%,var(--panel));border-color:var(--red);color:var(--red)}.calert.good{background:color-mix(in srgb,var(--green) 14%,var(--panel));border-color:var(--green);color:var(--green)}
 .cprgrid{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.cprgrid span:nth-child(odd){color:var(--muted)}
 .cbar{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.cbar>i{display:block;height:100%;background:var(--orange)}
 .cstale{position:absolute;top:10px;left:10px;background:#000a;color:var(--yellow);padding:3px 10px;border-radius:6px;font-size:12px}
@@ -296,6 +296,12 @@ const grid = new THREE.GridHelper(BED, BED / 16, 0x4a5068, 0x2c3142); grid.rotat
 const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BED, BED, BED)), new THREE.LineBasicMaterial({color: 0x3a4054})); edge.position.z = BED / 2; bedG.add(edge);
 const grp = new THREE.Group(), mgrp = new THREE.Group(); S3.add(grp, mgrp);
 const meshes = new Map();
+function applyTheme() {  // model i scena podazaja za motywem i akcentem (--orange)
+  const lt = document.documentElement.dataset.theme === 'light', acc = getComputedStyle(document.documentElement).getPropertyValue('--orange').trim() || '#fa9549';
+  modelMat.color.set(acc); bed.material.color.set(lt ? 0xdfe3ee : 0x1d2130);
+  grid.material[0] ? (grid.material[0].color.set(lt ? 0x9aa1b8 : 0x4a5068), grid.material[1].color.set(lt ? 0xc3c8d8 : 0x2c3142)) : grid.material.color.set(lt ? 0x9aa1b8 : 0x4a5068);
+  edge.material.color.set(lt ? 0xb4bad0 : 0x3a4054); mark();
+}
 let dirty = true; window.__ctl = ctl; window.__cached = () => Object.keys(cache).length; const mark = () => { dirty = true; };
 function resize() { mark(); const w = host.clientWidth, h = host.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(host);
@@ -312,6 +318,7 @@ function drawPlate() {
   paintFlags(); drawPlateInfo();
 }
 const modelMat = new THREE.MeshStandardMaterial({color: 0xfa9549, roughness: .55, metalness: .05}), modelMesh = new THREE.Mesh(new THREE.BufferGeometry(), modelMat); modelMesh.visible = false; mgrp.add(modelMesh);
+addEventListener('uitheme', applyTheme); applyTheme();
 let modelGrid = null;
 function drawModel() {
   mark();
