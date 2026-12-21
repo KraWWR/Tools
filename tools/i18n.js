@@ -129,11 +129,15 @@ const LIGHT=`:root{--on-accent:#1b1208}
 :root[data-theme=light] details ol{color:var(--text)!important}:root[data-theme=light] .log,:root[data-theme=light] .ents,:root[data-theme=light] pre{background:var(--panel2)!important}
 :root[data-theme=light] polygon[fill="#1e212c"]{fill:#fff3e8}:root[data-theme=light] [stroke="#fbfbfc"]{stroke:#1b1e28}
 input[type=checkbox]{accent-color:var(--orange)}`;
+window.krwApplyAccent=function(a){const r=document.documentElement;
+  if(/^#[0-9a-f]{6}$/i.test(a||'')){const n=parseInt(a.slice(1),16),l=(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;
+    r.style.setProperty('--orange',a);r.style.setProperty('--on-accent',l>0.58?'#1b1208':'#ffffff');r.dataset.accent='custom';}
+  else{r.style.removeProperty('--orange');r.style.removeProperty('--on-accent');r.dataset.accent=a||'orange';}};
 async function init(){
   let ui={};
   try{ const r=await fetch('/api/ui',{method:'POST',headers:{'X-Token':TKN,'Content-Type':'application/json'},body:'{}'}); if(r.ok) ui=await r.json(); }catch(e){}
   const st=document.createElement('style'); st.textContent=LIGHT; document.head.appendChild(st);
-  document.documentElement.dataset.theme=ui.theme==='light'?'light':'dark'; document.documentElement.dataset.accent=ui.accent||'orange'; window.UI_THEME=document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme=ui.theme==='light'?'light':'dark'; window.krwApplyAccent(ui.accent); window.UI_THEME=document.documentElement.dataset.theme;
   window.dispatchEvent(new Event('uitheme'));
   lang=ui.lang==='en'?'en':'pl'; if(lang==='en') startEN();
 }

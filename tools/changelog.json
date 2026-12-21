@@ -1,5 +1,51 @@
 [
  {
+  "version": "1.6.0",
+  "date": "2026-12-21",
+  "time": "16:00",
+  "areas": [
+   "Druk 3D"
+  ],
+  "title": {
+   "pl": "Druk 3D: katalog → płyta → Bambu Studio (bez kamery)",
+   "en": "3D Printing: catalog → plate → Bambu Studio (no camera)"
+  },
+  "changes": [
+   {
+    "pl": "Nowy przepływ: części z katalogu układasz na płycie, a „Otwórz w Bambu Studio” składa projekt .3mf (pozycje, obroty, orientacja, profil z projektu części + warstwa/ściany/wypełnienie/podpory z okna) i otwiera go w Bambu Studio. Slicing i wysyłkę do drukarki robisz tam.",
+    "en": "New flow: arrange catalog parts on the plate; “Open in Bambu Studio” builds a .3mf project (positions, rotations, orientation, profile from the part's project plus layer/walls/infill/supports from the window) and opens it in Bambu Studio, where you slice and send to the printer."
+   },
+   {
+    "pl": "Usunięto kamerę, status i sterowanie drukarki oraz tryb demo.",
+    "en": "Removed the printer camera, status and control, and the demo mode."
+   }
+  ]
+ },
+ {
+  "version": "1.5.3",
+  "date": "2026-12-21",
+  "time": "15:00",
+  "areas": [
+   "Wspólne",
+   "Hub",
+   "Druk 3D"
+  ],
+  "title": {
+   "pl": "Własny kolor akcentu z tabeli kolorów, ikona okna bez instalacji",
+   "en": "Custom accent colour from a colour table, window icon without installing"
+  },
+  "changes": [
+   {
+    "pl": "⚙ (hub i każda aplikacja): tabela kolorów (14 odcieni × 5 jasności + skala szarości) i wybór dowolnego koloru; zapisywany jak dotychczasowy akcent.",
+    "en": "⚙ (hub and every app): a colour table (14 hues × 5 lightness levels + greys) and a free colour picker; stored like the existing accent."
+   },
+   {
+    "pl": "Ikona na pasku zadań także dla aplikacji uruchamianych z Tools bez instalacji (m.in. Druk 3D): okno dostaje ikonę z icon.svg (wymaga ImageMagick).",
+    "en": "Taskbar icon also for apps started from Tools without installing (incl. 3D Printing): the window gets its icon from icon.svg (needs ImageMagick)."
+   }
+  ]
+ },
+ {
   "version": "1.5.2",
   "date": "2026-12-18",
   "time": "09:00",

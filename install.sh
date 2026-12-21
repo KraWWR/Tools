@@ -17,7 +17,7 @@ battery|Pomiar baterii|Ładowanie i rozładowanie akumulatora (2 multimetry SCPI
 flashprod|Flash / Produkcja VX3/VX4|Flashowanie obrazu (CM przez USB) i procedura produkcyjna, przelacznik FLASH/PROD|krawwr-flashprod|tools/flashprod/icon.svg|0
 tablet|Sterowanie tabletem|Podgląd i zdalna obsługa tabletu Glamox|krawwr-tablet|tools/tablet/icon.svg|0
 bambu|Bambu Studio|Slicer do drukarek 3D Bambu Lab|BambuStudio|tools/bambu/icon.svg|0
-print3d|Druk 3D|Katalog części, podgląd druku, kamera i status drukarki Bambu Lab|krawwr-print3d|tools/print3d/icon.svg|0'
+print3d|Druk 3D|Katalog części, układ na stole i otwarcie projektu w Bambu Studio|krawwr-print3d|tools/print3d/icon.svg|0'
 
 GUI=0; [ ! -t 0 ] && command -v zenity >/dev/null && GUI=1
 msg() { echo "$1"; [ $GUI = 1 ] && zenity --info --title="KraWWR Tools" --no-markup --text="$1" 2>/dev/null || true; }

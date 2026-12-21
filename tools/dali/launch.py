@@ -31,7 +31,7 @@ def main():
     if not health():
         appwin.notify("DALI Tool", "Nie udalo sie uruchomic serwera (sprawdz ~/.glamox-tools/dali/server.log, interfejs Lunatone DALI USB i regule udev: tools/dali/99-lunatone-dali.rules).")
         return 1
-    appwin.open_window(URL, "dali", "1440,900", wm_class="dali-tool")
+    appwin.open_window(URL, "dali", "1440,900", wm_class="dali-tool", icon=os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon.svg"))
     return 0
 
 

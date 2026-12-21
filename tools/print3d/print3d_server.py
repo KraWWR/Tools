@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Druk 3D (DEMO): katalog modeli (GitHub + reczne STL) -> widok druku (stol, ustawienia, referencje, historia).
-NIC nie jest wysylane do drukarki.
+"""Druk 3D: katalog modeli (GitHub + reczne STL) -> uklad na stole -> projekt otwierany w Bambu Studio (drukarka jest obslugiwana tam).
 
 Katalog:
   * wbudowana migawka: models/ w repozytorium (models.json + stl/),
@@ -12,7 +11,7 @@ import glob, json, os, re, shutil, struct, subprocess, sys, threading, time, url
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import srvbase  # noqa: E402
-import printcam  # noqa: E402  (kamera + status + sterowanie drukarki, tryb LAN)
+import bambujob  # noqa: E402  (projekt .3mf z ukladu stolu -> Bambu Studio)
 from srvbase import ApiError  # noqa: E402
 
 DATA = srvbase.DATA
@@ -252,11 +251,6 @@ def history():
     return out
 
 
-PRINTER = {"demo": True, "name": "Bambu Lab X1 Carbon", "state": "niepolaczona (demo)", "bed": [256, 256, 256], "nozzle": 0.4,
-           "ams": [{"slot": "A1", "type": "PLA", "color": "#f2f2f2", "name": "PLA biały"}, {"slot": "A2", "type": "PLA", "color": "#2b2b2b", "name": "PLA czarny"},
-                   {"slot": "A3", "type": "PETG", "color": "#8c96a0", "name": "PETG szary"}, {"slot": "A4", "type": None, "color": None, "name": "pusty"}]}
-
-
 def add_manual(b):
     src = os.path.realpath(os.path.expanduser(b.get("path", "")))
     if not os.path.isfile(src) or not src.lower().endswith(".stl"): raise ApiError("Wskaż plik .stl")
@@ -284,12 +278,8 @@ def del_manual(b):
 
 def get(path, q, body):
     if path == "/api/models": return [{k: v for k, v in m.items() if k != "_dir"} for m in load_models()]
-    if path == "/api/printer": return PRINTER
     if path == "/api/history": return history()
     if path == "/api/sync/status": return {**SYNC, "last": jread(os.path.join(DATA, "print3d_sync.json"), None), "repo": jread(CFG, {}).get("repo", DEFAULT_REPO)}
-    if path.startswith("/api/cam/"):
-        r = printcam.cam_get(path, q, body)
-        if r is not None: return r
     if path == "/api/stl":
         m = next((x for x in load_models() if x["id"] == q.get("id")), None)
         if not m: raise ApiError("nie ma takiego modelu", 404)
@@ -325,16 +315,45 @@ def open_github(b):
     return {"ok": True, "url": web}
 
 
+JOBS = os.path.join(DATA, "print3d-jobs")
+
+
+def open_bambu(b):
+    """Sklada projekt .3mf jednej plyty (czesci, pozycje, profil) i otwiera go w Bambu Studio."""
+    models = {m["id"]: m for m in load_models()}
+    parts, first = [], None
+    for it in b.get("items", []):
+        m = models.get(it.get("id"))
+        mm = it.get("m")
+        if not m or not isinstance(mm, list) or len(mm) != 16 or not all(isinstance(x, (int, float)) for x in mm): raise ApiError("zly uklad czesci")
+        if first is None: first = m
+        parts.append({"name": m["id"], "stl": os.path.join(m["_dir"], m["file"]), "m": [float(x) for x in mm], "px": float(it.get("px", 0)), "py": float(it.get("py", 0))})
+    if not parts: raise ApiError("pusta plyta")
+    S = b.get("settings") or {}
+    proj = None
+    for m in (models[i["id"]] for i in b["items"] if i.get("id") in models):
+        proj = bambujob.source_project(m["_dir"], m["id"])
+        if proj: break
+    if proj: proj = bambujob.patch_settings(proj, S, bool(b.get("supOn")))
+    os.makedirs(JOBS, exist_ok=True)
+    old = sorted(glob.glob(os.path.join(JOBS, "*.3mf")), key=os.path.getmtime)
+    for f in old[:-19]:
+        try: os.remove(f)
+        except OSError: pass
+    n = int(b.get("plate", 1))
+    out = os.path.join(JOBS, f"{time.strftime('%Y%m%d-%H%M%S')}_plyta{n}_{bambujob.safe_name(parts[0]['name'])}.3mf")
+    try: tris = bambujob.build(parts, S, out, proj, f"płyta {n}")
+    except (OSError, ValueError) as e: raise ApiError("nie udalo sie zlozyc projektu: " + str(e))
+    opened = bambujob.open_in_bambu(out)
+    return {"ok": True, "path": out, "tris": tris, "opened": opened, "profile": bool(proj),
+            "message": "Projekt otwarty w Bambu Studio." if opened else "Nie znaleziono Bambu Studio – projekt zapisany, otwórz go ręcznie."}
+
+
 def post(path, q, body):
     if path == "/api/github": return open_github(body)
     if path == "/api/export": return export_stl(body)
     if path == "/api/reveal": return reveal_dir(body)
-    if path == "/api/send":  # DEMO: nic nie wysyla
-        n = sum(int(i.get("qty", 0)) for i in body.get("items", []))
-        return {"demo": True, "sent": False, "message": f"Tryb demo: {n} szt. NIE zostało wysłane do drukarki."}
-    if path.startswith("/api/cam/"):
-        r = printcam.cam_post(path, q, body)
-        if r is not None: return r
+    if path == "/api/bambu": return open_bambu(body)
     if path == "/api/sync":
         with SLOCK:
             if SYNC["state"] == "running": return {"started": False}
@@ -347,8 +366,7 @@ def post(path, q, body):
 
 
 def main():
-    printcam.cam_init()
-    srvbase.run("Druk 3D (demo)", os.path.join(HERE, "index.html"), get, post, "krawwr-print3d", 8774, "1480,900", on_exit=printcam.disconnect,
+    srvbase.run("Druk 3D", os.path.join(HERE, "index.html"), get, post, "krawwr-print3d", 8774, "1480,900",
                 static={"/vendor/three.module.min.js": os.path.join(VENDOR, "three.module.min.js"),
                         "/vendor/STLLoader.js": os.path.join(VENDOR, "STLLoader.js"),
                         "/vendor/OrbitControls.js": os.path.join(VENDOR, "OrbitControls.js")})

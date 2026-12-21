@@ -2,7 +2,7 @@
 
 Serwer slucha WYLACZNIE na 127.0.0.1, sprawdza naglowek Host i wymaga losowego tokenu.
 """
-import json, os, secrets, sys, threading, time
+import re, json, os, secrets, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -37,9 +37,16 @@ def load_cfg(name):
 ACCENTS = ("orange", "blue", "green", "yellow", "white")
 
 
+def _accent(a):
+    """Akcent: nazwa z ACCENTS albo wlasny kolor #rrggbb (z tabeli kolorow / wybor wlasny)."""
+    if a in ACCENTS: return a
+    if isinstance(a, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", a): return a.lower()
+    return "orange"
+
+
 def _ui(d):
     return {"lang": "en" if d.get("lang") == "en" else "pl", "theme": "light" if d.get("theme") == "light" else "dark",
-            "accent": d.get("accent") if d.get("accent") in ACCENTS else "orange"}
+            "accent": _accent(d.get("accent"))}
 
 
 def load_ui():
@@ -163,7 +170,7 @@ def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=Non
         srv.shutdown()
     if not a.no_browser:
         LAST_PING[0] = time.time() + 20
-        threading.Timer(0.4, lambda: appwin.open_window(url, wm_class, size, wm_class=wm_class)).start()
+        threading.Timer(0.4, lambda: appwin.open_window(url, wm_class, size, wm_class=wm_class, icon=os.path.join(os.path.dirname(os.path.abspath(html_file)), "icon.svg"))).start()
         threading.Thread(target=watchdog, daemon=True).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: pass

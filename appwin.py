@@ -27,7 +27,7 @@ def find_browser():
     return None
 
 
-def open_window(url, name, size="1440,920", wm_class=None):
+def open_window(url, name, size="1440,920", wm_class=None, icon=None):
     """Otwiera okno aplikacji bez paska adresu; osobny profil na narzedzie (~/.glamox-tools/profiles/<name>)."""
     exe = find_browser()
     if exe:
@@ -46,7 +46,7 @@ def open_window(url, name, size="1440,920", wm_class=None):
         args.append("--disable-background-mode")
         try:
             pr = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-            if wm_class and shutil.which("xdotool"): _watch_window(args, prof, wm_class)
+            if wm_class and shutil.which("xdotool"): _watch_window(args, prof, wm_class, icon)
             return pr
         except OSError as ex:
             print("Nie udalo sie otworzyc okna aplikacji:", ex, file=sys.stderr)
@@ -54,7 +54,39 @@ def open_window(url, name, size="1440,920", wm_class=None):
     return None
 
 
-def _watch_window(args, prof, wm_class):
+def _icon_cardinals(svg, size=64):
+    """icon.svg -> lista liczb dla _NET_WM_ICON (szer, wys, piksele ARGB); None, gdy brak ImageMagick."""
+    if not svg or not os.path.isfile(svg) or not shutil.which("convert"): return None
+    try:
+        raw = subprocess.run(["convert", "-background", "none", "-density", "300", svg, "-resize", f"{size}x{size}", "-depth", "8", "rgba:-"],
+                             capture_output=True, timeout=15).stdout
+    except Exception:
+        return None
+    if len(raw) != size * size * 4: return None
+    return [size, size] + [(raw[i + 3] << 24) | (raw[i] << 16) | (raw[i + 1] << 8) | raw[i + 2] for i in range(0, len(raw), 4)]
+
+
+def _x11_set_icon(wids, cardinals):
+    import ctypes, ctypes.util
+    lib = ctypes.util.find_library("X11")
+    if not lib or not wids: return
+    try:
+        x = ctypes.CDLL(lib)
+        x.XOpenDisplay.restype = ctypes.c_void_p; x.XOpenDisplay.argtypes = [ctypes.c_char_p]
+        x.XInternAtom.restype = ctypes.c_ulong; x.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+        x.XChangeProperty.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
+        x.XFlush.argtypes = [ctypes.c_void_p]; x.XCloseDisplay.argtypes = [ctypes.c_void_p]
+        d = x.XOpenDisplay(None)
+        if not d: return
+        prop = x.XInternAtom(d, b"_NET_WM_ICON", 0)
+        data = (ctypes.c_ulong * len(cardinals))(*cardinals)   # format 32 = tablica C long
+        for w in wids: x.XChangeProperty(d, w, prop, 6, 32, 0, data, len(cardinals))   # XA_CARDINAL=6, PropModeReplace=0
+        x.XFlush(d); x.XCloseDisplay(d)
+    except Exception:
+        pass
+
+
+def _watch_window(args, prof, wm_class, icon=None):
     """Chrome z tym samym profilem, ktory juz dziala (zawieszony / bez okna), przejmuje nowe zadanie i nic nie pokazuje.
     Jesli po ~8 s nie ma okna danej klasy: konczymy procesy tego profilu i uruchamiamy okno jeszcze raz."""
     import threading, time
@@ -66,10 +98,20 @@ def _watch_window(args, prof, wm_class):
         if not shutil.which("xprop"): return
         for wid in subprocess.run(["xdotool", "search", "--class", wm_class], capture_output=True, text=True).stdout.split():
             subprocess.run(["xprop", "-id", wid, "-f", "_GTK_APPLICATION_ID", "8u", "-set", "_GTK_APPLICATION_ID", wm_class], capture_output=True)
+    def set_icon():
+        # ikona okna na pasku takze bez zainstalowanego skrotu (.desktop): Chrome w trybie app nie uzywa SVG z favicon.
+        # xprop ucina liste do 64 elementow, wiec zapis idzie wprost przez libX11 (ctypes)
+        c = _icon_cardinals(icon)
+        if not c: return
+        wids = subprocess.run(["xdotool", "search", "--class", wm_class], capture_output=True, text=True).stdout.split()
+        _x11_set_icon([int(w) for w in wids], c)
     def go():
         for _ in range(16):
             time.sleep(0.5)
-            if has_window(): time.sleep(0.8); tag(); return
+            if has_window():
+                time.sleep(0.8); tag()
+                for _ in range(10): set_icon(); time.sleep(2)   # Chrome nadpisuje ikone po zaladowaniu favicon
+                return
         subprocess.run(["pkill", "-f", "--", f"--user-data-dir={prof}"], capture_output=True)
         time.sleep(1.5)
         try: subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)

@@ -28,7 +28,7 @@ TOOLS = [
      "cmd": [PY, os.path.join(HERE, "tools", "flashprod", "launch.py")], "icon": "flash", "os": "linux"},
     {"id": "bambu", "name_en": 'Bambu Studio', "desc_en": 'Launch Bambu Studio, the slicer for Bambu Lab 3D printers (external app, installed separately).', "name": "Bambu Studio", "desc": "Uruchamia Bambu Studio, slicer do drukarek 3D Bambu Lab (zewnętrzna aplikacja, instalowana osobno).",
      "cmd": [PY, os.path.join(HERE, "tools", "bambu", "launch.py")], "icon": "bambu", "os": "linux"},
-    {"id": "print3d", "name_en": '3D printing', "desc_en": 'Catalog of 3D-printable parts (GitHub + own STL), print preview with filament estimate, printer camera and status, print history.', "name": "Druk 3D", "desc": "Katalog części do druku 3D (GitHub + własne STL), podgląd druku z szacunkiem filamentu, kamera i status drukarki, historia druków.",
+    {"id": "print3d", "name_en": '3D printing', "desc_en": 'Catalog of 3D-printable parts (GitHub + own STL), arranging parts on the plate with filament estimate, opening the layout in Bambu Studio, print history.', "name": "Druk 3D", "desc": "Katalog części do druku 3D (GitHub + własne STL), układanie na stole z szacunkiem filamentu, otwarcie układu w Bambu Studio, historia druków.",
      "cmd": [PY, os.path.join(HERE, "tools", "print3d", "launch.py")], "icon": "print3d", "os": "linux"},
 ]
 BY_ID = {t["id"]: t for t in TOOLS}

@@ -8,7 +8,7 @@ Narzędzia testowe i produkcyjne w jednej paczce. Wersja: **Linux** (Windows –
 | **Pomiar baterii** | ładowanie/rozładowanie akumulatora z dwóch multimetrów (SCPI): U, I, mAh, Wh, wykresy, CSV |
 | **Flash / Produkcja** | jedna aplikacja z przełącznikiem **FLASH / PROD**: zapis obrazu na płytkę VX3 / VX4 (CM) przez USB albo procedura produkcyjna; biblioteka plików OS w `~/Vertex-OS` |
 | **Sterowanie tabletem** | podgląd ekranu i zdalna obsługa tabletu Glamox (API + ADB), z instrukcją przygotowania tabletu |
-| **Druk 3D** | katalog części do druku (GitHub + własne STL, podgląd 3D), zestaw i stół z szacunkiem filamentu/czasu, **kamera i status drukarki Bambu Lab w LAN** (P1 / A1 bez dodatków, X1 przez ffmpeg), historia druków; wysyłka do druku na razie w trybie demo |
+| **Druk 3D** | katalog części do druku (GitHub + własne STL, podgląd 3D), zestaw i stół z szacunkiem filamentu/czasu, **„Otwórz w Bambu Studio”**: z układu na stole powstaje projekt .3mf (pozycje, obroty, profil z projektu części) otwierany w Bambu Studio, gdzie robisz slicing i wysyłkę do drukarki; historia druków |
 
 ## Uruchomienie
 ```

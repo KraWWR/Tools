@@ -27,6 +27,7 @@ input[type=checkbox]{accent-color:var(--orange)}
 :root{--hexfill:#1e212c;--ink:#fbfbfc;--on-accent:#1b1208}
 :root[data-accent=blue]{--orange:#67d4e8}:root[data-accent=green]{--orange:#a6d87a}:root[data-accent=yellow]{--orange:#f2d479}:root[data-accent=white]{--orange:#f1f3f8}
 :root polygon[stroke="#fa9549"],:root path[stroke="#fa9549"],:root circle[stroke="#fa9549"]{stroke:var(--orange)}:root path[fill="#fa9549"],:root circle[fill="#fa9549"]{fill:var(--orange)}
+.pal{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;margin-top:8px}.pal i{aspect-ratio:1;border-radius:3px;cursor:pointer;outline:1px solid var(--line2);outline-offset:-1px}.pal i:hover{transform:scale(1.35);position:relative;z-index:1}.pal i.on{outline:2px solid var(--text);outline-offset:1px;position:relative;z-index:1}.own{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px}.own input{width:48px;height:28px;padding:0;cursor:pointer}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw i{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line2)}.sw i.on{box-shadow:0 0 0 2px var(--text)}
 :root[data-theme=light]{--bg:#f3f4f8;--panel:#ffffff;--panel2:#eef0f5;--line:#d9dce6;--line2:#c3c8d6;--text:#1b1e28;--muted:#5d6377;--hexfill:#fff3e8;--ink:#1b1e28;--green:#13804a;--red:#c42b2b;--yellow:#8f5f00;--blue:#1a68c9;--orange:#cf5f0c;--on-accent:#fff;color-scheme:light}
 :root[data-theme=light][data-accent=blue]{--orange:#0d8aa8}:root[data-theme=light][data-accent=green]{--orange:#5c9a2e}:root[data-theme=light][data-accent=yellow]{--orange:#a07c10}:root[data-theme=light][data-accent=white]{--orange:#3a4152}
@@ -50,7 +51,7 @@ polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)
 <div class="setwrap"><button class="gear" id="gear" aria-label="Settings" data-it="settings">⚙</button>
 <div class="setpop" id="setpop" hidden>
  <div class="grp"><h3 data-i="theme">Motyw</h3><div class="seg" id="seg-theme"><button data-v="dark" data-i="dark">Ciemny</button><button data-v="light" data-i="light">Jasny</button></div></div>
- <div class="grp"><h3 data-i="accent">Kolor akcentu</h3><div class="sw" id="sw-acc"><i data-v="orange" style="background:#fa9549"></i><i data-v="blue" style="background:#67d4e8"></i><i data-v="green" style="background:#a6d87a"></i><i data-v="yellow" style="background:#f2d479"></i><i data-v="white" style="background:#f1f3f8"></i></div></div>
+ <div class="grp"><h3 data-i="accent">Kolor akcentu</h3><div class="sw" id="sw-acc"><i data-v="orange" style="background:#fa9549"></i><i data-v="blue" style="background:#67d4e8"></i><i data-v="green" style="background:#a6d87a"></i><i data-v="yellow" style="background:#f2d479"></i><i data-v="white" style="background:#f1f3f8"></i></div><div class="pal" id="pal-acc"></div><div class="own"><span data-i="acc_own">Własny kolor</span><input type="color" id="col-acc"></div></div>
  <div class="grp"><h3 data-i="lang">Język</h3><div class="seg" id="seg-lang"><button data-v="pl">Polski</button><button data-v="en">English</button></div></div>
  <div class="grp"><button class="upd" id="resetorder" data-i="resetorder" style="width:100%">Przywróć domyślną kolejność kafli</button></div>
  <div class="grp"><button class="upd" id="vers" style="width:100%">Wersje i powrót do starszej…</button></div>
@@ -71,20 +72,27 @@ const ICONS={
  prod:'<rect x="90" y="78" width="76" height="100" rx="9" fill="none" stroke="#fbfbfc" stroke-width="10"/><path d="M106 108h44M106 130h44M106 152h26" stroke="#fa9549" stroke-width="9" stroke-linecap="round"/>'};
 const hex=i=>`<svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/>${ICONS[i]||''}</svg>`;
 
-const I18N={pl:{ready:'gotowe',accent:'Kolor akcentu',theme:'Motyw',dark:'Ciemny',light:'Jasny',lang:'Język',autoclose:'Ukryj okno po wyborze narzędzia',sub:'Narzędzia testowe i produkcyjne',tools:'Narzędzia',
+const I18N={pl:{acc_own:'Własny kolor',ready:'gotowe',accent:'Kolor akcentu',theme:'Motyw',dark:'Ciemny',light:'Jasny',lang:'Język',autoclose:'Ukryj okno po wyborze narzędzia',sub:'Narzędzia testowe i produkcyjne',tools:'Narzędzia',
  settings:'Ustawienia',resetorder:'Przywróć domyślną kolejność kafli',dragtip:'Przeciągnij, aby zmienić kolejność',updtip:'Sprawdź i zainstaluj najnowszą wersję ze strony',upd:'⟳ Aktualizuj',updnew:'⟳ Nowa wersja – aktualizuj',run:'Uruchom →',soon:'wkrótce',starting:'Uruchamiam: ',err:'Błąd: ',ver:'wersja ',
  dev:'Kopia deweloperska – aktualizacja wyłączona',latest:'Masz najnowszą wersję',downloading:'Pobieram…',restarting:'Restartuję…',updated:'Zaktualizowano do ',refreshing:' – odświeżam',reopen:'Zamknij to okno i otwórz Tools ponownie',nocon:'brak połączenia'},
- en:{ready:'ready',accent:'Accent colour',theme:'Theme',dark:'Dark',light:'Light',lang:'Language',autoclose:'Hide window after choosing a tool',sub:'Test and production tools',tools:'Tools',
+ en:{acc_own:'Custom colour',ready:'ready',accent:'Accent colour',theme:'Theme',dark:'Dark',light:'Light',lang:'Language',autoclose:'Hide window after choosing a tool',sub:'Test and production tools',tools:'Tools',
  settings:'Settings',resetorder:'Reset tile order',dragtip:'Drag to reorder',updtip:'Check for and install the latest version from the site',upd:'⟳ Update',updnew:'⟳ New version – update',run:'Launch →',soon:'coming soon',starting:'Launching: ',err:'Error: ',ver:'version ',
  dev:'Developer copy – updating is disabled',latest:'You have the latest version',downloading:'Downloading…',restarting:'Restarting…',updated:'Updated to ',refreshing:' – refreshing',reopen:'Close this window and open Tools again',nocon:'no connection'}};
+window.krwApplyAccent=function(a){const r=document.documentElement;
+  if(/^#[0-9a-f]{6}$/i.test(a||'')){const n=parseInt(a.slice(1),16),l=(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;
+    r.style.setProperty('--orange',a);r.style.setProperty('--on-accent',l>0.58?'#1b1208':'#ffffff');r.dataset.accent='custom';}
+  else{r.style.removeProperty('--orange');r.style.removeProperty('--on-accent');r.dataset.accent=a||'orange';}};
+const PAL=(()=>{const h2x=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');};
+  const o=[];[28,42,56,70,84].forEach(l=>[0,20,38,52,70,100,140,170,190,210,240,270,300,330].forEach(h=>o.push(h2x(h,l>80?85:78,l))));
+  for(let i=0;i<14;i++)o.push(h2x(0,0,12+i*6));return o;})();
 let SET={accent:'orange',theme:'dark',lang:'pl',close:true,order:[]};
 try{ Object.assign(SET,JSON.parse(localStorage.getItem('hub-set')||'{}')); if(localStorage.getItem('hub-autoclose')==='0'&&!localStorage.getItem('hub-set')) SET.close=false; }catch{}
 const L=k=>(I18N[SET.lang]||I18N.pl)[k]||k;
 let TOOLS_CACHE=[], UPD_NEW=false;
 function saveSet(){ try{localStorage.setItem('hub-set',JSON.stringify(SET));}catch{} api('/api/ui',{lang:SET.lang,theme:SET.theme,accent:SET.accent}).catch(()=>{}); }
 function applySet(){
-  document.documentElement.dataset.theme=SET.theme; document.documentElement.dataset.accent=SET.accent;
-  document.querySelectorAll('#sw-acc i').forEach(x=>x.classList.toggle('on',x.dataset.v===SET.accent)); document.documentElement.lang=SET.lang;
+  document.documentElement.dataset.theme=SET.theme; window.krwApplyAccent(SET.accent);
+  document.querySelectorAll('#sw-acc i,#pal-acc i').forEach(x=>x.classList.toggle('on',(x.dataset.v||x.dataset.c)===SET.accent)); const pc=$('#col-acc'); if(pc) pc.value=/^#/.test(SET.accent)?SET.accent:(SW0[SET.accent]||'#fa9549'); document.documentElement.lang=SET.lang;
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=L(e.dataset.i));
   document.querySelectorAll('[data-it]').forEach(e=>e.title=L(e.dataset.it));
   const b=$('#upd'); if(!b.disabled) b.textContent=UPD_NEW?L('updnew'):L('upd');
@@ -134,6 +142,10 @@ async function updApply(){const b=$('#upd');b.disabled=true;b.textContent=L('dow
 $('#upd').onclick=()=>updCheck(true); updCheck(false);
 $('#gear').onclick=e=>{e.stopPropagation(); $('#setpop').hidden=!$('#setpop').hidden;};
 document.addEventListener('click',e=>{ if(!e.target.closest('#setpop')) $('#setpop').hidden=true; });
+const SW0={orange:'#fa9549',blue:'#67d4e8',green:'#a6d87a',yellow:'#f2d479',white:'#f1f3f8'};
+$('#pal-acc').innerHTML=PAL.map(c=>`<i data-c="${c}" title="${c}" style="background:${c}"></i>`).join('');
+document.querySelectorAll('#pal-acc i').forEach(b=>b.onclick=()=>{SET.accent=b.dataset.c;saveSet();applySet();});
+$('#col-acc').onchange=e=>{SET.accent=e.target.value;saveSet();applySet();};
 document.querySelectorAll('#sw-acc i').forEach(b=>b.onclick=()=>{SET.accent=b.dataset.v;saveSet();applySet();});
 document.querySelectorAll('#seg-theme button').forEach(b=>b.onclick=()=>{SET.theme=b.dataset.v;saveSet();applySet();});
 document.querySelectorAll('#seg-lang button').forEach(b=>b.onclick=()=>{SET.lang=b.dataset.v;saveSet();applySet();});

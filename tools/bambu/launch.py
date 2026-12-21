@@ -28,4 +28,5 @@ def main():
     os.execv(cmd[0] if cmd[0].startswith("/") else shutil.which(cmd[0]), cmd + sys.argv[1:])
 
 
-main()
+if __name__ == "__main__":
+    main()

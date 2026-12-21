@@ -2,7 +2,7 @@
 <html translate="no" lang="pl" data-token="__TOKEN__">
 <head>
 <meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
-<title>Druk 3D – demo</title>
+<title>Druk 3D</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpolygon points='128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71' fill='%231e212c' stroke='%23fa9549' stroke-width='14'/%3E%3Crect x='134' y='134' width='38' height='38' rx='7' fill='%23fa9549'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/shared.css">
 <script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
@@ -75,38 +75,12 @@ h3{margin:12px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercas
 <body>
 <header class="top">
  <div class="brand"><svg class="logo" viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><path d="M128 74 176 100v56l-48 26-48-26v-56z" fill="none" stroke="#fbfbfc" stroke-width="10" stroke-linejoin="round"/><path d="M80 100l48 26 48-26M128 126v56" fill="none" stroke="#fa9549" stroke-width="9" stroke-linejoin="round"/></svg>
- <div><b>Druk 3D</b><span>Katalog części → zestaw do druku</span></div></div>
- <nav class="tabs navt"><button class="btn" data-tab="model">1 · Katalog</button><button class="btn" data-tab="plate">2 · Druk <b id="navN"></b></button><button class="btn" data-tab="cam">3 · Kamera</button><button class="btn" data-tab="hist">Historia</button></nav>
- <div style="display:flex;gap:10px;align-items:center"><button class="btn sm" id="ghBtn" title="Otwórz repozytorium z częściami na GitHubie">GitHub ↗</button><span class="demo">DEMO – nic nie jest wysyłane do drukarki</span><div class="pill" id="pr"><i></i><span>drukarka: niepołączona (demo)</span></div></div>
+ <div><b>Druk 3D</b><span>Katalog części → płyta → Bambu Studio</span></div></div>
+ <nav class="tabs navt"><button class="btn" data-tab="model">1 · Katalog</button><button class="btn" data-tab="plate">2 · Druk <b id="navN"></b></button><button class="btn" data-tab="hist">Historia</button></nav>
+ <div style="display:flex;gap:10px;align-items:center"><button class="btn sm" id="ghBtn" title="Otwórz repozytorium z częściami na GitHubie">GitHub ↗</button></div>
 </header>
 <main>
  <div class="col left">
-  <div id="camLeft" hidden>
-  <div class="card"><div class="card-h"><h2>Połączenie</h2></div>
-   <div class="crow"><input type="text" id="c_host" placeholder="adres IP drukarki, np. 10.0.6.80" style="flex:1"><button class="btn sm" id="c_find" title="Nasłuchuje rozgłoszeń drukarek Bambu w tej sieci (6 s)">Wykryj</button></div>
-   <div class="crow"><input type="password" id="c_code" placeholder="kod dostępu – puste = z Bambu Studio" style="flex:1" autocomplete="off"></div>
-   <div class="crow"><input type="text" id="c_serial" placeholder="numer seryjny drukarki (status i sterowanie)" style="flex:1" autocomplete="off" list="c_serials"><datalist id="c_serials"></datalist></div>
-   <div class="crow"><select id="c_mode" style="flex:1"><option value="auto">Model: wykryj automatycznie</option><option value="p1">P1P / P1S / A1 / A1 mini</option><option value="x1">X1 / X1C / X1E / P2S (wymaga ffmpeg)</option></select></div>
-   <label class="note"><input type="checkbox" id="c_rem"> zapamiętaj kod dostępu na tym komputerze (plik tylko dla użytkownika)</label>
-   <div class="crow" style="margin-top:8px"><button class="btn" id="c_go">Połącz</button><button class="btn" id="c_off" hidden>Rozłącz</button></div>
-   <div class="cchk" id="c_chk"></div></div>
-  <div class="card"><div class="card-h"><h2>Status druku</h2><span class="note" id="c_mqs" style="margin:0"></span></div>
-   <div id="c_prbody"><div class="note">Podaj numer seryjny, żeby zobaczyć status druku.</div></div></div>
-  <div class="card"><div class="card-h"><h2>Sterowanie drukarką</h2></div>
-   <div class="cbtns"><button class="btn sm" id="c_pause" disabled>⏸ Pauza</button><button class="btn sm" id="c_resume" disabled>▶ Wznów</button><button class="btn sm" id="c_stop" disabled>⏹ Stop</button><button class="btn sm" id="c_light" disabled>💡 Światło komory</button></div>
-   <div class="note" id="c_ctlinfo"></div></div>
-  <div class="card"><div class="card-h"><h2>Obraz</h2></div>
-   <div class="cbtns"><button class="btn sm" id="c_snap">📷 Zapisz zdjęcie</button><button class="btn sm" id="c_fit">Wypełnij okno</button><button class="btn sm" id="c_full">⛶ Pełny ekran</button></div>
-   <div class="note" id="c_snapinfo"></div></div>
-  <div class="card"><div class="card-h"><h2>Przygotowanie drukarki</h2></div>
-   <details><summary>Instrukcja (jednorazowo)</summary><ol>
-    <li><b>Sieć.</b> Drukarka i komputer w tej samej sieci, bez izolacji klientów Wi-Fi. Adres IP: ekran drukarki → Ustawienia → WLAN.</li>
-    <li><b>Tryb LAN.</b> Ustawienia → WLAN (lub Ogólne) → włącz <b>Tryb LAN</b>. Tam jest też <b>kod dostępu</b> (8 znaków).</li>
-    <li><b>Numer seryjny.</b> Wpisz go, żeby widzieć status druku i sterować (pauza, stop, światło). Aplikacja podpowiada go z Bambu Studio.</li>
-    <li><b>Kamera.</b> Modele X1: włącz też <b>Podgląd na żywo w trybie LAN</b> (LAN Mode Liveview). P1 / A1: kamera musi być włączona.</li>
-    <li><b>X1.</b> Wymagany <code>ffmpeg</code>: <code>sudo apt install ffmpeg</code>. P1 / A1 działają bez dodatków.</li></ol>
-   <p class="note">Tej samej kamery P1/A1 nie da się używać równolegle z Bambu Studio.</p></details></div>
-  </div>
   <div class="card" id="cardCat"><div class="card-h"><h2>Katalog części</h2><div style="display:flex;gap:6px"><button class="btn sm" id="bSync" title="Pobierz nowe i zmienione modele z GitHuba (SSH)">⟳ GitHub</button><button class="btn sm" id="bAddStl" title="Dodaj własny plik STL">+ STL</button></div></div>
    <input type="text" id="q" placeholder="Szukaj…" style="width:100%"><div class="chips" id="chips"></div>
    <div class="syncl" id="syncl"></div>
@@ -140,17 +114,14 @@ h3{margin:12px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercas
     <div id="view"><div class="ov" id="ov"></div></div>
    </div>
    <div id="histbox" hidden></div>
-   <div id="campane" hidden><div class="calert" id="c_alertbar" hidden><span id="c_alerttxt"></span><button class="btn sm" id="c_alertok">OK</button></div>
-    <div class="cstage" id="c_stage"><span class="note" id="c_ph">Wpisz adres IP i kod dostępu, potem kliknij Połącz.</span><img id="c_scr" alt="" hidden draggable="false"><span class="cstale" id="c_stale" hidden>brak nowych klatek</span></div>
-    <div class="note" id="c_info"></div></div>
   </div>
   <div id="pane-plate">
    <div class="card">
     <div class="card-h"><h2>Podsumowanie</h2></div>
     <div class="sum"><div><b id="sP">–</b><span>płyt</span></div><div><b id="sG">–</b><span>filament (z podporami)</span></div><div><b id="sT">–</b><span id="sTl">czas druku (szac.)</span></div><div><b id="sC">–</b><span>koszt materiału</span></div></div>
     <div class="cols2"><div id="recs"></div>
-     <div><div class="muted small">AMS drukarki (atrapa)</div><div class="ams" id="ams"></div>
-      <button class="btn p" id="send" style="width:100%;margin-top:6px" disabled>▶ Wyślij do druku…</button></div></div>
+     <div><div class="muted small">Drukarką i slicerem zajmuje się Bambu Studio – projekt otworzy się tam z tym układem.</div>
+      <button class="btn p" id="send" style="width:100%;margin-top:6px" disabled>▶ Otwórz w Bambu Studio…</button></div></div>
    </div>
    <div class="card"><div class="cols3">
     <div><h2>Lista kontrolna przed startem</h2><div class="chk" id="chk"></div></div>
@@ -176,7 +147,7 @@ const BED = 256, MARGIN = 5, GAP = 6, LF = {'0.12': 1.7, '0.16': 1.28, '0.2': 1,
 const fmt = (x, n = 1) => x.toLocaleString('pl-PL', {minimumFractionDigits: n, maximumFractionDigits: n});
 const hm = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-let mTok = 0, M = [], P = null, H = [], fit = {a: 8, b: 1.33, n: 0, err: null}, cart = {}, items = [], uidN = 0, sel = null, focus = null, tab = 'model', filt = '', cat = 'all', plateIdx = 0, showOv = false, wire = false;
+let mTok = 0, M = [], H = [], fit = {a: 8, b: 1.33, n: 0, err: null}, cart = {}, items = [], uidN = 0, sel = null, focus = null, tab = 'model', filt = '', cat = 'all', plateIdx = 0, showOv = false, wire = false;
 const cache = {}, footC = {}, geoC = {};
 const dirs = [[0,0,-1],[0,0,1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]].map(a => new THREE.Vector3(...a));
 const meta = id => M.find(m => m.id === id);
@@ -209,7 +180,7 @@ function ensureGeo(id) {   // szybkie: sam plik STL (bez analizy)
   return loading[id] || (loading[id] = (async () => {
     const buf = await (await fetch('/api/stl?id=' + encodeURIComponent(id), {headers: {'X-Token': TOKEN}})).arrayBuffer();
     const geo = new STLLoader().parse(buf); geo.computeBoundingBox(); const c = geo.boundingBox.getCenter(new THREE.Vector3()); geo.translate(-c.x, -c.y, -c.z);
-    return cache[id] = {geo, an: null, best: 0, anP: null};
+    return cache[id] = {geo, c, an: null, best: 0, anP: null};
   })());
 }
 function getAn(id) {       // analiza nawisow (watek roboczy)
@@ -221,8 +192,8 @@ async function ensure(id) { await ensureGeo(id); await getAn(id); return cache[i
 function foot(id, oi) {
   const k = id + '|' + oi; if (footC[k]) return footC[k];
   const qt = new THREE.Quaternion().setFromUnitVectors(dirs[oi], new THREE.Vector3(0, 0, -1));
-  const g = cache[id].geo.clone().applyQuaternion(qt); g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()); g.dispose();
-  return footC[k] = {qt, w: s.x, d: s.y, h: s.z};
+  const g = cache[id].geo.clone().applyQuaternion(qt); g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()); const bb = g.boundingBox; g.dispose();
+  return footC[k] = {qt, w: s.x, d: s.y, h: s.z, ox: (bb.min.x + bb.max.x) / 2, oy: (bb.min.y + bb.max.y) / 2, oz: bb.min.z};
 }
 function colored(id, oi) {
   const k = `${id}|${oi}|${showOv}`; if (geoC[k]) return geoC[k];
@@ -346,89 +317,14 @@ R.domElement.addEventListener('pointerup', endDrag); R.domElement.addEventListen
 // ---------- interfejs
 function toolState() { const has = !!sel; ['bRotZ', 'bFlip', 'bDup', 'bDel'].forEach(i => $('#' + i).disabled = !has || tab !== 'plate'); }
 function setTab(t) { mark(); tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  document.querySelector('main').classList.toggle('hist', t === 'hist'); $('#camLeft').hidden = $('#campane').hidden = t !== 'cam'; window.camTab(t === 'cam'); $('#cardCat').hidden = t !== 'model'; $('#cardSet').hidden = $('#cardSettings').hidden = t !== 'plate';
-  $('#vtitle').textContent = t === 'cam' ? 'Kamera drukarki (tylko podgląd)' : t === 'plate' ? 'Podgląd stołu – X1 Carbon 256 × 256 mm' : t === 'model' ? 'Podgląd modelu' : '';
-  $('#viewbox').hidden = t === 'hist' || t === 'cam'; $('#histbox').hidden = t !== 'hist'; $('#pane-plate').hidden = t !== 'plate'; $('#pane-model').hidden = $('#pane-mhist').hidden = $('#sp2').hidden = $('#sp3').hidden = t !== 'model'; document.querySelector('main').classList.toggle('mcat', t === 'model');
+  document.querySelector('main').classList.toggle('hist', t === 'hist'); $('#cardCat').hidden = t !== 'model'; $('#cardSet').hidden = $('#cardSettings').hidden = t !== 'plate';
+  $('#vtitle').textContent = t === 'plate' ? 'Podgląd stołu – X1 Carbon 256 × 256 mm' : t === 'model' ? 'Podgląd modelu' : '';
+  $('#viewbox').hidden = t === 'hist'; $('#histbox').hidden = t !== 'hist'; $('#pane-plate').hidden = t !== 'plate'; $('#pane-model').hidden = $('#pane-mhist').hidden = $('#sp2').hidden = $('#sp3').hidden = t !== 'model'; document.querySelector('main').classList.toggle('mcat', t === 'model');
   bedG.visible = grp.visible = t === 'plate'; mgrp.visible = t === 'model'; spin(t === 'model');
   ['bAuto', 'bRotZ', 'bFlip', 'bDup', 'bDel', 'plates'].forEach(i => $('#' + i).style.display = t === 'plate' ? '' : 'none'); $('#bOv').style.display = t === 'plate' ? '' : 'none'; $('#bWire').hidden = t !== 'model';
   $('#tabinfo').textContent = t === 'plate' ? 'przeciągnij obiekt, aby go przesunąć' : t === 'model' ? 'LPM – obrót · PPM – przesuń · kółko – zoom' : '';
   if (t === 'model') refreshModel(); if (t === 'hist') drawHist(); resetCam(); toolState(); if (t === 'plate') drawPlate(); }
 
-
-// ---------- kamera drukarki (z dawnego narzędzia „Podgląd drukarki”): obraz, status druku, pauza/stop/światło
-(() => {
-  let conn = false, last = '', onTab = false, loopId = 0, prevSt = null, prevErr = 0, ST = null, inited = false, tmr = null;
-  const img = $('#c_scr'), stage = $('#c_stage');
-  const setPill = (c, t) => { const p = $('#pr'); p.className = 'pill ' + c; p.lastElementChild.textContent = t; };
-  $('#c_go').onclick = async () => {
-    $('#c_chk').innerHTML = '<span class="note" style="grid-column:1/3">Sprawdzam połączenie…</span>';
-    try { const r = await api('/api/cam/connect', {host: $('#c_host').value.trim(), code: $('#c_code').value.trim(), mode: $('#c_mode').value, serial: $('#c_serial').value.trim(), remember: $('#c_rem').checked});
-      $('#c_chk').innerHTML = r.checks.map(c => `<i class="${c.ok ? 'ok' : 'no'}">${c.ok ? '✔' : '✖'}</i><span>${esc(c.title)}</span>${c.fix ? `<div class="cfix">${esc(c.fix)}</div>` : ''}`).join('');
-      if (r.started) { conn = true; last = ''; prevSt = null; prevErr = 0; $('#c_off').hidden = false; $('#c_code').value = ''; loop(); }
-    } catch (e) { $('#c_chk').innerHTML = `<i class="no">✖</i><span>${esc(e.message)}</span>`; }
-  };
-  $('#c_find').onclick = async () => { const b = $('#c_find'); b.disabled = true; b.textContent = 'szukam…';
-    try { const r = await api('/api/cam/discover', {}); const l = r.printers;
-      if (l.length) { $('#c_host').value = l[0].ip; $('#c_chk').innerHTML = l.map(x => `<i class="ok">✔</i><span>${esc(x.name || x.model || 'drukarka')} · ${esc(x.ip)}</span>`).join(''); }
-      else $('#c_chk').innerHTML = '<i class="no">✖</i><span>Nie widzę drukarki w tej sieci (inna podsieć/VLAN?). Wpisz IP z ekranu drukarki.</span>'; } catch (e) { $('#c_chk').textContent = e.message; }
-    b.disabled = false; b.textContent = 'Wykryj'; };
-  $('#c_off').onclick = async () => { await api('/api/cam/disconnect', {}); conn = false; loopId++; img.hidden = true; $('#c_ph').hidden = false; $('#c_off').hidden = true; $('#c_stale').hidden = true; setPill('', 'drukarka: rozłączona'); };
-  $('#c_snap').onclick = async () => { try { const r = await api('/api/cam/snapshot', {}); $('#c_snapinfo').textContent = 'Zapisano: ' + r.path; } catch (e) { $('#c_snapinfo').textContent = e.message; } };
-  $('#c_fit').onclick = () => stage.classList.toggle('fit');
-  $('#c_full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen(); };
-  async function loop() {
-    const my = ++loopId;
-    while (conn && onTab && my === loopId) {
-      try { const r = await fetch('/api/cam/frame?n=' + last, {headers: {'X-Token': TK}});
-        if (r.status === 200) { last = r.headers.get('X-N'); const u = URL.createObjectURL(await r.blob()); const nx = new Image(); nx.src = u;
-          try { await nx.decode(); } catch (e) { URL.revokeObjectURL(u); continue; }
-          const old = img.src; img.src = u; img.hidden = false; $('#c_ph').hidden = true; if (old.startsWith('blob:')) URL.revokeObjectURL(old); }
-        else await new Promise(s => setTimeout(s, r.status === 304 ? 40 : 300));
-      } catch (e) { await new Promise(s => setTimeout(s, 1000)); }
-    }
-  }
-  async function tick() { try { const S = await api('/api/cam/state');
-    if (!inited) { inited = true; if (S.cfg.host) $('#c_host').value = S.cfg.host; $('#c_serial').value = S.cfg.serial || (S.serials && S.serials[0]) || ''; $('#c_serials').innerHTML = (S.serials || []).map(x => `<option value="${esc(x)}">`).join(''); $('#c_mode').value = S.cfg.mode; if (S.cfg.saved_code) { $('#c_rem').checked = true; $('#c_code').placeholder = 'kod zapisany – zostaw puste'; } }
-    if (conn) { const ok = S.status === 'polaczony'; setPill(ok ? 'ok' : S.status === 'blad' ? 'bad' : '', ok ? 'drukarka: ' + S.host : S.status === 'blad' ? 'drukarka: błąd' : 'drukarka: łączenie…');
-      $('#c_info').textContent = S.status === 'blad' ? S.err : (S.w ? S.w + '×' + S.h + ' · ' + S.fps + ' kl./s' : ''); $('#c_stale').hidden = !(ok && S.age > 3); }
-    renderPr(S); } catch (e) {} }
-  const STATES = {IDLE: 'bezczynna', RUNNING: 'drukuje', PAUSE: 'wstrzymana', FINISH: 'zakończono', FAILED: 'błąd druku', PREPARE: 'przygotowanie', SLICING: 'przygotowanie'};
-  const fmtMin = m => m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min';
-  function banner(kind, txt) { const b = $('#c_alertbar'); b.className = 'calert ' + kind; $('#c_alerttxt').textContent = txt; b.hidden = false;
-    try { if (window.Notification && Notification.permission === 'granted') new Notification('Druk 3D', {body: txt}); } catch (e) {} }
-  $('#c_alertok').onclick = () => { $('#c_alertbar').hidden = true; };
-  function renderPr(S) {
-    ST = S; const p = S.pr || {}, live = conn && S.mq === 'polaczony', st = p.gcode_state;
-    $('#c_mqs').textContent = !conn ? '' : S.mq === 'wylaczony' ? 'brak numeru seryjnego' : S.mq === 'polaczony' ? 'MQTT połączony' : S.mq.startsWith('blad') ? 'błąd MQTT' : 'łączenie…';
-    if (S.mq && S.mq.startsWith('blad')) $('#c_mqs').title = S.mq;
-    if (!conn || !st) $('#c_prbody').innerHTML = '<div class="note">' + (conn && S.mq !== 'wylaczony' ? 'Czekam na dane z drukarki…' : 'Podaj numer seryjny, żeby zobaczyć status druku.') + '</div>';
-    else {
-      const pct = p.mc_percent | 0, T = (a, b) => a == null ? '–' : Math.round(a) + (b ? ' / ' + Math.round(b) : '') + ' °C';
-      $('#c_prbody').innerHTML = `<div><b>${esc(STATES[st] || st)}</b>${p.subtask_name ? ' · ' + esc(p.subtask_name) : ''}</div><div class="cbar"><i style="width:${pct}%"></i></div>
-       <div class="cprgrid"><span>Postęp</span><span>${pct} %</span><span>Warstwa</span><span>${p.layer_num ?? '–'} / ${p.total_layer_num ?? '–'}</span>
-       <span>Pozostało</span><span>${st === 'RUNNING' && p.mc_remaining_time != null ? fmtMin(p.mc_remaining_time) : '–'}</span>
-       <span>Dysza</span><span>${T(p.nozzle_temper, p.nozzle_target_temper)}</span><span>Stół</span><span>${T(p.bed_temper, p.bed_target_temper)}</span>
-       <span>Komora</span><span>${T(p.chamber_temper)}</span>${p.hms ? `<span>Ostrzeżenia HMS</span><span style="color:var(--yellow)">${p.hms}</span>` : ''}</div>`;
-      if (prevSt !== null && st !== prevSt) {
-        if (st === 'FINISH') banner('good', 'Druk zakończony' + (p.subtask_name ? ': ' + p.subtask_name : ''));
-        else if (st === 'FAILED') banner('bad', 'Druk nieudany' + (p.subtask_name ? ': ' + p.subtask_name : ''));
-        else if (st === 'PAUSE') banner('warn', 'Druk wstrzymany' + (p.print_error ? ' (błąd ' + p.print_error.toString(16).toUpperCase() + ')' : '')); }
-      if (p.print_error && p.print_error !== prevErr) banner('bad', 'Błąd drukarki: ' + p.print_error.toString(16).toUpperCase().padStart(8, '0'));
-      prevSt = st; prevErr = p.print_error || 0; }
-    $('#c_pause').disabled = !(live && st === 'RUNNING'); $('#c_resume').disabled = !(live && st === 'PAUSE');
-    $('#c_stop').disabled = !(live && (st === 'RUNNING' || st === 'PAUSE')); $('#c_light').disabled = !live;
-    $('#c_light').textContent = p.light === 'on' ? '💡 Wyłącz światło komory' : '💡 Włącz światło komory';
-  }
-  async function cmd(c, confirm) { try { await api('/api/cam/cmd', {cmd: c, confirm: confirm === true}); $('#c_ctlinfo').textContent = 'Wysłano polecenie.'; } catch (e) { $('#c_ctlinfo').textContent = e.message; } }
-  $('#c_pause').onclick = () => { if (window.confirm('Wstrzymać druk?')) cmd('pause', true); };
-  $('#c_resume').onclick = () => cmd('resume');
-  $('#c_stop').onclick = () => { if (window.confirm('ZATRZYMAĆ druk? Tej operacji nie można cofnąć.') && window.confirm('Na pewno zatrzymać druk na stałe?')) cmd('stop', true); };
-  $('#c_light').onclick = () => cmd(ST && ST.pr.light === 'on' ? 'light_off' : 'light_on');
-  if (window.Notification && Notification.permission === 'default') $('#c_go').addEventListener('click', () => Notification.requestPermission(), {once: true});
-  // wywolywane z setTab: poza zakladka obraz nie jest pobierany, polaczenie i status zostaja
-  window.camTab = on => { onTab = on; if (on) { tick(); if (conn) { last = ''; loop(); } } };
-  tmr = setInterval(tick, 1500); tick();
-})();
 
 // ---------- rozciaganie paneli (zapamietywane); dwuklik na uchwycie = ustawienia domyslne
 (() => { const main = document.querySelector('main'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let sv = {}; try { sv = JSON.parse(localStorage.p3dlay || '{}'); } catch (e) {}
@@ -462,7 +358,6 @@ function recs(S, pl) {
   if (!items.length) { $('#recs').innerHTML = '<div class="rec"><span class="muted">Dodaj części w Katalogu – układ, podpory i rekomendacje pojawią się tutaj.</span></div>'; return; }
   const bad = collisions(); if (bad.size) add('bad', `${bad.size} obiekt(y) nachodzą na siebie lub wychodzą poza stół (czerwone).`, ['Auto-ułóż', () => { autoPlace(true); drawPlate(); summary(); }]);
   items.filter(i => i.unfit).forEach(i => add('bad', `${i.id} nie mieści się na stole (${fmt(i.w, 0)} × ${fmt(i.d, 0)} mm) – pominięty.`));
-  const slot = P.ams.find(s => s.type === S.mat); add(slot ? 'ok' : 'bad', slot ? `Materiał ${S.mat}: w AMS jest ${slot.name} (${slot.slot}) – zostanie użyty.` : `W AMS nie ma ${S.mat}. Załaduj filament albo zmień materiał.`);
   const ids = [...new Set(items.map(i => i.id))], wants = {}; ids.forEach(id => { const r = meta(id).rec.material; if (r !== S.mat) (wants[r] = wants[r] || []).push(id); });
   for (const [mt, l] of Object.entries(wants)) add('warn', `${l.join(', ')}: zalecany ${mt} (${meta(l[0]).rec.why})`, [`Ustaw ${mt}`, () => { $('#mat').value = mt; refresh(); }]);
   ids.forEach(id => { const it = items.find(i => i.id === id);
@@ -471,14 +366,14 @@ function recs(S, pl) {
     else if (S.ori === 'auto') { const a = cache[id].an, f = a[0].ov, b = a[cache[id].best].ov; if (cache[id].best && f - b > 1) add('ok', `${id}: auto-orientacja ${fmt(f)} → ${fmt(b)} cm² nawisów, podpory zbędne.`); } });
   if (S.mat === 'PETG' && S.plate === 'smooth') add('warn', 'PETG na gładkiej PEI: użyj kleju w sztyfcie jako separatora, inaczej może przywrzeć do płyty.');
   if (pl.length > 1) add('warn', `Całość nie mieści się na jednej płycie – ${pl.length} płyty drukowane po kolei.`);
-  add('', fit.n ? `Czas liczony z Twojej historii (${fit.n} druków, typowy błąd ±${Math.round(fit.err * 100)} %); masa ±15 %. Dokładne wartości poda slicer.` : 'Czas i masa to szacunek (±15–25 %). Dokładne wartości poda slicer przy wysyłce.');
+  add('', fit.n ? `Czas liczony z Twojej historii (${fit.n} druków, typowy błąd ±${Math.round(fit.err * 100)} %); masa ±15 %. Dokładne wartości poda slicer.` : 'Czas i masa to szacunek (±15–25 %). Dokładne wartości poda Bambu Studio.');
   $('#recs').innerHTML = Rr.map((r, i) => `<div class="rec ${r.lvl}"><span>${r.txt}</span>${r.btn ? `<button class="btn sm" data-i="${i}">${r.btn[0]}</button>` : ''}</div>`).join('');
   $('#recs').querySelectorAll('button').forEach(b => b.onclick = () => Rr[+b.dataset.i].btn[1]());
 }
 const chkState = {};
 function checklist(S, pl) {
   const L = [['clean', 'Stół czysty (bez resztek poprzedniego wydruku), odtłuszczony IPA przy odciskach palców'], ['plate', `Założona płyta: ${{textured: 'Textured PEI', smooth: 'Smooth PEI', cool: 'Cool plate'}[S.plate]}`],
-    ['fil', `Filament ${S.mat} suchy (${MATS[S.mat].dry} jeśli leżał otwarty) i załadowany do AMS`], ['noz', 'Dysza 0,4 mm, brak zatorów (czysta po poprzednim druku)']];
+    ['fil', `Filament ${S.mat} suchy (${MATS[S.mat].dry} jeśli leżał otwarty) i załadowany w drukarce`], ['noz', 'Dysza 0,4 mm, brak zatorów (czysta po poprzednim druku)']];
   if (S.mat === 'PETG') L.push(['gl', 'PETG: sprawdź przyczepność, bez kleju na textured PEI (smooth – klej obowiązkowy)']);
   if (pl.length > 1) L.push(['multi', `${pl.length} płyty: po każdej zdejmij wydruki i wyczyść stół`]);
   if (hwList().some(h => /heat-set|insert/i.test(h.name))) L.push(['ins', `Po druku: wkładki gwintowane wciskaj lutownicą ${MATS[S.mat].ins}, prostopadle`]);
@@ -600,24 +495,33 @@ $('#bDup').onclick = () => { const it = selItem(); if (!it) return; cart[it.id]+
 function del() { const it = selItem(); if (!it) return; items.splice(items.indexOf(it), 1); cart[it.id]--; sel = null; refresh(); }
 $('#bDel').onclick = del;
 addEventListener('keydown', e => { if (/input|select|textarea/i.test(e.target.tagName) || tab !== 'plate') return; if (e.key === 'Delete' || e.key === 'Backspace') del(); else if (e.key === 'r' || e.key === 'R') rot(); });
+// macierz 4x4 (kolumnami): oryginalny STL -> uklad stolu (srodek 0,0; z = 0 na plycie); tak samo jak mesh na podgladzie
+function itemMatrix(it) {
+  const c = cache[it.id], f = foot(it.id, it.oe), T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+  return T(it.px, it.py, 0).multiply(new THREE.Matrix4().makeRotationZ(it.rz * Math.PI / 2)).multiply(T(-f.ox, -f.oy, -f.oz))
+    .multiply(new THREE.Matrix4().makeRotationFromQuaternion(f.qt)).multiply(T(-c.c.x, -c.c.y, -c.c.z)).elements.slice();
+}
 $('#send').onclick = () => {
   const S = settings(), m = document.createElement('div'), pl = plates(); m.className = 'modal';
-  const lines = pl.map((p, i) => { const g = p.its.reduce((s, x) => s + x.g, 0); return `<li>Płyta ${i + 1}: ${p.its.length} szt., ${fmt(g)} g, ~${hm(plateMin(g, S))}</li>`; }).join(''), open = [...document.querySelectorAll('#chk input')].filter(c => !c.checked).length;
-  m.innerHTML = `<div><div class="card-h"><h2>Wysyłka do druku (demo)</h2><button class="btn sm" data-x>Zamknij</button></div>
-   <div class="demo">Tryb demo – poniżej pokazuję, co zrobi wersja docelowa. Nic nie jest wysyłane.</div>
-   <ol class="steps"><li><b>Przygotowanie projektu:</b> ${items.length} szt., ${S.mat}, warstwa ${S.layer} mm, ${S.walls} ściany, wypełnienie ${S.infm === 'auto' ? 'z profilu części' : S.inf + ' % ' + S.pat}, podpory: ${S.sup}/${S.supt}, brim: ${S.brim}, płyta: ${S.plate}.<ul>${lines}</ul></li>
-   <li><b>Slicing</b> w Bambu Studio (CLI), profil X1C 0.4 mm, pozycje obiektów jak na podglądzie – <span class="sk">pominięto w demo</span></li>
-   <li><b>Podgląd ścieżki narzędzia i zatwierdzenie</b> przez Ciebie – <span class="sk">pominięto w demo</span></li>
-   <li><b>Lista kontrolna:</b> ${open ? `${open} pozycji niezaznaczonych` : 'wszystko zaznaczone'}.</li>
-   <li><b>Wysłanie</b> przez sieć lokalną do drukarki i start po potwierdzeniu „stół jest czysty” – <span class="sk">pominięto w demo</span></li></ol>
-   <div class="msg" id="mm" hidden></div><div class="row"><button class="btn p" id="go">Symuluj wysyłkę</button></div></div>`;
+  const open = [...document.querySelectorAll('#chk input')].filter(c => !c.checked).length, bad = collisions().size, un = items.filter(i => i.unfit).length;
+  const rows = pl.map((p, i) => { const g = p.its.reduce((s, x) => s + x.g, 0); return `<li><b>Płyta ${i + 1}</b>: ${p.its.length} szt., ~${fmt(g)} g, ~${hm(plateMin(g, S))} <button class="btn p sm" data-pl="${i}" style="margin-left:8px">Otwórz w Bambu Studio</button></li>`; }).join('');
+  m.innerHTML = `<div><div class="card-h"><h2>Otwórz w Bambu Studio</h2><button class="btn sm" data-x>Zamknij</button></div>
+   <p class="small">Aplikacja składa projekt <b>.3mf</b> z częściami ułożonymi tak jak na podglądzie (pozycje, obroty, orientacja) i otwiera go w Bambu Studio. Dalej – slicing, podgląd i wysyłka do drukarki – robisz już tam.</p>
+   <ul class="steps">${rows}</ul>
+   <p class="note">Profil drukarki, procesu i filamentu pochodzi z projektu pierwszej części z katalogu; z okna aplikacji nakładane są: warstwa ${S.layer} mm, ${S.walls} ściany${S.infm === 'c' ? `, wypełnienie ${S.inf} % ${S.pat}` : ''}${S.sup !== 'auto' ? `, podpory ${S.sup === 'on' ? 'włączone' : 'wyłączone'}` : ''}. Filament i płytę wybierz w Bambu Studio${S.mat ? ` (planowano ${S.mat})` : ''}.</p>
+   ${bad ? `<div class="msg warn">Uwaga: ${bad} obiekt(y) nachodzą na siebie lub wychodzą poza stół.</div>` : ''}${un ? `<div class="msg warn">${un} szt. nie mieści się na stole i zostanie pominięte.</div>` : ''}${open ? `<p class="note">Lista kontrolna: ${open} pozycji niezaznaczonych.</p>` : ''}
+   <div class="msg" id="mm" hidden></div></div>`;
   document.body.appendChild(m); m.querySelector('[data-x]').onclick = () => m.remove();
-  m.querySelector('#go').onclick = async () => { const r = await api('/api/send', {items: Object.entries(cart).map(([id, qty]) => ({id, qty})), settings: S}); const e = m.querySelector('#mm'); e.hidden = false; e.className = 'msg warn'; e.textContent = r.message; };
+  m.querySelectorAll('[data-pl]').forEach(b => b.onclick = async () => {
+    const p = pl[+b.dataset.pl], e = m.querySelector('#mm'); b.disabled = true; e.hidden = false; e.className = 'msg'; e.textContent = 'Składam projekt…';
+    try { for (const x of p.its) await ensure(x.id);
+      const r = await api('/api/bambu', {plate: +b.dataset.pl + 1, settings: S, supOn: p.its.some(x => x.supOn), items: p.its.filter(x => !x.unfit).map(x => ({id: x.id, px: x.px, py: x.py, m: itemMatrix(x)}))});
+      e.className = 'msg ' + (r.opened ? 'ok' : 'warn'); e.textContent = r.message + ' ' + (r.profile ? '' : '(brak profilu w katalogu – użyto domyślnego z Bambu Studio) ') + r.path;
+    } catch (er) { e.className = 'msg warn'; e.textContent = 'Błąd: ' + er.message; } b.disabled = false; });
 };
 (async () => {
   try { const s = JSON.parse(localStorage.p3d || '{}'); SET_IDS.forEach(i => { const el = $('#' + i), v = s[i]; if (v == null || (el.options && ![...el.options].some(o => o.value === v))) return; el.value = v; }); } catch (e) {}
-  [M, P, H] = await Promise.all([api('/api/models'), api('/api/printer'), api('/api/history').catch(() => [])]); fitTime();
-  $('#ams').innerHTML = P.ams.map(s => `<div><i style="background:${s.color || 'transparent'}"></i>${s.slot} ${s.type || '—'}</div>`).join('');
+  [M, H] = await Promise.all([api('/api/models'), api('/api/history').catch(() => [])]); fitTime();
   const h = /demo=([^&]+)/.exec(location.hash); if (h) h[1].split(',').forEach(x => { const [id, q] = x.split(':'); if (meta(id)) cart[id] = +q || 1; });
   const t = /tab=(\w+)/.exec(location.hash), f = /focus=([\w-]+)/.exec(location.hash); if (f && meta(f[1])) focus = f[1];
   if (!M.length) setTimeout(() => $('#bSync').click(), 500);  // pusty katalog: pierwsze pobranie z GitHuba
