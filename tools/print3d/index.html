@@ -101,7 +101,7 @@ h3{margin:12px 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercas
     <label>Płyta</label><select id="plate"><option value="textured">Textured PEI</option><option value="smooth">Smooth PEI</option><option value="cool">Cool plate</option></select>
     <label>Cena / kg</label><input id="price" type="number" min="0" step="5" value="100">
    </div>
-   <p class="note">Auto-orientacja nie uwzględnia kierunku warstw (wytrzymałość) – dla części nośnych wybierz „jak w pliku”. Obiekty na stole możesz przeciągać, obracać (R), przewracać i usuwać (Del).</p></div>
+   <p class="note">Auto-orientacja nie uwzględnia kierunku warstw (wytrzymałość) – dla części nośnych wybierz „jak w pliku”. Kliknij obiekt na stole, aby go zaznaczyć – wtedy możesz go przeciągać, obracać (R), przewracać i usuwać (Del).</p></div>
  </div>
  <div class="split" id="sp1" title="Przeciągnij, aby zmienić szerokość (dwuklik – domyślnie)"></div>
  <div class="col right">
@@ -266,6 +266,9 @@ const bed = new THREE.Mesh(new THREE.PlaneGeometry(BED, BED), new THREE.MeshBasi
 const grid = new THREE.GridHelper(BED, BED / 16, 0x4a5068, 0x2c3142); grid.rotation.x = Math.PI / 2; bedG.add(grid);
 const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BED, BED, BED)), new THREE.LineBasicMaterial({color: 0x3a4054})); edge.position.z = BED / 2; bedG.add(edge);
 const grp = new THREE.Group(), mgrp = new THREE.Group(); S3.add(grp, mgrp);
+// zaznaczenie na plycie: ramka + polprzezroczyste pole w kolorze akcentu pod elementem
+const selFill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({color: 0xfa9549, transparent: true, opacity: .28, depthWrite: false})), selBox = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].map(([x, y]) => new THREE.Vector3(x, y, 0))), new THREE.LineBasicMaterial({color: 0xfa9549}));
+selFill.visible = selBox.visible = false; S3.add(selFill, selBox);
 const meshes = new Map();
 function applyTheme() {  // model i scena podazaja za motywem i akcentem (--orange)
   const lt = document.documentElement.dataset.theme === 'light', acc = getComputedStyle(document.documentElement).getPropertyValue('--orange').trim() || '#fa9549';
@@ -279,7 +282,11 @@ new ResizeObserver(resize).observe(host);
 function resetCam() { if (tab === 'model') { const s = mgrp.userData.r || 100; cam.position.set(s * 1.6, -s * 2.2, s * 1.4); ctl.target.set(0, 0, mgrp.userData.h / 2 || 0); } else { cam.position.set(0, -BED * 1.25, BED * .95); ctl.target.set(0, 0, 0); } ctl.update(); }
 resetCam(); (function loop() { requestAnimationFrame(loop); const ch = ctl.update(); if (ch || dirty || (ctl.autoRotate && !window.__pause)) { R.render(S3, cam); dirty = false; } })();
 function clear(g) { while (g.children.length) { const m = g.children.pop(); m.material.dispose(); } }
-function paintFlags() { mark(); const bad = collisions(); meshes.forEach((m, uid) => { m.material.emissive.setHex(bad.has(uid) ? 0x7a1010 : uid === sel ? 0x5a3510 : 0); }); return bad; }
+function paintFlags() { mark(); const bad = collisions(); meshes.forEach((m, uid) => { m.material.emissive.setHex(bad.has(uid) ? 0x7a1010 : uid === sel ? 0x6e3d10 : 0); });
+  const it = items.find(i => i.uid === sel), on = !!(it && meshes.has(it.uid) && tab === 'plate'); selFill.visible = selBox.visible = on;
+  if (on) { const c = getComputedStyle(document.documentElement).getPropertyValue('--orange').trim() || '#fa9549'; selFill.material.color.set(c); selBox.material.color.set(c);
+    selFill.position.set(it.px, it.py, .05); selBox.position.set(it.px, it.py, .15); selFill.scale.set(it.w + 6, it.d + 6, 1); selBox.scale.set(it.w + 6, it.d + 6, 1); }
+  return bad; }
 function drawPlate() {
   mark(); clear(grp); meshes.clear(); const pl = plates();
   if (!pl.length) { $('#ov').textContent = 'pusty stół – dodaj części w Katalogu'; return; }
@@ -302,25 +309,33 @@ function drawModel() {
 // przeciaganie obiektow
 const rc = new THREE.Raycaster(), ptr = new THREE.Vector2(), zp = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); let drag = null;
 function ndc(e) { const r = R.domElement.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); rc.setFromCamera(ptr, cam); }
+let down = null;
+const hitUid = e => { ndc(e); const h = rc.intersectObjects(grp.children, false)[0]; return h ? h.object.userData.uid : null; };
+// klik zaznacza element, przesuwac mozna tylko zaznaczony (przeciagniecie), klik w puste miejsce / w zaznaczony odznacza; przeciagniecie tla obraca widok
 R.domElement.addEventListener('pointerdown', e => {
-  if (tab !== 'plate' || e.button !== 0) return; ndc(e); const hit = rc.intersectObjects(grp.children, false)[0];
-  if (!hit) { if (sel) { sel = null; paintFlags(); toolState(); } return; }
-  const uid = hit.object.userData.uid, it = items.find(i => i.uid === uid), pt = new THREE.Vector3(); rc.ray.intersectPlane(zp, pt);
-  sel = uid; drag = {it, dx: it.px - pt.x, dy: it.py - pt.y, moved: false}; ctl.enabled = false; R.domElement.setPointerCapture(e.pointerId); paintFlags(); toolState();
-});
-R.domElement.addEventListener('pointermove', e => { if (!drag) return; mark(); ndc(e); const pt = new THREE.Vector3(); if (!rc.ray.intersectPlane(zp, pt)) return;
-  const it = drag.it, L = lim(it); it.px = Math.max(-L.x, Math.min(L.x, pt.x + drag.dx)); it.py = Math.max(-L.y, Math.min(L.y, pt.y + drag.dy)); drag.moved = true; it.manual = true;
+  if (tab !== 'plate' || e.button !== 0) return; const uid = hitUid(e); down = {x: e.clientX, y: e.clientY, uid, moved: false};
+  if (uid != null && uid === sel) { const it = items.find(i => i.uid === uid), pt = new THREE.Vector3(); rc.ray.intersectPlane(zp, pt);
+    drag = {it, dx: it.px - pt.x, dy: it.py - pt.y, moved: false}; ctl.enabled = false; R.domElement.setPointerCapture(e.pointerId); R.domElement.style.cursor = 'move'; }
+}, true);
+R.domElement.addEventListener('pointermove', e => {
+  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down.moved = true;
+  if (!drag) { if (tab === 'plate' && !down) { const u = hitUid(e); R.domElement.style.cursor = u == null ? '' : u === sel ? 'move' : 'pointer'; } return; }
+  if (!drag.moved) { if (!down || !down.moved) return; drag.moved = true; }
+  mark(); ndc(e); const pt = new THREE.Vector3(); if (!rc.ray.intersectPlane(zp, pt)) return;
+  const it = drag.it, L = lim(it); it.px = Math.max(-L.x, Math.min(L.x, pt.x + drag.dx)); it.py = Math.max(-L.y, Math.min(L.y, pt.y + drag.dy)); it.manual = true;
   const m = meshes.get(it.uid); if (m) m.position.set(it.px, it.py, 0); paintFlags(); });
-const endDrag = () => { if (!drag) return; drag = null; ctl.enabled = true; summary(); };
+const endDrag = () => { const d = down; down = null; R.domElement.style.cursor = '';
+  if (drag) { const moved = drag.moved; drag = null; ctl.enabled = true; summary(); if (!moved) { sel = null; paintFlags(); toolState(); } return; }
+  if (d && !d.moved && tab === 'plate') { sel = d.uid; paintFlags(); toolState(); } };
 R.domElement.addEventListener('pointerup', endDrag); R.domElement.addEventListener('pointercancel', endDrag);
 
 // ---------- interfejs
-function toolState() { const has = !!sel; ['bRotZ', 'bFlip', 'bDup', 'bDel'].forEach(i => $('#' + i).disabled = !has || tab !== 'plate'); }
+function toolState() { const has = !!sel; if (tab === 'plate') { const it = items.find(i => i.uid === sel); $('#tabinfo').textContent = it ? `Zaznaczono: ${it.id} – przeciągnij, aby przesunąć · R obrót · Del usuń · klik w puste miejsce odznacza` : 'kliknij element, aby go zaznaczyć i przesunąć · przeciągnięcie tła obraca widok'; } ['bRotZ', 'bFlip', 'bDup', 'bDel'].forEach(i => $('#' + i).disabled = !has || tab !== 'plate'); }
 function setTab(t) { mark(); tab = t; document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   document.querySelector('main').classList.toggle('hist', t === 'hist'); $('#cardCat').hidden = t !== 'model'; $('#cardSet').hidden = $('#cardSettings').hidden = t !== 'plate';
   $('#vtitle').textContent = t === 'plate' ? 'Podgląd stołu – X1 Carbon 256 × 256 mm' : t === 'model' ? 'Podgląd modelu' : '';
   $('#viewbox').hidden = t === 'hist'; $('#histbox').hidden = t !== 'hist'; $('#pane-plate').hidden = t !== 'plate'; $('#pane-model').hidden = $('#pane-mhist').hidden = $('#sp2').hidden = $('#sp3').hidden = t !== 'model'; document.querySelector('main').classList.toggle('mcat', t === 'model');
-  bedG.visible = grp.visible = t === 'plate'; mgrp.visible = t === 'model'; spin(t === 'model');
+  bedG.visible = grp.visible = t === 'plate'; if (t !== 'plate') selFill.visible = selBox.visible = false; mgrp.visible = t === 'model'; spin(t === 'model');
   ['bAuto', 'bRotZ', 'bFlip', 'bDup', 'bDel', 'plates'].forEach(i => $('#' + i).style.display = t === 'plate' ? '' : 'none'); $('#bOv').style.display = t === 'plate' ? '' : 'none'; $('#bWire').hidden = t !== 'model';
   $('#tabinfo').textContent = t === 'plate' ? 'przeciągnij obiekt, aby go przesunąć' : t === 'model' ? 'LPM – obrót · PPM – przesuń · kółko – zoom' : '';
   if (t === 'model') refreshModel(); if (t === 'hist') drawHist(); resetCam(); toolState(); if (t === 'plate') drawPlate(); }
@@ -494,7 +509,7 @@ $('#bFlip').onclick = () => { const it = selItem(); if (!it) return; it.oi = (it
 $('#bDup').onclick = () => { const it = selItem(); if (!it) return; cart[it.id]++; refresh(); };
 function del() { const it = selItem(); if (!it) return; items.splice(items.indexOf(it), 1); cart[it.id]--; sel = null; refresh(); }
 $('#bDel').onclick = del;
-addEventListener('keydown', e => { if (/input|select|textarea/i.test(e.target.tagName) || tab !== 'plate') return; if (e.key === 'Delete' || e.key === 'Backspace') del(); else if (e.key === 'r' || e.key === 'R') rot(); });
+addEventListener('keydown', e => { if (/input|select|textarea/i.test(e.target.tagName) || tab !== 'plate') return; if (e.key === 'Escape') { sel = null; paintFlags(); toolState(); } else if (e.key === 'Delete' || e.key === 'Backspace') del(); else if (e.key === 'r' || e.key === 'R') rot(); });
 // macierz 4x4 (kolumnami): oryginalny STL -> uklad stolu (srodek 0,0; z = 0 na plycie); tak samo jak mesh na podgladzie
 function itemMatrix(it) {
   const c = cache[it.id], f = foot(it.id, it.oe), T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);

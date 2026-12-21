@@ -22,7 +22,7 @@ const st=document.createElement('style');
 st.textContent='.ahub-b{flex:0 0 auto;width:34px;height:34px;border-radius:8px;border:1px solid var(--line,#333);background:var(--panel2,#262a38);color:var(--text,#fbfbfc);font-size:17px;line-height:1;cursor:pointer;padding:0}.ahub-b:hover{border-color:var(--orange,#fa9549)}'+
 '.ahub-pop{position:fixed;top:56px;right:14px;z-index:9999;width:340px;max-height:calc(100vh - 72px);overflow:auto;background:var(--panel,#1e212c);color:var(--text,#fbfbfc);border:1px solid var(--line2,var(--line,#444));border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.45);padding:14px;font:13px/1.4 system-ui,sans-serif}'+
 '.ahub-pop h4{margin:12px 0 6px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted,#9aa0b4)}.ahub-pop h4:first-child{margin-top:0}'+
-'.ahub-pop .sg{display:flex;gap:6px}.ahub-pop button.o{flex:1;padding:6px 8px;border-radius:7px;border:1px solid var(--line,#444);background:var(--panel2,#262a38);color:inherit;cursor:pointer}.ahub-pop button.o.on{background:var(--orange,#fa9549);border-color:var(--orange,#fa9549);color:var(--on-accent,#1b1206);font-weight:600}.ahub-pop .sw{display:flex;gap:10px;flex-wrap:wrap}.ahub-pop .sw i{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:0 0 0 1px var(--line2,#444);padding:0}.ahub-pop .sw i.on{border-color:var(--panel,#1e212c);box-shadow:0 0 0 2px var(--text,#fff)}.ahub-pop .pal{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;margin-top:8px}.ahub-pop .pal i{aspect-ratio:1;border-radius:3px;cursor:pointer;outline:1px solid var(--line2,#444);outline-offset:-1px}.ahub-pop .pal i:hover{transform:scale(1.35);z-index:1;position:relative}.ahub-pop .pal i.on{outline:2px solid var(--text,#fff);outline-offset:1px;position:relative;z-index:1}.ahub-pop button.o:disabled{opacity:.5;cursor:default}'+
+'.ahub-pop .sg{display:flex;gap:6px}.ahub-pop button.o{flex:1;padding:6px 8px;border-radius:7px;border:1px solid var(--line,#444);background:var(--panel2,#262a38);color:inherit;cursor:pointer}.ahub-pop button.o.on{background:var(--orange,#fa9549);border-color:var(--orange,#fa9549);color:var(--on-accent,#1b1206);font-weight:600}.ahub-pop .sw{display:flex;gap:10px;flex-wrap:wrap}.ahub-pop .sw i{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:0 0 0 1px var(--line2,#444);padding:0}.ahub-pop .sw i.on{border-color:var(--panel,#1e212c);box-shadow:0 0 0 2px var(--text,#fff)}.ahub-pop .sw i[data-own]{}.ahub-pop button.o:disabled{opacity:.5;cursor:default}'+
 '.ahub-pop .rw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line,#333)}.ahub-pop small,.ahub-pop .m{color:var(--muted,#9aa0b4);font-size:12px}'+
 '.ahub-pop input{width:100%;box-sizing:border-box;padding:6px 8px;border-radius:7px;border:1px solid var(--line,#444);background:var(--panel2,#262a38);color:inherit;margin:4px 0}.ahub-pop .er{color:var(--red,#ff7b72);font-size:12px}.ahub-pop .go{color:var(--green,#4cc38a);font-size:12px}';
 st.textContent+='.ahub-cl{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px}.ahub-cl>div{background:var(--panel,#1e212c);color:var(--text,#fbfbfc);border:1px solid var(--line2,#444);border-radius:14px;width:min(820px,100%);max-height:92vh;display:flex;flex-direction:column;font:13px/1.45 system-ui,sans-serif}'+
@@ -55,15 +55,12 @@ async function openHist(){
   document.addEventListener('keydown',kd); ov.onclick=e=>{ if(e.target===ov) close(); }; ov.querySelector('#cl-x').onclick=close;
   ov.querySelector('#cl-q').oninput=e=>{ q=e.target.value.toLowerCase(); apply(); }; ov.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ a=a===c.dataset.a?'':c.dataset.a; apply(); }); apply();
 }
-const PAL=(()=>{const h2x=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');};
-  const o=[];[28,42,56,70,84].forEach(l=>[0,20,38,52,70,100,140,170,190,210,240,270,300,330].forEach(h=>o.push(h2x(h,l>80?85:78,l))));
-  for(let i=0;i<14;i++)o.push(h2x(0,0,12+i*6));return o;})();
 const SW={orange:'#fa9549',blue:'#67d4e8',green:'#a6d87a',yellow:'#f2d479',white:'#f1f3f8'};
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render(){
   tr();
   let h=HUB?'<h4>'+L('ver')+'</h4>':`<h4>${L('lang')}</h4><div class="sg"><button class="o ${UI.lang==='pl'?'on':''}" data-l="pl">Polski</button><button class="o ${UI.lang==='en'?'on':''}" data-l="en">English</button></div>`+
-   `<h4>${L('theme')}</h4><div class="sg"><button class="o ${UI.theme==='dark'?'on':''}" data-t="dark">${L('dark')}</button><button class="o ${UI.theme==='light'?'on':''}" data-t="light">${L('light')}</button></div><h4>${L('accent')}</h4><div class="sw">${ACC.map(a=>`<i data-a="${a}" title="${L('a_'+a)}" class="${UI.accent===a?'on':''}" style="background:${SW[a]}"></i>`).join('')}</div><div class="pal" title="${L('acc_tbl')}">${PAL.map(c=>`<i data-c="${c}" title="${c}" class="${UI.accent===c?'on':''}" style="background:${c}"></i>`).join('')}</div><div class="rw" style="border:0;padding:6px 0 0"><span>${L('acc_own')}</span><input type="color" id="ahub-col" value="${/^#/.test(UI.accent)?UI.accent:SW[UI.accent]||'#fa9549'}" style="width:48px;height:28px;padding:0;margin:0;cursor:pointer"></div><h4>${L('ver')}</h4>`;
+   `<h4>${L('theme')}</h4><div class="sg"><button class="o ${UI.theme==='dark'?'on':''}" data-t="dark">${L('dark')}</button><button class="o ${UI.theme==='light'?'on':''}" data-t="light">${L('light')}</button></div><h4>${L('accent')}</h4><div class="sw">${ACC.map(a=>`<i data-a="${a}" title="${L('a_'+a)}" class="${UI.accent===a?'on':''}" style="background:${SW[a]}"></i>`).join('')}<i data-own="1" title="${L('acc_own')}" class="${/^#/.test(UI.accent)?'on':''}" style="background:${/^#/.test(UI.accent)?UI.accent:'conic-gradient(#f44,#fb3,#9e3,#3dc,#39f,#a5f,#f4a,#f44)'}"></i></div><h4>${L('ver')}</h4>`;
   h+=`<button class="o" id="ahub-hist" style="width:100%;margin:2px 0 6px;text-align:left">📜 ${L('hist')}${CLV?' <span class="m">v'+E(CLV)+'</span>':''}</button>`;
   if(!V) h+=`<div class="m">${L('loading')}</div>`;
   else{
@@ -86,8 +83,7 @@ function render(){
   pop.querySelector('#ahub-hist').onclick=()=>{ pop.hidden=true; openHist(); };
   const setAcc=async v=>{ UI.accent=v; window.krwApplyAccent(v); window.dispatchEvent(new Event('uitheme')); await call('/api/ui',{lang:UI.lang,theme:UI.theme,accent:v}).catch(()=>{}); render(); };
   pop.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>setAcc(b.dataset.a));
-  pop.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>setAcc(b.dataset.c));
-  const col=pop.querySelector('#ahub-col'); if(col) col.onchange=()=>setAcc(col.value);
+  pop.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>window.krwColorChart(UI.accent,c=>setAcc(c)));
   const ok=pop.querySelector('#ahub-ok'); if(ok) ok.onclick=async()=>{ ok.disabled=true; try{ const r=await call('/api/app/confirm',{}); msg={t:L('okd')+' ('+L('confN')(r.confirmed)+')',c:'go'}; V=await call('/api/app/versions?force=1'); }catch(e){ msg={t:L('err')+e.message,c:'er'}; } render(); };
   const sv=pop.querySelector('#ahub-sv'); if(sv) sv.onclick=async()=>{ try{ await call('/api/app/token',{token:pop.querySelector('#ahub-tok').value}); msg={t:L('tokok'),c:'go'}; V=await call('/api/app/versions?force=1'); }catch(e){ msg={t:L('err')+e.message,c:'er'}; } render(); };
   pop.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{ const v=b.dataset.r; if(!confirm(L('rstq')+v+'?')) return; b.disabled=true; b.textContent='…';
@@ -95,7 +91,7 @@ function render(){
 }
 gear.onclick=async e=>{ e.stopPropagation(); pop.hidden=!pop.hidden; if(pop.hidden) return; msg={t:'',c:''}; render();
   try{ V=await call('/api/app/versions'); }catch(er){ V={current:'dev',errors:[er.message],releases:[],rollback:[]}; } render(); };
-document.addEventListener('click',e=>{ if(!pop.hidden&&!e.target.closest('.ahub-pop')) pop.hidden=true; });
+document.addEventListener('click',e=>{ if(!pop.hidden&&!e.target.closest('.ahub-pop,.krw-chart')) pop.hidden=true; });
 call('/api/ui',{}).then(u=>{ UI=u; tr(); }).catch(tr); tr();
 window.AppMenu={history:openHist,toggle:()=>gear.onclick({stopPropagation(){}})};
 })();

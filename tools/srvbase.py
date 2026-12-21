@@ -170,7 +170,9 @@ def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=Non
         srv.shutdown()
     if not a.no_browser:
         LAST_PING[0] = time.time() + 20
-        threading.Timer(0.4, lambda: appwin.open_window(url, wm_class, size, wm_class=wm_class, icon=os.path.join(os.path.dirname(os.path.abspath(html_file)), "icon.svg"))).start()
+        _tdir = os.path.dirname(os.path.abspath(html_file))
+        appwin.ensure_launcher(wm_class, name, "KraWWR Tools", os.path.join(_tdir, "icon.svg"), os.path.join(_tdir, "launch.py"))   # brak skrotu = ogolna zebatka w docku
+        threading.Timer(0.4, lambda: appwin.open_window(url, wm_class, size, wm_class=wm_class, icon=os.path.join(_tdir, "icon.svg"))).start()
         threading.Thread(target=watchdog, daemon=True).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: pass

@@ -54,6 +54,28 @@ def open_window(url, name, size="1440,920", wm_class=None, icon=None):
     return None
 
 
+def ensure_launcher(wm_class, name, comment, icon_svg, launch_py):
+    """Pulpit (GNOME dock) pokazuje ikone tylko dla aplikacji z wpisem .desktop; okno bez wpisu dostaje ogolna zebatke.
+    Gdy aplikacja uruchomiona z Tools nie ma jeszcze swojego skrotu, tworzymy go (tylko nowe pliki uzytkownika, istniejacych nie ruszamy:
+    zmiana przypietego skrotu potrafi wywrocic gnome-shell). StartupWMClass = klasa okna; wpis laczy okno z ikona."""
+    try:
+        home = os.path.expanduser("~")
+        apps = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.join(home, ".local", "share"), "applications")
+        desk = os.path.join(apps, wm_class + ".desktop")
+        if os.path.exists(desk) or not os.path.isfile(icon_svg) or not os.path.isfile(launch_py): return False
+        icons = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.join(home, ".local", "share"), "icons", "hicolor", "scalable", "apps")
+        os.makedirs(apps, exist_ok=True); os.makedirs(icons, exist_ok=True)
+        shutil.copyfile(icon_svg, os.path.join(icons, wm_class + ".svg"))
+        with open(desk, "w") as f:
+            f.write("[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=python3 \"%s\"\nIcon=%s\nTerminal=false\nCategories=Utility;Electronics;\nStartupWMClass=%s\n"
+                    % (name, comment, launch_py, wm_class, wm_class))
+        for tool in (["gtk-update-icon-cache", "-f", "-t", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(icons))), "icons", "hicolor")],):
+            if shutil.which(tool[0]): subprocess.run(tool, capture_output=True, timeout=20)
+        return True
+    except Exception:
+        return False
+
+
 def _icon_cardinals(svg, size=64):
     """icon.svg -> lista liczb dla _NET_WM_ICON (szer, wys, piksele ARGB); None, gdy brak ImageMagick."""
     if not svg or not os.path.isfile(svg) or not shutil.which("convert"): return None

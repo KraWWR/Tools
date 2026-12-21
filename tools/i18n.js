@@ -133,6 +133,33 @@ window.krwApplyAccent=function(a){const r=document.documentElement;
   if(/^#[0-9a-f]{6}$/i.test(a||'')){const n=parseInt(a.slice(1),16),l=(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;
     r.style.setProperty('--orange',a);r.style.setProperty('--on-accent',l>0.58?'#1b1208':'#ffffff');r.dataset.accent='custom';}
   else{r.style.removeProperty('--orange');r.style.removeProperty('--on-accent');r.dataset.accent=a||'orange';}};
+window.krwColorChart=function(cur,done){
+  const pl=(document.documentElement.lang||'pl')!=='en',T=pl?{t:'Wybierz kolor akcentu',h:'Kliknij lub przeciągnij po wykresie: poziomo odcień, pionowo jasność',s:'Nasycenie',ok:'Zapisz',no:'Anuluj'}:{t:'Pick the accent colour',h:'Click or drag on the chart: hue across, lightness down',s:'Saturation',ok:'Save',no:'Cancel'};
+  const h2x=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0),f(8),f(4)].map(v=>Math.round(v*255));};
+  const hex=(h,s,l)=>'#'+h2x(h,s,l).map(v=>v.toString(16).padStart(2,'0')).join('');
+  const x2h=c=>{const n=parseInt(c.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;let h=0;if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360;}return{h,s:d?d/(1-Math.abs(2*l-1))*100:0,l:l*100};};
+  let st=/^#[0-9a-f]{6}$/i.test(cur||'')?x2h(cur):{h:28,s:90,l:62};
+  const LMIN=12,LMAX=92,W=320,H=180,ov=document.createElement('div');ov.className='krw-chart';
+  ov.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font:13px/1.4 system-ui,sans-serif';
+  ov.innerHTML=`<div style="background:var(--panel,#1e212c);color:var(--text,#fbfbfc);border:1px solid var(--line2,#444);border-radius:12px;padding:16px;box-shadow:0 12px 36px rgba(0,0,0,.5);width:${W+32}px"><b>${T.t}</b><div style="color:var(--muted,#9aa0b4);font-size:12px;margin:2px 0 10px">${T.h}</div>
+   <div id="kc-w" style="position:relative;width:${W}px;height:${H}px;cursor:crosshair;touch-action:none;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--line2,#444)"><canvas id="kc-c" width="${W}" height="${H}"></canvas><i id="kc-m" style="position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #000;pointer-events:none"></i></div>
+   <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span style="color:var(--muted,#9aa0b4)">${T.s}</span><input id="kc-s" type="range" min="0" max="100" style="flex:1;accent-color:var(--orange,#fa9549)"><i id="kc-p" style="width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px var(--line2,#444)"></i><code id="kc-x" style="min-width:62px"></code></div>
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button id="kc-no" style="padding:6px 14px;border-radius:8px;border:1px solid var(--line2,#444);background:var(--panel2,#262a38);color:inherit;cursor:pointer;font:inherit">${T.no}</button><button id="kc-ok" style="padding:6px 14px;border-radius:8px;border:1px solid var(--orange,#fa9549);background:var(--orange,#fa9549);color:var(--on-accent,#1b1208);cursor:pointer;font:inherit;font-weight:600">${T.ok}</button></div></div>`;
+  document.body.appendChild(ov);
+  const cv=ov.querySelector('#kc-c'),cx=cv.getContext('2d'),mk=ov.querySelector('#kc-m'),sl=ov.querySelector('#kc-s'),pv=ov.querySelector('#kc-p'),tx=ov.querySelector('#kc-x');
+  const lOf=y=>LMAX-(y/(H-1))*(LMAX-LMIN);
+  function draw(){const im=cx.createImageData(W,H);for(let y=0;y<H;y++){const l=lOf(y);for(let x=0;x<W;x++){const c=h2x(x/(W-1)*360,st.s,l),i=(y*W+x)*4;im.data[i]=c[0];im.data[i+1]=c[1];im.data[i+2]=c[2];im.data[i+3]=255;}}cx.putImageData(im,0,0);}
+  function upd(live){const c=hex(st.h,st.s,st.l);mk.style.left=(st.h/360*(W-1))+'px';mk.style.top=((LMAX-st.l)/(LMAX-LMIN)*(H-1))+'px';pv.style.background=c;tx.textContent=c;sl.value=Math.round(st.s);if(live)window.krwApplyAccent(c);}
+  sl.value=Math.round(st.s);draw();upd(false);
+  const pick=e=>{const r=cv.getBoundingClientRect();st.h=Math.max(0,Math.min(360,(e.clientX-r.left)/r.width*360));st.l=Math.max(LMIN,Math.min(LMAX,LMAX-((e.clientY-r.top)/r.height)*(LMAX-LMIN)));upd(true);};
+  const w=ov.querySelector('#kc-w');let dn=false;w.onpointerdown=e=>{dn=true;w.setPointerCapture(e.pointerId);pick(e);};w.onpointermove=e=>{if(dn)pick(e);};w.onpointerup=()=>dn=false;
+  sl.oninput=()=>{st.s=+sl.value;draw();upd(true);};
+  const kd=e=>{if(e.key==='Escape')cancel();};document.addEventListener('keydown',kd);
+  const end=()=>{document.removeEventListener('keydown',kd);ov.remove();};
+  const cancel=()=>{window.krwApplyAccent(cur);end();};
+  ov.querySelector('#kc-no').onclick=cancel;ov.onclick=e=>{if(e.target===ov)cancel();};
+  ov.querySelector('#kc-ok').onclick=()=>{const c=hex(st.h,st.s,st.l);end();done(c);};
+};
 async function init(){
   let ui={};
   try{ const r=await fetch('/api/ui',{method:'POST',headers:{'X-Token':TKN,'Content-Type':'application/json'},body:'{}'}); if(r.ok) ui=await r.json(); }catch(e){}

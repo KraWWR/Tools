@@ -1,5 +1,33 @@
 [
  {
+  "version": "1.6.2",
+  "date": "2026-12-21",
+  "time": "18:00",
+  "areas": [
+   "Wspólne",
+   "Hub",
+   "Druk 3D"
+  ],
+  "title": {
+   "pl": "Wykres kolorów jako 6. kropka, zaznaczanie elementów na płycie, skrót z ikoną Druku 3D",
+   "en": "Colour chart as the 6th dot, selecting parts on the plate, 3D Printing launcher with icon"
+  },
+  "changes": [
+   {
+    "pl": "Kolor akcentu: 6. kropka (tęczowa) otwiera wykres – odcień poziomo, jasność pionowo, suwak nasycenia; kolor widać na żywo, „Zapisz” zapamiętuje go. Zastępuje siatkę kolorów.",
+    "en": "Accent colour: the 6th (rainbow) dot opens a chart – hue across, lightness down, saturation slider; live preview, “Save” remembers it. Replaces the colour grid."
+   },
+   {
+    "pl": "Druk 3D, płyta: klik zaznacza element (ramka i podświetlenie), przesuwać można tylko zaznaczony; klik w puste miejsce, w zaznaczony element albo Esc odznacza; przeciągnięcie tła obraca widok.",
+    "en": "3D Printing plate: click selects a part (frame and highlight), only the selected part can be moved; clicking empty space, the selected part or Esc deselects; dragging the background rotates the view."
+   },
+   {
+    "pl": "Aplikacja uruchomiona z Tools bez zainstalowanego skrótu tworzy sobie wpis .desktop z ikoną (nowe pliki użytkownika, istniejących nie rusza) – dock przestaje pokazywać zębatkę.",
+    "en": "An app started from Tools without an installed launcher creates its own .desktop entry with the icon (new user files only, existing ones untouched) – the dock no longer shows a gear."
+   }
+  ]
+ },
+ {
   "version": "1.6.1",
   "date": "2026-12-21",
   "time": "17:00",
