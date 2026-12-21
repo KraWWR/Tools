@@ -1,5 +1,23 @@
 [
  {
+  "version": "1.6.1",
+  "date": "2026-12-21",
+  "time": "17:00",
+  "areas": [
+   "Hub"
+  ],
+  "title": {
+   "pl": "Kropka przy „Aktualizuj” gdy jest nowsza wersja",
+   "en": "Dot on “Update” when a newer version is available"
+  },
+  "changes": [
+   {
+    "pl": "Hub sprawdza wersję przy starcie i co 30 min; gdy na stronie jest nowsza, przycisk dostaje pulsującą kropkę.",
+    "en": "The hub checks the version at start and every 30 min; when a newer one is on the site, the button gets a pulsing dot."
+   }
+  ]
+ },
+ {
   "version": "1.6.0",
   "date": "2026-12-21",
   "time": "16:00",

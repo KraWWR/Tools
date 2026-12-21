@@ -41,7 +41,7 @@ polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)
 .seg button.on{background:var(--orange);border-color:var(--orange);color:var(--on-accent,#1b1208);font-weight:600}
 .card.drag{opacity:.4}.card.over{border-color:var(--orange);border-style:dashed}
 .setpop label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.setpop input{accent-color:var(--orange);margin-top:3px}
-.upd{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.upd:hover{border-color:var(--orange)}.upd.new{border-color:var(--orange);color:var(--orange)}.upd:disabled{opacity:.6;cursor:wait}
+.upd{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.upd:hover{border-color:var(--orange)}.upd{position:relative}.upd.new{border-color:var(--orange);color:var(--orange)}.upd.new::after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--bg);animation:updpulse 1.6s ease-out infinite}@keyframes updpulse{0%{box-shadow:0 0 0 2px var(--bg),0 0 0 2px color-mix(in srgb,var(--orange) 70%,transparent)}100%{box-shadow:0 0 0 2px var(--bg),0 0 0 9px transparent}}.upd:disabled{opacity:.6;cursor:wait}
 .ver{font-size:11px;color:var(--muted);font-family:monospace}
 </style></head><body>
 <header class="top"><div class="brand">
@@ -139,7 +139,7 @@ async function updApply(){const b=$('#upd');b.disabled=true;b.textContent=L('dow
     for(let i=0;i<40;i++){await new Promise(s=>setTimeout(s,700)); try{const x=await fetch('/',{cache:'no-store'}); if(x.ok){const h=await x.text(); const m=h.match(/const TK='([^']+)'/); if(m&&m[1]!==TK){location.reload();return;}}}catch(e){}}
     toast(L('reopen'));
   }catch(e){toast(L('err')+e.message);b.disabled=false;b.textContent=L('upd');}}
-$('#upd').onclick=()=>updCheck(true); updCheck(false);
+$('#upd').onclick=()=>updCheck(true); updCheck(false); setInterval(()=>{if(!UPD_NEW)updCheck(false);},30*60*1000);
 $('#gear').onclick=e=>{e.stopPropagation(); $('#setpop').hidden=!$('#setpop').hidden;};
 document.addEventListener('click',e=>{ if(!e.target.closest('#setpop')) $('#setpop').hidden=true; });
 const SW0={orange:'#fa9549',blue:'#67d4e8',green:'#a6d87a',yellow:'#f2d479',white:'#f1f3f8'};
