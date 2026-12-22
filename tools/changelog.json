@@ -1,5 +1,27 @@
 [
  {
+  "version": "1.7.3",
+  "date": "2026-12-22",
+  "time": "17:00",
+  "areas": [
+   "Druk 3D"
+  ],
+  "title": {
+   "pl": "Druk 3D: stół jak w Bambu Studio (256 × 256 mm, strefa zakazana)",
+   "en": "Print 3D: bed like in Bambu Studio (256 × 256 mm, keep-out zone)"
+  },
+  "changes": [
+   {
+    "pl": "Użytkowa powierzchnia stołu większa: margines 2 mm i odstęp 4 mm zamiast 5 i 6 mm, więc na stole mieszczą się dwie części po ~122 mm jak w Bambu Studio.",
+    "en": "Larger usable bed area: 2 mm margin and 4 mm gap instead of 5 and 6 mm, so two ~122 mm parts fit on the plate as in Bambu Studio."
+   },
+   {
+    "pl": "Strefa zakazana X1 Carbon (18 × 28 mm, lewy przedni róg) jest rysowana na stole i omijana przy automatycznym układaniu.",
+    "en": "The X1 Carbon keep-out zone (18 × 28 mm, front-left corner) is drawn on the bed and avoided by auto-placement."
+   }
+  ]
+ },
+ {
   "version": "1.7.2",
   "date": "2026-12-22",
   "time": "16:00",

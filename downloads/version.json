@@ -1,16 +1,16 @@
 {
- "version": "56964dd661",
+ "version": "fbc2a0fc92",
  "components": {
-  "hub": "be7a3ad247",
+  "hub": "78386951ee",
   "dali": "26a15d7a04",
   "battery": "53a3805a52",
   "tablet": "84ea1bb094",
   "flashprod": "c013ae9514",
   "bambu": "45ec2e2c57",
-  "print3d": "17fdbb9b69"
+  "print3d": "8a6631c5d3"
  },
  "file": "krawwr-tools-linux.zip",
- "sha256": "1fe2b845608350c62c48f70b77a84f50ce1473afa7925fd3c0ae5255e5a61237",
- "size": 26835968,
+ "sha256": "6c3049aa5517a530c2b72a27b1089a56ca64e65c2aa947ddc214f5f6fd5c314c",
+ "size": 26836423,
  "built": "2026-12-22"
 }

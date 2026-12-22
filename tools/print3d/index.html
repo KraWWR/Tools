@@ -143,7 +143,7 @@ import {OrbitControls} from '/vendor/OrbitControls.js';
 const $ = s => document.querySelector(s), TOKEN = document.documentElement.dataset.token;
 const MATS = {PLA: {d: 1.24, dry: '50 °C / 4 h', ins: '~220 °C'}, PETG: {d: 1.27, dry: '65 °C / 6 h', ins: '~240 °C'}, ABS: {d: 1.04, dry: '80 °C / 4 h', ins: '~250 °C'}, ASA: {d: 1.07, dry: '80 °C / 4 h', ins: '~250 °C'}};
 const MATN = {PLA: 'Łatwy, sztywny, tani. Kruchy, mięknie ok. 55 °C.', PETG: 'Wytrzymały, mało kruchy, do ok. 70 °C. Dobry na zatrzaski i wkładki.', ABS: 'Do ok. 95 °C, wymaga komory i wentylacji.', ASA: 'Jak ABS, odporny na UV.'};
-const BED = 256, MARGIN = 5, GAP = 6, LF = {'0.12': 1.7, '0.16': 1.28, '0.2': 1, '0.28': .75};
+const BED = 256, MARGIN = 2, GAP = 4, EXC = {cx: -119, cy: -114, w: 18, d: 28}, LF = {'0.12': 1.7, '0.16': 1.28, '0.2': 1, '0.28': .75};
 const fmt = (x, n = 1) => x.toLocaleString('pl-PL', {minimumFractionDigits: n, maximumFractionDigits: n});
 const hm = m => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` : `${m} min`; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -236,6 +236,7 @@ function sync() {
 }
 function derive(S) { for (const it of items) { it.oe = it.oi ?? (S.ori === 'auto' ? cache[it.id].best : 0); const f = foot(it.id, it.oe); const sw = it.rz % 2; it.w = sw ? f.d : f.w; it.d = sw ? f.w : f.d; it.h = f.h; Object.assign(it, itemG(it, S)); it.unfit = Math.min(it.w, it.d) > BED - 2 * MARGIN || Math.max(it.w, it.d) > BED - 2 * MARGIN && Math.min(it.w, it.d) > BED - 2 * MARGIN; } }
 const lim = it => ({x: BED / 2 - MARGIN - it.w / 2, y: BED / 2 - MARGIN - it.d / 2});
+const inExc = it => Math.abs(it.px - EXC.cx) < (it.w + EXC.w) / 2 && Math.abs(it.py - EXC.cy) < (it.d + EXC.d) / 2;
 const ovl = (a, b, gap) => Math.abs(a.px - b.px) < (a.w + b.w) / 2 + gap && Math.abs(a.py - b.py) < (a.d + b.d) / 2 + gap;
 function autoPlace(all) {
   if (all) items.forEach(i => i.manual = false);
@@ -247,11 +248,11 @@ function autoPlace(all) {
       const occ = items.filter(o => o !== it && o.plate === p && (o.manual || todo.indexOf(o) < todo.indexOf(it)) && !o.unfit);
       const L = lim(it); if (L.x < 0 || L.y < 0) { it.unfit = true; it.plate = -1; break; }
       for (let y = -L.y; y <= L.y + .01 && !done; y += 4) for (let x = -L.x; x <= L.x + .01 && !done; x += 4) {
-        it.px = x; it.py = y; if (!occ.some(o => ovl(it, o, GAP))) { it.plate = p; done = true; } }
+        it.px = x; it.py = y; if (!inExc(it) && !occ.some(o => ovl(it, o, GAP))) { it.plate = p; done = true; } }
     }
   }
 }
-function collisions() { const bad = new Set(); for (const a of items) { if (a.unfit) continue; const L = lim(a); if (Math.abs(a.px) > L.x + .01 || Math.abs(a.py) > L.y + .01) bad.add(a.uid);
+function collisions() { const bad = new Set(); for (const a of items) { if (a.unfit) continue; const L = lim(a); if (Math.abs(a.px) > L.x + .01 || Math.abs(a.py) > L.y + .01 || inExc(a)) bad.add(a.uid);
   for (const b of items) if (a !== b && a.plate === b.plate && !b.unfit && ovl(a, b, 0)) bad.add(a.uid); } return bad; }
 const plates = () => { const n = Math.max(0, ...items.map(i => i.plate)) + 1, out = []; for (let p = 0; p < n; p++) { const its = items.filter(i => i.plate === p); if (its.length) out.push({p, its}); } return out; };
 
@@ -263,6 +264,7 @@ const ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true;
 const spin = on => { ctl.autoRotate = on && tab === 'model'; ctl.autoRotateSpeed = 1.6; mark(); };
 const bedG = new THREE.Group(); S3.add(bedG);
 const bed = new THREE.Mesh(new THREE.PlaneGeometry(BED, BED), new THREE.MeshBasicMaterial({color: 0x1d2130})); bed.position.z = -.1; bedG.add(bed);
+const exc = new THREE.Mesh(new THREE.PlaneGeometry(EXC.w, EXC.d), new THREE.MeshBasicMaterial({color: 0xc0504d, transparent: true, opacity: .35})); exc.position.set(EXC.cx, EXC.cy, .05); bedG.add(exc);
 const grid = new THREE.GridHelper(BED, BED / 16, 0x4a5068, 0x2c3142); grid.rotation.x = Math.PI / 2; bedG.add(grid);
 const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BED, BED, BED)), new THREE.LineBasicMaterial({color: 0x3a4054})); edge.position.z = BED / 2; bedG.add(edge);
 const grp = new THREE.Group(), mgrp = new THREE.Group(); S3.add(grp, mgrp);
