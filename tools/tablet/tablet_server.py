@@ -17,8 +17,23 @@ LOCK = threading.Lock()
 HOST_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.\-]{0,62}$")
 
 
+_ADB = []
+
+
 def find_adb():
-    return os.environ.get("ADB") or shutil.which("adb")
+    """Najnowszy znaleziony adb (rozne wersje adb nawzajem restartuja sobie serwer i rozlaczaja tablet)."""
+    if os.environ.get("ADB"): return os.environ["ADB"]
+    if _ADB: return _ADB[0]
+    import glob
+    c = [x for x in [shutil.which("adb")] + glob.glob(os.path.expanduser("~/scrcpy/*/adb*")) + glob.glob(os.path.expanduser("~/Android/Sdk/platform-tools/adb")) if x and os.access(x, os.X_OK) and os.path.isfile(x)]
+    def ver(x):
+        try:
+            m = re.search(r"Version (\d+)\.(\d+)\.(\d+)", subprocess.run([x, "version"], capture_output=True, text=True, timeout=5).stdout)
+            return tuple(map(int, m.groups())) if m else (0,)
+        except Exception: return (0,)
+    best = max(c, key=ver) if c else None
+    if best: _ADB.append(best)
+    return best
 
 
 def tcp_open(host, port, t=3):
@@ -130,41 +145,54 @@ def num(v, lo, hi):
     return str(v)
 
 
-_KB = {"t": 0, "v": None}
-
-
-def kbd_shown():
-    """Czy na tablecie jest widoczna klawiatura ekranowa (None = nie wiadomo; odpowiedz adb bywa gubiona)."""
-    import time
-    if time.time() - _KB["t"] < 1: return _KB["v"]
-    _KB["t"] = time.time(); v = None
-    try:
-        r = adb("-s", f"{S['host']}:{S['adb_port']}", "shell", "dumpsys input_method", timeout=4)
-        o = (r.stdout or "") if r else ""
-        m = re.search(r"mInputShown=(true|false)", o)
-        if m: v = m.group(1) == "true"
-    except Exception: v = None
-    _KB["v"] = v
-    return v
+def pinch_script(W, H, steps=12):
+    """Skrypt sh dla tabletu: dwa palce daleko od siebie schodza sie do srodka (uszczypniecie) - w aplikacji Glamox wraca to do jej menu.
+    `adb shell input` nie umie wielodotyku, wiec zdarzenia (protokol MT typ B) wysylane sa przez sendevent do wykrytego ekranu dotykowego;
+    zakres wspolrzednych (max X/Y) tablet podaje przez getevent -p."""
+    cx, cy = W // 2, H // 2; r0, r1 = int(W * .34), int(W * .035)
+    pt = lambda v, ax: f"$(({v}*{'MX' if ax == 'x' else 'MY'}/{W if ax == 'x' else H}))"
+    L = ['D=;MP=;for e in /dev/input/event*; do P=$(getevent -p $e 2>&1); case "$P" in *"0035  : value"*) D=$e; MP="$P"; break;; esac; done; [ -z "$D" ] && exit 1',
+         "MX=$(echo \"$MP\" | grep '0035  : value' | head -1 | sed 's/.*max \\([0-9]*\\).*/\\1/')",
+         "MY=$(echo \"$MP\" | grep '0036  : value' | head -1 | sed 's/.*max \\([0-9]*\\).*/\\1/')",
+         '[ -z "$MX" ] && exit 1', 'E() { sendevent $D $1 $2 $3; }']
+    def pair(r, first=False):
+        out = []
+        for slot, sx in ((0, cx - r), (1, cx + r)):
+            out += [f"E 3 47 {slot}"] + ([f"E 3 57 {100 + slot}"] if first else []) + [f"E 3 53 {pt(sx, 'x')}"] + ([f"E 3 54 {pt(cy, 'y')}"] if first else [])
+        return out + ["E 0 0 0"]
+    L += pair(r0, True)[:-1] + ["E 1 330 1", "E 0 0 0"]
+    for i in range(1, steps + 1): L += pair(r0 + (r1 - r0) * i // steps)
+    L += ["E 3 47 0", "E 3 57 -1", "E 3 47 1", "E 3 57 -1", "E 1 330 0", "E 0 0 0"]
+    return "; ".join(L)
 
 
 def send_input(d):
     if not S["host"]: raise ApiError("Najpierw polacz z tabletem")
-    if not find_adb(): raise ApiError("Brak programu adb (sudo apt install adb)")
+    exe = find_adb()
+    if not exe: raise ApiError("Brak programu adb (sudo apt install adb)")
     t = d.get("type"); W, H = max(S["w"], 1), max(S["h"], 1)
-    if t == "tap": args = ["tap", num(d["x"], 0, W), num(d["y"], 0, H)]
-    elif t == "swipe": args = ["swipe", num(d["x"], 0, W), num(d["y"], 0, H), num(d["x2"], 0, W), num(d["y2"], 0, H), num(d.get("ms", 300), 50, 3000)]
+    if t == "tap": args = ["input", "tap", num(d["x"], 0, W), num(d["y"], 0, H)]
+    elif t == "swipe": args = ["input", "swipe", num(d["x"], 0, W), num(d["y"], 0, H), num(d["x2"], 0, W), num(d["y2"], 0, H), num(d.get("ms", 300), 50, 3000)]
     elif t == "key":
         k = int(d["code"])
         if not 0 < k < 300: raise ApiError("Zly kod klawisza")
-        args = ["keyevent", str(k)]
+        args = ["input", "keyevent", str(k)]
+    elif t == "pinch": args = [pinch_script(W, H)]
     elif t == "text":
         txt = str(d.get("text", ""))[:200].replace(" ", "%s")
         if not txt: return {"ok": True}
-        args = ["text", "'" + txt.replace("'", "'\\''") + "'"]
+        args = ["input", "text", "'" + txt.replace("'", "'\\''") + "'"]
     else: raise ApiError("Nieznane polecenie")
-    subprocess.Popen([find_adb(), "-s", f"{S['host']}:{S['adb_port']}", "shell", "input"] + args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return {"ok": True}
+    tgt = f"{S['host']}:{S['adb_port']}"
+    # adb zwraca kod 255 / pusty wynik na tych tabletach (znany blad), wiec o powodzeniu wiemy tylko z braku bledu polaczenia
+    try: r = subprocess.run([exe, "-s", tgt, "shell"] + args, capture_output=True, text=True, timeout=25 if t == "pinch" else 8)
+    except subprocess.TimeoutExpired: return {"ok": True, "rc": None, "note": "adb nie odpowiedzial w czasie"}
+    err = ((r.stderr or "") + (r.stdout or "")).strip()
+    if "not found" in err or "offline" in err or "unauthorized" in err or "no devices" in err:
+        adb("connect", tgt, timeout=8)
+        r = subprocess.run([exe, "-s", tgt, "shell"] + args, capture_output=True, text=True, timeout=25 if t == "pinch" else 8)
+        err = ((r.stderr or "") + (r.stdout or "")).strip()
+    return {"ok": True, "rc": r.returncode, "err": err[:200], "adb": exe}
 
 
 # ---- swiezy tablet przez kabel USB: instalacja APK + wlaczenie ADB przez siec ----
@@ -237,7 +265,7 @@ def usb_setup(d):
 
 def get(path, q, _b):
     if path == "/api/state":
-        return {"status": S["status"], "host": S["host"], "w": S["w"], "h": S["h"], "adb": find_adb(), "kbd": kbd_shown() if S["host"] and S["status"] == "polaczony" else None, "cfg": {k: v for k, v in srvbase.load_cfg("tablet").items()}}
+        return {"status": S["status"], "host": S["host"], "w": S["w"], "h": S["h"], "adb": find_adb(), "cfg": {k: v for k, v in srvbase.load_cfg("tablet").items()}}
     if path == "/api/usb": return usb_devices()
     if path == "/api/usb/log":
         with LOCK: return {"log": U["log"][int(q.get("from", 0)):], "n": len(U["log"]), "running": U["running"]}

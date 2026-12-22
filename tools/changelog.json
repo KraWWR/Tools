@@ -1,5 +1,31 @@
 [
  {
+  "version": "1.7.2",
+  "date": "2026-12-22",
+  "time": "16:00",
+  "areas": [
+   "Sterowanie tabletem"
+  ],
+  "title": {
+   "pl": "Tablet: uszczypnięcie wraca, status wysłanych poleceń, najnowszy adb",
+   "en": "Tablet: pinch is back, command status, newest adb"
+  },
+  "changes": [
+   {
+    "pl": "Przywrócono uszczypnięcie („Menu Glamox”); usunięto przyciski Głośniej, Ciszej i Obudź.",
+    "en": "Pinch (“Glamox menu”) restored; Volume up/down and Wake buttons removed."
+   },
+   {
+    "pl": "Przy ekranie tabletu widać status każdego wysłanego dotyku/klawisza (wraz z błędem adb).",
+    "en": "Each sent tap/key shows its status next to the tablet screen (including adb errors)."
+   },
+   {
+    "pl": "Używany jest najnowszy znaleziony adb (różne wersje adb rozłączały tablet nawzajem); usunięto wykrywanie klawiatury.",
+    "en": "The newest adb found is used (mixed adb versions disconnected the tablet); keyboard detection removed."
+   }
+  ]
+ },
+ {
   "version": "1.7.1",
   "date": "2026-12-22",
   "time": "15:00",
