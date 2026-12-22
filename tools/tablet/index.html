@@ -17,6 +17,7 @@ details{font-size:13px}summary{cursor:pointer;color:var(--muted)}summary:hover{c
 details ol{padding-left:18px;margin:8px 0 0;color:#cfd3e0}details li{margin:6px 0}
 code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
+#live.kb{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
 </style>
 </head>
 <body>
@@ -57,12 +58,13 @@ code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--lin
    <pre id="usblog" class="small" style="white-space:pre-wrap;max-height:180px;overflow:auto;margin:6px 0 0"></pre>
    <p class="muted small" style="margin:6px 0 0">Pliki APK nie są dołączone do narzędzia – wskaż własne. Instalacja z uprawnieniami (-g), z nadpisaniem istniejącej wersji.</p></details></div>
   <div class="card"><div class="card-h"><h2>2. Sterowanie</h2></div>
-   <div class="btns"><button class="btn" data-k="4">◀ Wstecz</button><button class="btn" data-k="3">⌂ Home</button><button class="btn" id="pinch" title="Dwa palce od siebie do siebie – w aplikacji Glamox wraca do jej menu">⤡ Menu Glamox</button><button class="btn" data-k="187">▭ Ostatnie</button><button class="btn" data-k="224">☀ Obudź</button><button class="btn" data-k="24">Głośniej</button><button class="btn" data-k="25">Ciszej</button></div>
+   <div class="btns"><button class="btn" data-k="4">◀ Wstecz</button><button class="btn" data-k="3">⌂ Home</button><button class="btn" data-k="187">▭ Ostatnie</button><button class="btn" data-k="224">☀ Obudź</button><button class="btn" data-k="24">Głośniej</button><button class="btn" data-k="25">Ciszej</button></div>
    <div class="row"><input type="text" id="txt" placeholder="wpisz tekst do pola na tablecie" style="flex:1"><button class="btn" id="sendTxt">Wyślij</button></div>
-   <p class="muted small" style="margin:6px 0 0">Kliknięcie w ekran = dotyk, przeciągnięcie = swipe, kółko myszy = przewijanie. Uszczypnięcie (dwa palce od siebie do siebie na ekranie dotykowym lub gładziku, albo przycisk „Menu Glamox”) = powrót do menu aplikacji Glamox. Po kliknięciu w ekran klawiatura komputera wpisuje na tablecie (Enter, Backspace, strzałki, Tab).</p></div>
+   <p class="muted small" style="margin:6px 0 0">Kliknięcie w ekran = dotyk, przeciągnięcie = swipe, kółko myszy = przewijanie. Po kliknięciu w ekran (albo gdy na tablecie pojawi się klawiatura) pole „Pisz na tablecie” samo łapie fokus: wszystko, co wpiszesz, trafia do zaznaczonego pola na tablecie, a Enter zatwierdza.</p></div>
  </div>
  <div class="col"><div class="card grow"><div class="card-h"><h2>Ekran tabletu</h2><span class="small muted" id="info"></span></div>
-  <div class="stage" id="stage" tabindex="0"><span class="muted" id="ph">Wpisz adres IP i kliknij Połącz.</span><img id="scr" alt="" hidden draggable="false"></div></div></div>
+  <div class="stage" id="stage" tabindex="0"><span class="muted" id="ph">Wpisz adres IP i kliknij Połącz.</span><img id="scr" alt="" hidden draggable="false"></div>
+  <div class="row" style="margin-top:8px"><input type="text" id="live" placeholder="Pisz na tablecie: tekst trafia do zaznaczonego pola, Enter zatwierdza" style="flex:1" autocomplete="off" spellcheck="false" disabled></div></div></div>
 </main>
 <script src="/shared.js"></script>
 <script src="/i18n.js"></script>
@@ -74,10 +76,10 @@ $('#go').onclick=async()=>{
   $('#chk').innerHTML='<span class="muted small" style="grid-column:1/3">Sprawdzam połączenie…</span>';
   try{const r=await api('/api/connect',{host:$('#host').value.trim(),user:$('#user').value.trim(),password:$('#pw').value});
     $('#chk').innerHTML=r.checks.map(c=>`<i class="${c.ok?'ok':'no'}">${c.ok?'✔':'✖'}</i><span>${esc(c.title)}</span>${c.fix?`<div class="fix">${esc(c.fix)}</div>`:''}`).join('');
-    conn=true; hash=''; $('#off').hidden=false; loop();
+    conn=true; hash=''; $('#off').hidden=false; live.disabled=false; loop();
   }catch(e){$('#chk').innerHTML=`<i class="no">✖</i><span>${esc(e.message)}</span>`;}
 };
-$('#off').onclick=async()=>{await api('/api/disconnect',{}); conn=false; img.hidden=true; $('#ph').hidden=false; $('#off').hidden=true; setPill('','rozłączony');};
+$('#off').onclick=async()=>{await api('/api/disconnect',{}); conn=false; live.disabled=true; img.hidden=true; $('#ph').hidden=false; $('#off').hidden=true; setPill('','rozłączony');};
 function setPill(c,t){const p=$('#st'); p.className='pill '+c; p.lastElementChild.textContent=t;}
 async function loop(){
   const my=++loop.id||(loop.id=1);
@@ -111,28 +113,31 @@ renderApks(); usbRefresh();
 // mapowanie myszy na piksele tabletu
 function pos(e){const r=img.getBoundingClientRect(); return [Math.round((e.clientX-r.left)/r.width*W), Math.round((e.clientY-r.top)/r.height*H)];}
 let down=null;
-img.onmousedown=e=>{e.preventDefault(); stage.focus(); if(e.button===0) down={p:pos(e),cx:e.clientX,cy:e.clientY};
+img.onmousedown=e=>{e.preventDefault(); focusLive(); if(e.button===0) down={p:pos(e),cx:e.clientX,cy:e.clientY};
   else if(e.button===1) inp({type:'key',code:4}); else if(e.button===2) inp({type:'key',code:187});};
 window.onmouseup=e=>{ if(!down||e.button!==0) return; const d=down; down=null; const p=pos(e);
   if(Math.abs(e.clientX-d.cx)<8&&Math.abs(e.clientY-d.cy)<8) inp({type:'tap',x:d.p[0],y:d.p[1]});
   else inp({type:'swipe',x:d.p[0],y:d.p[1],x2:Math.max(0,Math.min(W,p[0])),y2:Math.max(0,Math.min(H,p[1])),ms:300}); };
 img.oncontextmenu=e=>e.preventDefault();
-// uszczypniecie (dwa palce daleko od siebie schodza sie do siebie) = powrot do menu aplikacji Glamox: ekran dotykowy, gladzik (Ctrl+kolko) lub przycisk
-let pinchAt=0, pinchAcc=0, pinchT=0;
-const doPinch=()=>{ const n=Date.now(); if(n-pinchAt<1800) return; pinchAt=n; $('#info').textContent='gest: uszczypniecie → menu Glamox'; inp({type:'pinch'}); };
-$('#pinch').onclick=doPinch;
-let t0=0, fired=false; const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-img.style.touchAction='none';
-img.addEventListener('touchstart',e=>{ if(e.touches.length===2){ e.preventDefault(); down=null; t0=dist(e.touches); fired=false; } },{passive:false});
-img.addEventListener('touchmove',e=>{ if(e.touches.length===2){ e.preventDefault(); if(!fired&&t0>120&&dist(e.touches)<t0*.55){ fired=true; doPinch(); } } },{passive:false});
-img.onwheel=e=>{e.preventDefault(); if(e.ctrlKey){ const n=Date.now(); if(n-pinchT>400) pinchAcc=0; pinchT=n; pinchAcc+=e.deltaY; if(pinchAcc>25){ pinchAcc=-1e9; doPinch(); } return; } const [x,y]=pos(e); const dy=e.deltaY>0?-300:300; inp({type:'swipe',x,y,x2:x,y2:Math.max(0,Math.min(H,y+dy)),ms:200});};
+img.onwheel=e=>{e.preventDefault(); const [x,y]=pos(e); const dy=e.deltaY>0?-300:300; inp({type:'swipe',x,y,x2:x,y2:Math.max(0,Math.min(H,y+dy)),ms:200});};
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>inp({type:'key',code:+b.dataset.k}));
 $('#sendTxt').onclick=()=>{inp({type:'text',text:$('#txt').value}); $('#txt').value='';};
 $('#txt').onkeydown=e=>{if(e.key==='Enter')$('#sendTxt').click();};
 const KEYS={Enter:66,Backspace:67,Tab:61,Delete:112,ArrowUp:19,ArrowDown:20,ArrowLeft:21,ArrowRight:22,Home:122,End:123,PageUp:92,PageDown:93,Escape:4};
 let buf='',bt=null;
-stage.onkeydown=e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return;
-  if(KEYS[e.key]){e.preventDefault(); inp({type:'key',code:KEYS[e.key]}); return;}
-  if(e.key.length===1){e.preventDefault(); buf+=e.key; clearTimeout(bt); bt=setTimeout(()=>{inp({type:'text',text:buf}); buf='';},120);} };
+const sendBuf=t=>{buf+=t; clearTimeout(bt); bt=setTimeout(()=>{inp({type:'text',text:buf}); buf='';},120);};
+const live=$('#live');
+function focusLive(){ if(conn) live.focus({preventScroll:true}); }
+live.onkeydown=e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(KEYS[e.key]){e.preventDefault(); const had=!!buf; if(had){clearTimeout(bt); inp({type:'text',text:buf}); buf='';} setTimeout(()=>inp({type:'key',code:KEYS[e.key]}),had?250:0); return;}
+  if(e.key.length===1){e.preventDefault(); sendBuf(e.key);} };
+live.onpaste=e=>{e.preventDefault(); sendBuf((e.clipboardData.getData('text')||'').replace(/\s+/g,' '));};
+stage.onkeydown=e=>{ focusLive(); };
+// klawiatura ekranowa na tablecie pojawila sie -> od razu fokus na polu do pisania
+let kbPrev=null;
+setInterval(()=>{ if(!conn||!S) return; const k=S.kbd; live.disabled=false; live.classList.toggle('kb',k===true);
+  if(k===true&&kbPrev!==true){ focusLive(); $('#info').textContent='klawiatura na tablecie – pisz'; } kbPrev=k; },500);
+// Enter w polach polaczenia = Polacz
+['host','user','pw'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#go').click(); } }));
 </script>
 </body></html>

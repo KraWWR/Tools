@@ -1,5 +1,31 @@
 [
  {
+  "version": "1.7.1",
+  "date": "2026-12-22",
+  "time": "15:00",
+  "areas": [
+   "Sterowanie tabletem"
+  ],
+  "title": {
+   "pl": "Tablet: pisanie z klawiatury komputera, Enter zatwierdza; bez uszczypnięcia",
+   "en": "Tablet: typing from the computer keyboard, Enter confirms; pinch removed"
+  },
+  "changes": [
+   {
+    "pl": "Usunięto gest uszczypnięcia i przycisk „Menu Glamox” (nie działał).",
+    "en": "Removed the pinch gesture and the “Glamox menu” button (it did not work)."
+   },
+   {
+    "pl": "Pole „Pisz na tablecie” pod ekranem samo łapie fokus po kliknięciu w ekran i gdy na tablecie pojawi się klawiatura; wpisany tekst trafia do zaznaczonego pola, Enter zatwierdza, obsługiwane też wklejanie.",
+    "en": "The “Type on tablet” field under the screen is focused automatically after a click on the screen and when the on-screen keyboard appears; typed text goes to the selected field, Enter confirms, paste works."
+   },
+   {
+    "pl": "W danych połączenia Enter zatwierdza i łączy z tabletem.",
+    "en": "In the connection fields Enter confirms and connects."
+   }
+  ]
+ },
+ {
   "version": "1.7.0",
   "date": "2026-12-22",
   "time": "12:00",

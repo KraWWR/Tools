@@ -1,6 +1,13 @@
 {
  "releases": [
   {
+   "version": "00c6843fec",
+   "file": "archive/krawwr-tools-00c6843fec.zip",
+   "sha256": "f436e68bac63dd91715c59fb7264c3e7278352de7ffc9fa1f338345f504fcee0",
+   "size": 26834208,
+   "built": "2026-12-22"
+  },
+  {
    "version": "d7284d81e5",
    "file": "archive/krawwr-tools-d7284d81e5.zip",
    "sha256": "813ff584bdd6212ddcf6a50c82190f4def89467aafeea6d5d8506eb81b9b790a",
@@ -47,13 +54,6 @@
    "file": "archive/krawwr-tools-8efac672e0.zip",
    "sha256": "d33438887dcbb8917035fdcb64ddc36dcd5f2952199671f3db8e90a3fcd947fa",
    "size": 26828370,
-   "built": "2026-12-17"
-  },
-  {
-   "version": "2d1729f325",
-   "file": "archive/krawwr-tools-2d1729f325.zip",
-   "sha256": "003382da7e9fd2c0dccc78706cfdd4793b562ebbbabf28565035613fe09f9285",
-   "size": 26827402,
    "built": "2026-12-17"
   }
  ]
