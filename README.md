@@ -7,7 +7,6 @@ Narzędzia testowe i produkcyjne w jednej paczce. Wersja: **Linux** (Windows –
 | **DALI Tool** | monitor magistrali DALI i sterowanie, w tym oprawy awaryjne (Lunatone DALI USB) |
 | **Pomiar baterii** | ładowanie/rozładowanie akumulatora z dwóch multimetrów (SCPI): U, I, mAh, Wh, wykresy, CSV |
 | **Flash / Produkcja** | jedna aplikacja z przełącznikiem **FLASH / PROD**: zapis obrazu na płytkę VX3 / VX4 (CM) przez USB albo procedura produkcyjna; biblioteka plików OS w `~/Vertex-OS` |
-| **Sterowanie tabletem** | podgląd ekranu i zdalna obsługa tabletu Glamox (API + ADB), z instrukcją przygotowania tabletu |
 | **Druk 3D** | katalog części do druku (GitHub + własne STL, podgląd 3D), zestaw i stół z szacunkiem filamentu/czasu, **„Otwórz w Bambu Studio”**: z układu na stole powstaje projekt .3mf (pozycje, obroty, profil z projektu części) otwierany w Bambu Studio, gdzie robisz slicing i wysyłkę do drukarki; historia druków |
 
 ## Uruchomienie
@@ -16,7 +15,6 @@ Narzędzia testowe i produkcyjne w jednej paczce. Wersja: **Linux** (Windows –
 ./start.sh dali       # od razu DALI Tool
 ./start.sh battery    # od razu Pomiar baterii
 ./start.sh flashprod  # od razu Flash / Produkcja (przełącznik FLASH / PROD)
-./start.sh tablet     # od razu Sterowanie tabletem
 ./start.sh print3d    # od razu Druk 3D
 ```
 Wymagania: Python 3, Chrome/Edge/Brave (okno aplikacji; bez nich otworzy się zwykła przeglądarka).

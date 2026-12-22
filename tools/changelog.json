@@ -1,5 +1,24 @@
 [
  {
+  "version": "1.8.0",
+  "date": "2026-12-22",
+  "time": "17:00",
+  "areas": [
+   "Hub",
+   "Wspólne"
+  ],
+  "title": {
+   "pl": "Usunięto aplikację „Sterowanie tabletem”",
+   "en": "Removed the “Tablet control” app"
+  },
+  "changes": [
+   {
+    "pl": "Firmware tabletów blokuje powłokę adb, więc dotyk i klawisze nie mogły działać; aplikacja została usunięta z paczki, strony i instalatora.",
+    "en": "The tablets' firmware blocks the adb shell, so touch and keys could not work; the app was removed from the package, the page and the installer."
+   }
+  ]
+ },
+ {
   "version": "1.7.3",
   "date": "2026-12-22",
   "time": "17:00",

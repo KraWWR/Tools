@@ -29,7 +29,7 @@ def _get(url, limit):
 HUB_PATHS = ["hub.py", "appwin.py", "hub", "start.sh", "install.sh", "README.md", "wheels",
              "tools/updater.py", "tools/srvbase.py", "tools/appapi.py", "tools/appmenu.js", "tools/changelog.json"]   # hub importuje te pliki; historia zmian idzie z Tools
 SHARED = ["tools/srvbase.py", "tools/shared.css", "tools/shared.js"]
-TOOL_IDS = ("dali", "battery", "tablet", "flashprod", "bambu", "print3d")
+TOOL_IDS = ("dali", "battery", "flashprod", "bambu", "print3d")
 EXTRA_DIRS = {"flashprod": ["tools/flash", "tools/production"]}  # moduly uzywane przez narzedzie obok jego wlasnego katalogu
 
 

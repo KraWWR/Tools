@@ -22,8 +22,6 @@ TOOLS = [
      "cmd": [PY, os.path.join(HERE, "tools", "dali", "launch.py")], "icon": "dali", "os": "linux"},
     {"id": "battery", "name_en": 'Battery measurement', "desc_en": 'Battery charge and discharge: voltage, current, capacity, charts, CSV export.', "name": "Pomiar baterii", "desc": "Ładowanie i rozładowanie akumulatora: napięcie, prąd, pojemność, wykresy, eksport CSV.",
      "cmd": [PY, os.path.join(HERE, "tools", "battery", "launch.py")], "icon": "battery"},
-    {"id": "tablet", "name_en": 'Tablet control', "desc_en": 'Screen preview and remote control of a Glamox tablet (API screenshots + ADB), with tablet setup instructions.', "name": "Sterowanie tabletem", "desc": "Podgląd ekranu i zdalna obsługa tabletu Glamox (zrzuty z API + ADB), z instrukcją przygotowania tabletu.",
-     "cmd": [PY, os.path.join(HERE, "tools", "tablet", "launch.py")], "icon": "tablet", "os": "linux"},
     {"id": "flashprod", "name_en": 'Flash / Production', "desc_en": 'One app with a FLASH / PROD switch: write the system image to a VX3 / VX4 (CM) board over USB, or run the production procedure. Includes a local OS library (~/Vertex-OS).', "name": "Flash / Produkcja", "desc": "Jedna aplikacja z przełącznikiem FLASH / PROD: zapis obrazu na płytkę VX3 / VX4 (CM) przez USB albo procedura produkcyjna. Z lokalną biblioteką plików OS (~/Vertex-OS).",
      "cmd": [PY, os.path.join(HERE, "tools", "flashprod", "launch.py")], "icon": "flash", "os": "linux"},
     {"id": "bambu", "name_en": 'Bambu Studio', "desc_en": 'Launch Bambu Studio, the slicer for Bambu Lab 3D printers (external app, installed separately).', "name": "Bambu Studio", "desc": "Uruchamia Bambu Studio, slicer do drukarek 3D Bambu Lab (zewnętrzna aplikacja, instalowana osobno).",
