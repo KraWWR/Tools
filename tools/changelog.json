@@ -1,5 +1,60 @@
 [
  {
+  "version": "1.7.0",
+  "date": "2026-12-22",
+  "time": "12:00",
+  "areas": [
+   "Hub",
+   "Wspólne"
+  ],
+  "title": {
+   "pl": "Osobne aktualizacje: Tools, każda aplikacja i „Aktualizuj wszystko”",
+   "en": "Separate updates: Tools, each app and “Update all”"
+  },
+  "changes": [
+   {
+    "pl": "Każdy kafelek aplikacji ma pod „Uruchom” przycisk „Aktualizuj” (z kropką), gdy jest dla niej nowsza wersja; aktualizacja zmienia tylko jej pliki.",
+    "en": "Each app tile shows an “Update” button (with a dot) under “Launch” when a newer version exists; the update touches only that app's files."
+   },
+   {
+    "pl": "„Aktualizuj” w nagłówku dotyczy tylko okna Tools. Gdy czeka więcej niż jedna aktualizacja, pojawia się „Aktualizuj wszystko”, które aktualizuje całą paczkę.",
+    "en": "The header “Update” covers only the Tools window. When more than one update is pending, “Update all” appears and updates the whole package."
+   },
+   {
+    "pl": "Skład składników: aplikacje biorą też appwin.py, a historia zmian idzie z Tools, żeby aplikacja nie oznaczała się jako nieaktualna przy każdym wydaniu.",
+    "en": "Component contents: apps now include appwin.py, and the change history ships with Tools so apps are not flagged outdated on every release."
+   }
+  ]
+ },
+ {
+  "version": "1.6.3",
+  "date": "2026-12-22",
+  "time": "10:00",
+  "areas": [
+   "Flash / Produkcja",
+   "Sterowanie tabletem",
+   "Wspólne"
+  ],
+  "title": {
+   "pl": "Wklejanie ścieżek, start na FLASH, hasło gwiazdkami i uszczypnięcie na tablecie",
+   "en": "Pasting paths, always start on FLASH, masked password and pinch on the tablet"
+  },
+  "changes": [
+   {
+    "pl": "Okno wyboru pliku/folderu (Flash / Produkcja, DALI, Druk 3D i in.): pole na wklejenie ścieżki (Enter lub „Przejdź”); wklejony plik jest wybierany od razu, brakująca ścieżka daje komunikat.",
+    "en": "File/folder picker (Flash / Production, 3D printing, etc.): a field to paste a path (Enter or “Go”); a pasted file is chosen at once, a missing path shows a message."
+   },
+   {
+    "pl": "Flash / Produkcja zawsze startuje na zakładce FLASH.",
+    "en": "Flash / Production always starts on the FLASH tab."
+   },
+   {
+    "pl": "Sterowanie tabletem: hasło panelu zakryte gwiazdkami; uszczypnięcie (dwa palce od siebie do siebie na ekranie dotykowym, Ctrl+kółko/gładzik albo przycisk „Menu Glamox”) wstrzykuje na tablecie dwupalcowy gest powrotu do menu aplikacji Glamox.",
+    "en": "Tablet control: panel password masked; pinch (two fingers apart then together on a touchscreen, Ctrl+wheel/trackpad or the “Glamox menu” button) injects a two-finger gesture on the tablet to return to the Glamox app menu."
+   }
+  ]
+ },
+ {
   "version": "1.6.2",
   "date": "2026-12-21",
   "time": "18:00",

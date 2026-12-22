@@ -12,13 +12,16 @@ const fmtSize = n => n > 1e9 ? (n/1e9).toFixed(2)+' GB' : n > 1e6 ? (n/1e6).toFi
 function pick(opts){
   return new Promise(res => {
     const m = document.createElement('div'); m.className = 'modal';
-    m.innerHTML = '<div><div class="card-h"><h2></h2><button class="btn sm" data-x>Anuluj</button></div><div class="path" data-p></div><div class="ents" data-e></div><div class="row" data-b></div></div>';
+    m.innerHTML = '<div><div class="card-h"><h2></h2><button class="btn sm" data-x>Anuluj</button></div><div class="row"><input type="text" data-pi placeholder="Wklej ścieżkę i naciśnij Enter" style="flex:1" spellcheck="false" autocomplete="off"><button class="btn sm" data-go>Przejdź</button></div><div class="small" data-pe style="color:var(--red);min-height:16px"></div><div class="ents" data-e></div><div class="row" data-b></div></div>';
     m.querySelector('h2').textContent = opts.title; document.body.appendChild(m);
     const done = v => { m.remove(); res(v); };
     m.querySelector('[data-x]').onclick = () => done(null);
     async function go(p){
       let j; try { j = await api('/api/ls?path=' + encodeURIComponent(p || '') + (opts.exts ? '&exts=' + opts.exts.join(',') : '') + (opts.dirs ? '&dirs=1' : '')); } catch(e){ return; }
-      m.querySelector('[data-p]').textContent = j.path;
+      if(j.missing){ m.querySelector('[data-pe]').textContent = 'Nie ma takiej ścieżki: ' + p; return; }
+      if(j.file){ if(!opts.dirs && (!opts.exts || opts.exts.some(x => j.file.toLowerCase().endsWith(x)))) return done(j.path + '/' + j.file); m.querySelector('[data-pe]').textContent = opts.dirs ? 'To plik – wybrano jego folder.' : 'Ten plik ma niewłaściwe rozszerzenie.'; }
+      else m.querySelector('[data-pe]').textContent = '';
+      m.querySelector('[data-pi]').value = j.path;
       const box = m.querySelector('[data-e]'); box.innerHTML = '';
       const add = (label, size, fn) => { const d = document.createElement('div'); d.innerHTML = '<span></span><small></small>'; d.firstChild.textContent = label; d.lastChild.textContent = size || ''; d.onclick = fn; box.appendChild(d); };
       if(j.parent) add('⬆ ..', '', () => go(j.parent));
@@ -26,7 +29,9 @@ function pick(opts){
       const b = m.querySelector('[data-b]'); b.innerHTML = '';
       if(opts.dirs){ const u = document.createElement('button'); u.className = 'btn p'; u.textContent = 'Wybierz ten folder'; u.onclick = () => done(j.path); b.appendChild(u); }
     }
-    go(opts.start);
+    const pi = m.querySelector('[data-pi]'), jump = () => { const v = pi.value.trim(); if(v) go(v); };
+    m.querySelector('[data-go]').onclick = jump; pi.onkeydown = e => { if(e.key === 'Enter') jump(); };
+    go(opts.start); pi.focus(); pi.select();
   });
 }
 

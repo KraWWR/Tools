@@ -184,7 +184,7 @@ async function tick(){ try{S=await api('/api/prod/state'); if(!info&&S.cfg.dir&&
 tick(); setInterval(tick,1500); poll(); setInterval(()=>{_pRun=!!(S&&(S.state==='running'||S.state==='preparing'));},1000);
 
 })();
-api('/api/mode').then(j=>setMode(j.mode==='prod'?'prod':'flash',false)).catch(()=>setMode('flash',false));
+setMode('flash',false);   // start zawsze na zakladce FLASH
 loadLib(); setInterval(loadLib,10000);
 </script>
 </body></html>

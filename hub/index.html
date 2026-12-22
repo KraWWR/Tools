@@ -40,13 +40,13 @@ polygon[fill="#1e212c"]{fill:var(--hexfill)}[stroke="#fbfbfc"]{stroke:var(--ink)
 .seg button.on{background:var(--orange);border-color:var(--orange);color:var(--on-accent,#1b1208);font-weight:600}
 .card.drag{opacity:.4}.card.over{border-color:var(--orange);border-style:dashed}
 .setpop label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}.setpop input{accent-color:var(--orange);margin-top:3px}
-.upd{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.upd:hover{border-color:var(--orange)}.upd{position:relative}.upd.new{border-color:var(--orange);color:var(--orange)}.upd.new::after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--bg);animation:updpulse 1.6s ease-out infinite}@keyframes updpulse{0%{box-shadow:0 0 0 2px var(--bg),0 0 0 2px color-mix(in srgb,var(--orange) 70%,transparent)}100%{box-shadow:0 0 0 2px var(--bg),0 0 0 9px transparent}}.upd:disabled{opacity:.6;cursor:wait}
+.upd{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.upd:hover{border-color:var(--orange)}.tupd{display:inline-block;margin-top:8px;padding:3px 11px;border:1px solid var(--orange);border-radius:8px;color:var(--orange);font-size:12px;cursor:pointer;position:relative}.tupd:hover{background:color-mix(in srgb,var(--orange) 16%,transparent)}.tupd.busy{opacity:.6;pointer-events:none}.tupd::after{content:'';position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--panel)}.upd{position:relative}.upd.new{border-color:var(--orange);color:var(--orange)}.upd.new::after{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--bg);animation:updpulse 1.6s ease-out infinite}@keyframes updpulse{0%{box-shadow:0 0 0 2px var(--bg),0 0 0 2px color-mix(in srgb,var(--orange) 70%,transparent)}100%{box-shadow:0 0 0 2px var(--bg),0 0 0 9px transparent}}.upd:disabled{opacity:.6;cursor:wait}
 .ver{font-size:11px;color:var(--muted);font-family:monospace}
 </style></head><body>
 <header class="top"><div class="brand">
 <svg viewBox="0 0 256 256" class="logo"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="14"/><g fill="none" stroke="#fbfbfc" stroke-width="10"><rect x="84" y="84" width="38" height="38" rx="7"/><rect x="134" y="84" width="38" height="38" rx="7"/><rect x="84" y="134" width="38" height="38" rx="7"/></g><rect x="134" y="134" width="38" height="38" rx="7" fill="#fa9549"/></svg>
 <div><b>KraWWR Tools</b><span data-i="sub">Narzędzia testowe i produkcyjne</span></div></div>
-<div style="display:flex;gap:10px;align-items:center"><button class="upd" id="upd" data-it="updtip">⟳ Aktualizuj</button><span class="ver" id="ver"></span><div class="pill" id="pill"><i></i><span id="pt" data-i="ready">gotowe</span></div>
+<div style="display:flex;gap:10px;align-items:center"><button class="upd" id="updall" hidden>⟳ Aktualizuj wszystko</button><button class="upd" id="upd" data-it="updtip">⟳ Aktualizuj</button><span class="ver" id="ver"></span><div class="pill" id="pill"><i></i><span id="pt" data-i="ready">gotowe</span></div>
 <div class="setwrap"><button class="gear" id="gear" aria-label="Settings" data-it="settings">⚙</button>
 <div class="setpop" id="setpop" hidden>
  <div class="grp"><h3 data-i="theme">Motyw</h3><div class="seg" id="seg-theme"><button data-v="dark" data-i="dark">Ciemny</button><button data-v="light" data-i="light">Jasny</button></div></div>
@@ -72,10 +72,10 @@ const ICONS={
 const hex=i=>`<svg viewBox="0 0 256 256"><polygon points="128,13.5 227.6,71 227.6,186 128,243.5 28.4,186 28.4,71" fill="#1e212c" stroke="#fa9549" stroke-width="10"/>${ICONS[i]||''}</svg>`;
 
 const I18N={pl:{acc_own:'Własny kolor',ready:'gotowe',accent:'Kolor akcentu',theme:'Motyw',dark:'Ciemny',light:'Jasny',lang:'Język',autoclose:'Ukryj okno po wyborze narzędzia',sub:'Narzędzia testowe i produkcyjne',tools:'Narzędzia',
- settings:'Ustawienia',resetorder:'Przywróć domyślną kolejność kafli',dragtip:'Przeciągnij, aby zmienić kolejność',updtip:'Sprawdź i zainstaluj najnowszą wersję ze strony',upd:'⟳ Aktualizuj',updnew:'⟳ Nowa wersja – aktualizuj',run:'Uruchom →',soon:'wkrótce',starting:'Uruchamiam: ',err:'Błąd: ',ver:'wersja ',
+ settings:'Ustawienia',resetorder:'Przywróć domyślną kolejność kafli',dragtip:'Przeciągnij, aby zmienić kolejność',updtip:'Aktualizuje tylko okno Tools (hub); aplikacje aktualizujesz przyciskiem na ich kafelku',updall:'⟳ Aktualizuj wszystko',updone:'zaktualizowano – jeśli aplikacja jest otwarta, zamknij ją i uruchom ponownie',upd:'⟳ Aktualizuj',updnew:'⟳ Nowa wersja – aktualizuj',run:'Uruchom →',soon:'wkrótce',starting:'Uruchamiam: ',err:'Błąd: ',ver:'wersja ',
  dev:'Kopia deweloperska – aktualizacja wyłączona',latest:'Masz najnowszą wersję',downloading:'Pobieram…',restarting:'Restartuję…',updated:'Zaktualizowano do ',refreshing:' – odświeżam',reopen:'Zamknij to okno i otwórz Tools ponownie',nocon:'brak połączenia'},
  en:{acc_own:'Custom colour',ready:'ready',accent:'Accent colour',theme:'Theme',dark:'Dark',light:'Light',lang:'Language',autoclose:'Hide window after choosing a tool',sub:'Test and production tools',tools:'Tools',
- settings:'Settings',resetorder:'Reset tile order',dragtip:'Drag to reorder',updtip:'Check for and install the latest version from the site',upd:'⟳ Update',updnew:'⟳ New version – update',run:'Launch →',soon:'coming soon',starting:'Launching: ',err:'Error: ',ver:'version ',
+ settings:'Settings',resetorder:'Reset tile order',dragtip:'Drag to reorder',updtip:'Updates only the Tools window (hub); update apps with the button on their tile',updall:'⟳ Update all',updone:'updated – if the app is open, close it and start it again',upd:'⟳ Update',updnew:'⟳ New version – update',run:'Launch →',soon:'coming soon',starting:'Launching: ',err:'Error: ',ver:'version ',
  dev:'Developer copy – updating is disabled',latest:'You have the latest version',downloading:'Downloading…',restarting:'Restarting…',updated:'Updated to ',refreshing:' – refreshing',reopen:'Close this window and open Tools again',nocon:'no connection'}};
 window.krwApplyAccent=function(a){const r=document.documentElement;
   if(/^#[0-9a-f]{6}$/i.test(a||'')){const n=parseInt(a.slice(1),16),l=(0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255;
@@ -136,6 +136,8 @@ function renderTools(){
     b.innerHTML=hex(t.icon)+`<div><b></b><span></span>${t.ready?'<div class="go"></div>':'<div class="tag"></div>'}</div>`;
     b.querySelector('b').textContent=tn(t); b.querySelector('span').textContent=td(t);
     (b.querySelector('.go')||b.querySelector('.tag')).textContent=t.ready?L('run'):L('soon');
+    if(t.ready&&UST.components[t.id]&&UST.components[t.id].available){ const u=document.createElement('div'); u.className='tupd'; u.dataset.id=t.id; u.textContent=L('upd'); u.title=L('updtip');
+      u.onclick=e=>{e.stopPropagation(); updApply(t.id,tn(t));}; b.querySelector('.go').after(u); }
     if(t.ready) b.onclick=async()=>{try{await api('/api/launch',{id:t.id});toast(L('starting')+tn(t)+'…'); if(SET.close) setTimeout(()=>api('/api/minimize',{}).catch(()=>{}),1200);}catch(e){toast(L('err')+e.message)}};
     b.ondragstart=e=>{dragId=t.id; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',t.id); setTimeout(()=>b.classList.add('drag'),0);};
     b.ondragend=()=>{dragId=null; document.querySelectorAll('.card').forEach(c=>c.classList.remove('drag','over'));};
@@ -149,20 +151,32 @@ function renderTools(){
 }
 async function init(){ TOOLS_CACHE=(await api('/api/tools')).tools; renderTools(); }
 
+let UST={components:{},count:0};
 async function updCheck(manual){const b=$('#upd');
-  try{const c=await api('/api/update/check'); $('#ver').dataset.v=c.current; $('#ver').textContent=L('ver')+c.current;
+  try{const c=await api('/api/update/status'); if(c.current){$('#ver').dataset.v=c.current; $('#ver').textContent=L('ver')+c.current;}
     if(c.error){if(manual)toast(c.error);return;}
-    if(c.dev){if(manual)toast(L('dev'));return;}
-    if(c.available){UPD_NEW=true;b.classList.add('new');b.textContent=L('updnew');if(manual)return updApply();}
-    else if(manual)toast(L('latest')+' ('+c.current+')');
+    if(c.unsupported||c.dev){if(manual)toast(L('dev'));return;}
+    UST=c; const hubNew=!!c.components.hub.available; UPD_NEW=hubNew;
+    b.classList.toggle('new',hubNew); if(!b.disabled) b.textContent=hubNew?L('updnew'):L('upd');
+    const al=$('#updall'); al.hidden=c.count<2; al.textContent=L('updall')+' ('+c.count+')'; if(al.classList.contains('new')===false) al.classList.add('new');
+    renderTools();
+    if(manual){ if(hubNew) return updApply('hub'); toast(L('latest')+' ('+c.current+')'); }
   }catch(e){if(manual)toast(L('err')+e.message);}}
-async function updApply(){const b=$('#upd');b.disabled=true;b.textContent=L('downloading');
-  try{const r=await api('/api/update/apply',{}); if(!r.updated){toast(L('latest'));b.disabled=false;b.textContent=L('upd');return;}
-    b.textContent=L('restarting'); toast(L('updated')+r.version+L('refreshing'));
+// comp: 'hub' (tylko okno Tools), 'all' (cala paczka) albo id narzedzia
+async function updApply(comp,name){
+  if(updApply.busy) return; updApply.busy=true;
+  const el=comp==='hub'?$('#upd'):comp==='all'?$('#updall'):document.querySelector(`.tupd[data-id="${comp}"]`), old=el&&el.textContent;
+  if(el){ if(el.tagName==='BUTTON') el.disabled=true; else el.classList.add('busy'); el.textContent=L('downloading'); }
+  try{const r=await api('/api/update/apply',{component:comp}); if(!r.updated){toast(L('latest'));return;}
+    if(comp==='hub'||comp==='all'){
+      if(el) el.textContent=L('restarting'); toast(L('updated')+r.version+L('refreshing'));
     for(let i=0;i<40;i++){await new Promise(s=>setTimeout(s,700)); try{const x=await fetch('/',{cache:'no-store'}); if(x.ok){const h=await x.text(); const m=h.match(/const TK='([^']+)'/); if(m&&m[1]!==TK){location.reload();return;}}}catch(e){}}
-    toast(L('reopen'));
-  }catch(e){toast(L('err')+e.message);b.disabled=false;b.textContent=L('upd');}}
-$('#upd').onclick=()=>updCheck(true); updCheck(false); setInterval(()=>{if(!UPD_NEW)updCheck(false);},30*60*1000);
+      toast(L('reopen'));
+    } else toast(name+': '+L('updone'));
+  }catch(e){toast(L('err')+e.message);}
+  finally{ updApply.busy=false; if(el&&el.tagName==='BUTTON'){el.disabled=false; el.textContent=old;} await updCheck(false); }}
+$('#updall').onclick=()=>updApply('all');
+$('#upd').onclick=()=>updCheck(true); updCheck(false); setInterval(()=>updCheck(false),30*60*1000);
 $('#gear').onclick=e=>{e.stopPropagation(); $('#setpop').hidden=!$('#setpop').hidden;};
 document.addEventListener('click',e=>{ if(!e.target.closest('#setpop,.krw-chart')) $('#setpop').hidden=true; });
 $('#own-acc').onclick=e=>{e.stopPropagation(); window.krwColorChart(SET.accent,c=>{SET.accent=c;saveSet();applySet();});};

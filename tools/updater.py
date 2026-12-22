@@ -26,7 +26,8 @@ def _get(url, limit):
     return b
 
 
-HUB_PATHS = ["hub.py", "appwin.py", "hub", "start.sh", "install.sh", "README.md", "wheels"]
+HUB_PATHS = ["hub.py", "appwin.py", "hub", "start.sh", "install.sh", "README.md", "wheels",
+             "tools/updater.py", "tools/srvbase.py", "tools/appapi.py", "tools/appmenu.js", "tools/changelog.json"]   # hub importuje te pliki; historia zmian idzie z Tools
 SHARED = ["tools/srvbase.py", "tools/shared.css", "tools/shared.js"]
 TOOL_IDS = ("dali", "battery", "tablet", "flashprod", "bambu", "print3d")
 EXTRA_DIRS = {"flashprod": ["tools/flash", "tools/production"]}  # moduly uzywane przez narzedzie obok jego wlasnego katalogu
@@ -36,7 +37,7 @@ def comp_paths(c):
     """Pliki nalezace do skladnika: 'hub' albo id narzedzia. Narzedzia na srvbase biora tez pliki wspolne."""
     if c == "hub": return list(HUB_PATHS)
     if c not in TOOL_IDS: raise ValueError("nieznany skladnik: " + str(c))
-    return ["tools/" + c] + EXTRA_DIRS.get(c, []) + ["tools/updater.py", "tools/appapi.py", "tools/appmenu.js", "tools/changelog.json", "tools/i18n.js", "tools/srvbase.py"] + [x for x in SHARED if x != "tools/srvbase.py"]
+    return ["tools/" + c] + EXTRA_DIRS.get(c, []) + ["appwin.py", "tools/updater.py", "tools/appapi.py", "tools/appmenu.js", "tools/i18n.js", "tools/srvbase.py"] + [x for x in SHARED if x != "tools/srvbase.py"]
 
 
 def _walk(root, rel):
@@ -72,6 +73,25 @@ def update_check(component=None):
         info = {**info, "version_c": want}
     return {"current": cur, "latest": (info.get("version_c") if component else info["version"]), "built": info.get("built", ""), "available": avail,
             "dev": os.path.isdir(os.path.join(HERE, ".git")), "info": info}
+
+
+def update_status():
+    """Stan wszystkich skladnikow naraz (jedno pobranie version.json): 'hub' (zakladka Tools) i kazde narzedzie osobno."""
+    dev = os.path.isdir(os.path.join(HERE, ".git"))
+    info = json.loads(_get(BASE + "version.json", 100000))
+    if not re.fullmatch(r"[0-9a-f]{6,64}", str(info.get("version", ""))): raise RuntimeError("niepoprawny version.json")
+    comps = {}
+    for c in ("hub",) + TOOL_IDS:
+        want = (info.get("components") or {}).get(c); have = comp_hash(HERE, c)
+        comps[c] = {"available": (not dev) and bool(want) and want != have, "current": have, "latest": want}
+    return {"dev": dev, "current": local_version(), "latest": info["version"], "components": comps,
+            "count": sum(1 for v in comps.values() if v["available"])}
+
+
+def api_status():
+    if not supported(): return {"unsupported": True, "components": {}, "count": 0}
+    try: return update_status()
+    except Exception as ex: return {"error": f"Nie mozna sprawdzic: {ex}", "components": {}, "count": 0, "current": local_version()}
 
 
 def update_apply(component=None, target=None):

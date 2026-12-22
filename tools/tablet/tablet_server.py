@@ -130,6 +130,27 @@ def num(v, lo, hi):
     return str(v)
 
 
+def pinch_script(W, H, steps=12):
+    """Skrypt sh dla tabletu: dwa palce daleko od siebie schodza sie do srodka (uszczypniecie) - w aplikacji Glamox wraca to do jej menu.
+    `adb shell input` nie umie wielodotyku, wiec zdarzenia (protokol MT typ B) wysylane sa przez sendevent do wykrytego ekranu dotykowego;
+    zakres wspolrzednych (max X/Y) tablet podaje przez getevent -p."""
+    cx, cy = W // 2, H // 2; r0, r1 = int(W * .34), int(W * .035)
+    pt = lambda v, ax: f"$(({v}*{'MX' if ax == 'x' else 'MY'}/{W if ax == 'x' else H}))"
+    L = ['D=;MP=;for e in /dev/input/event*; do P=$(getevent -p $e 2>&1); case "$P" in *"0035  : value"*) D=$e; MP="$P"; break;; esac; done; [ -z "$D" ] && exit 1',
+         "MX=$(echo \"$MP\" | grep '0035  : value' | head -1 | sed 's/.*max \\([0-9]*\\).*/\\1/')",
+         "MY=$(echo \"$MP\" | grep '0036  : value' | head -1 | sed 's/.*max \\([0-9]*\\).*/\\1/')",
+         '[ -z "$MX" ] && exit 1', 'E() { sendevent $D $1 $2 $3; }']
+    def pair(r, first=False):
+        out = []
+        for slot, sx in ((0, cx - r), (1, cx + r)):
+            out += [f"E 3 47 {slot}"] + ([f"E 3 57 {100 + slot}"] if first else []) + [f"E 3 53 {pt(sx, 'x')}"] + ([f"E 3 54 {pt(cy, 'y')}"] if first else [])
+        return out + ["E 0 0 0"]
+    L += pair(r0, True)[:-1] + ["E 1 330 1", "E 0 0 0"]
+    for i in range(1, steps + 1): L += pair(r0 + (r1 - r0) * i // steps)
+    L += ["E 3 47 0", "E 3 57 -1", "E 3 47 1", "E 3 57 -1", "E 1 330 0", "E 0 0 0"]
+    return "; ".join(L)
+
+
 def send_input(d):
     if not S["host"]: raise ApiError("Najpierw polacz z tabletem")
     if not find_adb(): raise ApiError("Brak programu adb (sudo apt install adb)")
@@ -140,6 +161,9 @@ def send_input(d):
         k = int(d["code"])
         if not 0 < k < 300: raise ApiError("Zly kod klawisza")
         args = ["keyevent", str(k)]
+    elif t == "pinch":
+        subprocess.Popen([find_adb(), "-s", f"{S['host']}:{S['adb_port']}", "shell", pinch_script(W, H)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {"ok": True}
     elif t == "text":
         txt = str(d.get("text", ""))[:200].replace(" ", "%s")
         if not txt: return {"ok": True}

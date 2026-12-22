@@ -11,7 +11,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import appwin  # noqa: E402
 import srvbase  # noqa: E402
-from updater import update_check, update_apply, local_version, UPD  # noqa: E402,F401
+from updater import update_check, update_apply, update_status, api_status, local_version, UPD, TOOL_IDS  # noqa: E402,F401
 
 TOKEN = secrets.token_urlsafe(24)
 LAST_PING = [time.time()]
@@ -101,6 +101,9 @@ class H(BaseHTTPRequestHandler):
             try:
                 c = update_check(); c.pop("info"); self._json(200, c)
             except Exception as ex: self._json(200, {"error": f"Nie mozna sprawdzic: {ex}", "current": local_version()})
+        elif path == "/api/update/status":
+            if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
+            self._json(200, api_status())
         elif path == "/api/tools":
             if self.headers.get("X-Token") != TOKEN: return self._json(403, {"error": "token"})
             LAST_PING[0] = time.time(); self._json(200, {"tools": public()})
@@ -125,8 +128,12 @@ class H(BaseHTTPRequestHandler):
             if UPD["busy"]: return self._json(409, {"error": "aktualizacja juz trwa"})
             UPD["busy"] = True
             try:
-                r = update_apply()
-                if r.get("updated"): restart_later(self.server)
+                try: comp = (json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")).get("component")
+                except Exception: comp = None
+                if comp in (None, "", "all"): comp = None      # wszystko: cala paczka
+                elif comp != "hub" and comp not in TOOL_IDS: raise ValueError("nieznany skladnik")
+                r = update_apply(comp)
+                if r.get("updated") and comp in (None, "hub"): restart_later(self.server)   # sam hub/calosc = restart huba; narzedzie dziala dalej do zamkniecia
                 UPD["busy"] = False; return self._json(200, r)
             except Exception as ex:
                 UPD["busy"] = False; return self._json(500, {"error": f"{type(ex).__name__}: {ex}"})

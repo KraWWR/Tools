@@ -68,7 +68,10 @@ def save_cfg(name, cfg):
 
 def browse(path, exts=None, dirs_only=False):
     """Lista katalogu do wyboru pliku/folderu w oknie (przegladarka nie zna sciezek lokalnych)."""
-    p = os.path.realpath(os.path.expanduser(path or "~"))
+    raw = (path or "").strip().strip("\"'")
+    p = os.path.realpath(os.path.expanduser(raw or "~")); extra = {}
+    if raw and os.path.isfile(p): extra["file"] = os.path.basename(p); p = os.path.dirname(p)   # wklejona sciezka pliku -> folder + nazwa
+    elif raw and not os.path.isdir(p): extra["missing"] = True
     if not os.path.isdir(p): p = os.path.expanduser("~")
     ents = []
     try:
@@ -82,7 +85,7 @@ def browse(path, exts=None, dirs_only=False):
     except PermissionError:
         raise ApiError("Brak dostepu do folderu")
     ents.sort(key=lambda e: (not e["dir"],))
-    return {"path": p, "parent": os.path.dirname(p) if p != "/" else None, "entries": ents[:1000]}
+    return {"path": p, "parent": os.path.dirname(p) if p != "/" else None, "entries": ents[:1000], **extra}
 
 
 def run(name, html_file, get, post, wm_class, port, size="1100,780", on_exit=None, static=None):
